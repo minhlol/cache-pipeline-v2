@@ -1,0 +1,56 @@
+{
+ "banks": {
+  "1": {
+   "line-burst": 1.55,
+   "mshr-sat": 5.53,
+   "random": 5.52
+  },
+  "2": {
+   "line-burst": 1.36,
+   "mshr-sat": 5.53,
+   "random": 5.46
+  },
+  "4": {
+   "line-burst": 1.36,
+   "mshr-sat": 5.53,
+   "random": 5.44
+  },
+  "8": {
+   "line-burst": 1.36,
+   "mshr-sat": 5.43,
+   "random": 5.44
+  }
+ },
+ "mshr": {
+  "1": {
+   "line-burst": 6.26,
+   "mshr-sat": 22.01,
+   "random": 21.93
+  },
+  "16": {
+   "line-burst": 1.45,
+   "mshr-sat": 1.45,
+   "random": 1.45
+  },
+  "2": {
+   "line-burst": 6.02,
+   "mshr-sat": 11.02,
+   "random": 11.01
+  },
+  "32": {
+   "line-burst": 1.09,
+   "mshr-sat": 1.09,
+   "random": 1.09
+  },
+  "4": {
+   "line-burst": 5.52,
+   "mshr-sat": 5.52,
+   "random": 5.52
+  },
+  "8": {
+   "line-burst": 2.79,
+   "mshr-sat": 2.79,
+   "random": 2.79
+  }
+ }
+}

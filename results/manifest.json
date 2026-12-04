@@ -1,0 +1,333 @@
+{
+ "configurations": [
+  {
+   "banks": 1,
+   "cwf": false,
+   "early": false,
+   "merge": false,
+   "mshr": 1,
+   "name": "C0 blocking",
+   "pipelined": false,
+   "preload_lines": 0,
+   "replay": false,
+   "store_buf": false
+  },
+  {
+   "banks": 1,
+   "cwf": false,
+   "early": false,
+   "merge": false,
+   "mshr": 1,
+   "name": "C1 pipelined",
+   "pipelined": true,
+   "preload_lines": 0,
+   "replay": false,
+   "store_buf": false
+  },
+  {
+   "banks": 1,
+   "cwf": false,
+   "early": false,
+   "merge": false,
+   "mshr": 4,
+   "name": "C2 +MSHR4",
+   "pipelined": true,
+   "preload_lines": 0,
+   "replay": false,
+   "store_buf": false
+  },
+  {
+   "banks": 1,
+   "cwf": false,
+   "early": false,
+   "merge": true,
+   "mshr": 4,
+   "name": "C3 +merge",
+   "pipelined": true,
+   "preload_lines": 0,
+   "replay": false,
+   "store_buf": false
+  },
+  {
+   "banks": 1,
+   "cwf": false,
+   "early": false,
+   "merge": true,
+   "mshr": 4,
+   "name": "C4 +replay",
+   "pipelined": true,
+   "preload_lines": 0,
+   "replay": true,
+   "store_buf": false
+  },
+  {
+   "banks": 4,
+   "cwf": false,
+   "early": false,
+   "merge": true,
+   "mshr": 4,
+   "name": "C5 +4banks",
+   "pipelined": true,
+   "preload_lines": 0,
+   "replay": true,
+   "store_buf": true
+  }
+ ],
+ "constants_not_swept": {
+  "issue_rate_per_cycle": 1,
+  "miss_latency_cycles": 20,
+  "random_seed": 2506,
+  "refill_width_words": 16,
+  "requests_per_trace": 256
+ },
+ "generated_by": "experiments/manifest.py",
+ "geometry": {
+  "address_bits": 32,
+  "line_bytes": 64,
+  "miss_latency_cycles": 20,
+  "sets": 128,
+  "ways": 4,
+  "words_per_line": 16
+ },
+ "metric_contract": {
+  "cyc_per_req": "cycles divided by the number of requests in the trace",
+  "cycles": "length of the interval above, in cycles",
+  "hit_rate": "hits divided by requests, classified at first lookup only; retries after a full MSHR are never counted as hits",
+  "interval": "cycle 0 to the cycle the last response is delivered; drain included, no warm-up, cache starts empty",
+  "mlp": "mean number of occupied MSHR entries per cycle over the whole interval, including cycles with no miss outstanding",
+  "not_measured": [
+   "IPC",
+   "clock frequency",
+   "area",
+   "energy",
+   "out-of-order execution"
+  ],
+  "resp": "mean over requests of (response cycle - arrival + 1); includes queueing, where arrival is the cycle the workload makes the request available",
+  "svc": "mean over requests of (response cycle - cycle accepted at stage 1 + 1); excludes queueing before acceptance"
+ },
+ "toolchain": {
+  "harness/tb_cache_top.sv sha256_16": "234d067d00580765",
+  "iverilog": "unavailable: [WinError 2] The system cannot find the file specified",
+  "machine": "AMD64",
+  "model/cache_model.py sha256_16": "6534889b343c7ca2",
+  "python": "3.14.0"
+ },
+ "traces": {
+  "dep-limited": {
+   "accesses_per_line": 4.0,
+   "arrival_span_cycles": 5865,
+   "distinct_lines": 64,
+   "first_arrivals": [
+    0,
+    23,
+    46,
+    69,
+    92,
+    115,
+    138,
+    161
+   ],
+   "max_reuse_of_one_line": 4,
+   "requests": 256,
+   "sha256_16": "d44fccc910072659",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    1,
+    -63
+   ],
+   "word_offset_constant": true
+  },
+  "hot-word": {
+   "accesses_per_line": 256.0,
+   "arrival_span_cycles": 255,
+   "distinct_lines": 1,
+   "first_arrivals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_reuse_of_one_line": 256,
+   "requests": 256,
+   "sha256_16": "5af45c853c2dbf11",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    0
+   ],
+   "word_offset_constant": true
+  },
+  "independent": {
+   "accesses_per_line": 4.0,
+   "arrival_span_cycles": 0,
+   "distinct_lines": 64,
+   "first_arrivals": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_reuse_of_one_line": 4,
+   "requests": 256,
+   "sha256_16": "58bfaf3d71be1c6e",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    1,
+    -63
+   ],
+   "word_offset_constant": true
+  },
+  "line-burst": {
+   "accesses_per_line": 4.0,
+   "arrival_span_cycles": 255,
+   "distinct_lines": 64,
+   "first_arrivals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_reuse_of_one_line": 4,
+   "requests": 256,
+   "sha256_16": "5669759c13be0bfb",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    0,
+    1
+   ],
+   "word_offset_constant": true
+  },
+  "mshr-sat": {
+   "accesses_per_line": 1.0,
+   "arrival_span_cycles": 255,
+   "distinct_lines": 256,
+   "first_arrivals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_reuse_of_one_line": 1,
+   "requests": 256,
+   "sha256_16": "1e2eee32be303779",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    4
+   ],
+   "word_offset_constant": true
+  },
+  "random": {
+   "accesses_per_line": 1.0,
+   "arrival_span_cycles": 255,
+   "distinct_lines": 255,
+   "first_arrivals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_reuse_of_one_line": 2,
+   "requests": 256,
+   "sha256_16": "0a540e8706644ef0",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    -604,
+    -3110,
+    -7348
+   ],
+   "word_offset_constant": true
+  },
+  "same-bank": {
+   "accesses_per_line": 4.0,
+   "arrival_span_cycles": 255,
+   "distinct_lines": 64,
+   "first_arrivals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_reuse_of_one_line": 4,
+   "requests": 256,
+   "sha256_16": "90fd7374fd7e4fdb",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    0,
+    4
+   ],
+   "word_offset_constant": true
+  },
+  "sequential": {
+   "accesses_per_line": 16.0,
+   "arrival_span_cycles": 255,
+   "distinct_lines": 16,
+   "first_arrivals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_reuse_of_one_line": 16,
+   "requests": 256,
+   "sha256_16": "b74c83d415133296",
+   "store_share_pct": 0.0,
+   "top_line_strides": [
+    0,
+    1
+   ],
+   "word_offset_constant": true
+  },
+  "store-load": {
+   "accesses_per_line": 4.0,
+   "arrival_span_cycles": 255,
+   "distinct_lines": 64,
+   "first_arrivals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_reuse_of_one_line": 4,
+   "requests": 256,
+   "sha256_16": "b85df7c5a6e9bb16",
+   "store_share_pct": 50.0,
+   "top_line_strides": [
+    0,
+    1,
+    -63
+   ],
+   "word_offset_constant": true
+  }
+ }
+}

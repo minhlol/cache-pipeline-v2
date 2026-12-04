@@ -1,0 +1,93 @@
+- application [ref=e1]:
+  - iframe [aria-hidden] [ref=e2]
+  - iframe [aria-hidden] [ref=e3]
+  - banner "Thanh trình đơn" [ref=e4]:
+    - generic [ref=e7]:
+      - link "Trang chủ Trang tính" [ref=e9] [cursor=pointer]:
+        - /url: https://docs.google.com/spreadsheets/?usp=sheets_web
+      - generic [ref=e16]:
+        - generic "Checklist_Do_An_Kien_Truc_May_Tinh-v2" [ref=e18]:
+          - button "Định dạng Microsoft Excel" [ref=e22] [cursor=pointer]:
+            - generic [ref=e23]: .xlsx
+          - 'button "Trạng thái của tài liệu: Đã lưu vào Drive." [ref=e376]':
+            - generic [ref=e377] [cursor=pointer]
+        - generic [ref=e35]:
+          - button "Đã ẩn 1 1 người xem" [ref=e283] [cursor=pointer]:
+            - generic [ref=e284]: "1"
+          - button "Hiện tất cả nhận xét" [ref=e37] [cursor=pointer]
+          - generic [ref=e40]:
+            - button "Chia sẻ. Bất kỳ ai có đường liên kết. Bất kỳ ai có đường liên kết đều có thể truy cập. Không yêu cầu đăng nhập." [disabled] [ref=e41]: Chia sẻ
+            - button "Thao tác chia sẻ nhanh" [disabled] [ref=e43]
+          - link "Đăng nhập" [ref=e47] [cursor=pointer]:
+            - /url: https://accounts.google.com/ServiceLogin?service=wise&passive=1209600&osid=1&continue=https://docs.google.com/spreadsheets/d/1VEjsGoTYu1Y9etp96m5bR7nmlLPQBe58/edit?gid%3D27692156&followup=https://docs.google.com/spreadsheets/d/1VEjsGoTYu1Y9etp96m5bR7nmlLPQBe58/edit?gid%3D27692156&ltmpl=sheets&ec=GAZAmwI
+    - generic [ref=e48]:
+      - menubar [ref=e50]:
+        - menuitem "Tệp" [ref=e51] [cursor=pointer]
+        - menuitem "Chỉnh sửa" [ref=e52] [cursor=pointer]
+        - menuitem "Xem" [ref=e53] [cursor=pointer]
+        - menuitem "Chèn" [ref=e54] [cursor=pointer]
+        - menuitem "Định dạng" [ref=e55] [cursor=pointer]
+        - menuitem "Dữ liệu" [ref=e56] [cursor=pointer]
+        - menuitem "Công cụ" [ref=e57] [cursor=pointer]
+        - menuitem "Trợ giúp" [ref=e58] [cursor=pointer]
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - generic [ref=e61]:
+            - button "Tìm kiếm trong menu (Alt+/)" [ref=e62] [cursor=pointer]
+            - combobox "Trình đơn" [ref=e64]
+          - toolbar "Số điện thoại chính" [ref=e65]:
+            - button "Hoàn tác (Ctrl+Z)" [ref=e66] [cursor=pointer]
+            - button "Làm lại (Ctrl+Y)" [ref=e71] [cursor=pointer]
+            - button "In (Ctrl+P)" [ref=e76] [cursor=pointer]
+            - button "Sao chép định dạng" [ref=e81] [cursor=pointer]
+            - combobox "Danh sách Thu phóng. 100% được chọn." [ref=e86] [cursor=pointer]:
+              - textbox "Thu phóng" [ref=e90]: 100%
+            - separator [disabled] [ref=e94]
+            - button "Định dạng theo tiền tệ" [ref=e95] [cursor=pointer]:
+              - generic [ref=e96]: ₫
+            - button "Định dạng theo phần trăm" [ref=e98] [cursor=pointer]:
+              - generic [ref=e99]: "%"
+            - button "Giảm số chữ số thập phân" [ref=e101] [cursor=pointer]
+            - button "Tăng số chữ số thập phân" [ref=e106] [cursor=pointer]
+            - button "Định dạng khác" [ref=e111] [cursor=pointer]:
+              - generic [ref=e112]: "123"
+            - separator [disabled] [ref=e115]
+            - listbox "Phông chữ" [ref=e116] [cursor=pointer]:
+              - option "Danh sách Phông chữ. Calibri được chọn." [selected] [ref=e343]: Calibri
+            - separator [disabled] [ref=e123]
+            - button "Giảm cỡ chữ (Ctrl+Shift+dấu phẩy)" [ref=e124] [cursor=pointer]
+            - combobox "Danh sách Cỡ chữ. 10 được chọn." [ref=e375] [cursor=pointer]:
+              - textbox "Cỡ chữ" [ref=e133]: "10"
+            - button "Tăng cỡ chữ (Ctrl+Shift+dấu chấm)" [ref=e134] [cursor=pointer]
+            - separator [disabled] [ref=e139]
+            - button "In đậm (Ctrl+B)" [pressed] [ref=e140] [cursor=pointer]
+            - button "In nghiêng (Ctrl+I)" [ref=e145] [cursor=pointer]
+            - button "Gạch ngang chữ (Alt+Shift+5)" [ref=e150] [cursor=pointer]
+            - button "Màu văn bản" [ref=e155] [cursor=pointer]
+            - separator [disabled] [ref=e162]
+            - button "Thêm" [ref=e163] [cursor=pointer]
+        - toolbar "Chế độ và chế độ xem" [ref=e170]:
+          - button "Ẩn các menu (Ctrl+Shift+F)" [ref=e171] [cursor=pointer]
+    - generic [ref=e178]:
+      - generic "Hộp tên (Ctrl + J)" [ref=e179]:
+        - textbox [ref=e180]: F30
+        - button "Nút trình đơn hộp tên. Hãy chọn một trong các mục trong trình đơn để chuyển đến dải ô được đặt tên tương ứng." [ref=e182] [cursor=pointer]
+      - combobox [ref=e322]: Đang thực hiện
+  - navigation "Thanh công cụ chứa thẻ trang tính" [ref=e240]:
+    - toolbar [ref=e241]:
+      - button "Thêm trang tính" [ref=e242] [cursor=pointer]
+      - button "Tất cả trang tính" [ref=e247] [cursor=pointer]
+    - toolbar [ref=e254]:
+      - button "Checklist Chi Tiet" [ref=e255]
+      - button "Tong Hop & Phan Cong" [ref=e263] [cursor=pointer]
+    - toolbar [ref=e271]
+  - generic [ref=e272]:
+    - combobox [active]
+  - alert
+  - link "Bật chế độ hỗ trợ trình đọc màn hình" [ref=e273] [cursor=pointer]:
+    - /url: "#"
+  - textbox [ref=e274]
+  - region [ref=e275]: Để bật chế độ hỗ trợ đọc màn hình, nhấn Ctrl+Alt+Z Để tìm hiểu thêm về các phím tắt, nhấn Ctrl+dấu gạch chéo
+  - generic [ref=e276]: Thông báo bị ẩn
+  - region
+  - generic [ref=e301]: Hải tượng ẩn danh đã tham gia vào tài liệu.

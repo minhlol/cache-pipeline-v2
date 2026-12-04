@@ -1,0 +1,32 @@
+{
+  "side": "model",
+  "sequence": "exp002a",
+  "trace": "trace/directed/exp002a.trace",
+  "trace_sha256": "a1be5624e83c3f9caa6b39da35033df3ffd75dd71e2df0d0427daae30af86db1",
+  "config": {
+    "name": "CORR",
+    "pipelined": true,
+    "mshr": 4,
+    "merge": true,
+    "replay": true,
+    "banks": 4,
+    "store_buf": false,
+    "early": true,
+    "preload_lines": 0
+  },
+  "geometry": {
+    "sets": 128,
+    "ways": 4,
+    "line_bytes": 64,
+    "words_per_line": 16,
+    "miss_latency": 20
+  },
+  "cycles": 67,
+  "requests": 16,
+  "completed": 16,
+  "outstanding": 0,
+  "accounting_holds": true,
+  "merges": 4,
+  "mshr_full": 0,
+  "conflicts": 0
+}

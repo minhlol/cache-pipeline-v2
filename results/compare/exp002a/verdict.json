@@ -1,0 +1,558 @@
+{
+  "sequence": "exp002a",
+  "functional": {
+    "verdict": "PASS",
+    "failed_tests": [],
+    "tests": {
+      "accounting": {
+        "model": {
+          "ok": true,
+          "accepted": 16,
+          "completed": 16,
+          "outstanding": 0,
+          "failures": []
+        },
+        "rtl": {
+          "ok": true,
+          "accepted": 16,
+          "completed": 16,
+          "outstanding": 0,
+          "failures": []
+        }
+      },
+      "identity": {
+        "ok": true,
+        "failures": []
+      },
+      "data": {
+        "ok": true,
+        "failures": []
+      },
+      "status": {
+        "ok": true,
+        "failures": []
+      },
+      "ordering": {
+        "ok": true,
+        "failures": []
+      },
+      "phantom": {
+        "ok": true,
+        "failures": []
+      }
+    }
+  },
+  "temporal": {
+    "per_checkpoint": {
+      "accept": {
+        "match": 9,
+        "differ": 7,
+        "missing": 0
+      },
+      "arrival": {
+        "match": 16,
+        "differ": 0,
+        "missing": 0
+      },
+      "complete": {
+        "match": 0,
+        "differ": 16,
+        "missing": 0
+      },
+      "lookup": {
+        "match": 0,
+        "differ": 16,
+        "missing": 0
+      },
+      "mem_issue": {
+        "match": 0,
+        "differ": 3,
+        "missing": 0
+      },
+      "mshr": {
+        "match": 0,
+        "differ": 7,
+        "missing": 0
+      },
+      "refill": {
+        "match": 0,
+        "differ": 3,
+        "missing": 0
+      }
+    },
+    "divergences": [
+      {
+        "request_id": 0,
+        "event_type": "lookup",
+        "cycle_model": 1,
+        "cycle_rtl": 2,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "mem_issue",
+        "cycle_model": 1,
+        "cycle_rtl": 2,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "mshr",
+        "cycle_model": 1,
+        "cycle_rtl": 2,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 1,
+        "event_type": "lookup",
+        "cycle_model": 2,
+        "cycle_rtl": 3,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 1,
+        "event_type": "mshr",
+        "cycle_model": 2,
+        "cycle_rtl": 3,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 2,
+        "event_type": "lookup",
+        "cycle_model": 3,
+        "cycle_rtl": 4,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 2,
+        "event_type": "mem_issue",
+        "cycle_model": 3,
+        "cycle_rtl": 4,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 2,
+        "event_type": "mshr",
+        "cycle_model": 3,
+        "cycle_rtl": 4,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 3,
+        "event_type": "lookup",
+        "cycle_model": 4,
+        "cycle_rtl": 5,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 3,
+        "event_type": "mshr",
+        "cycle_model": 4,
+        "cycle_rtl": 5,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "complete",
+        "cycle_model": 7,
+        "cycle_rtl": 8,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 1,
+        "event_type": "complete",
+        "cycle_model": 8,
+        "cycle_rtl": 9,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 2,
+        "event_type": "complete",
+        "cycle_model": 9,
+        "cycle_rtl": 26,
+        "delta": 17,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 3,
+        "event_type": "complete",
+        "cycle_model": 10,
+        "cycle_rtl": 27,
+        "delta": 17,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "refill",
+        "cycle_model": 21,
+        "cycle_rtl": 22,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 2,
+        "event_type": "refill",
+        "cycle_model": 23,
+        "cycle_rtl": 40,
+        "delta": 17,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 4,
+        "event_type": "lookup",
+        "cycle_model": 31,
+        "cycle_rtl": 32,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 4,
+        "event_type": "complete",
+        "cycle_model": 32,
+        "cycle_rtl": 33,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 5,
+        "event_type": "lookup",
+        "cycle_model": 32,
+        "cycle_rtl": 33,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 6,
+        "event_type": "accept",
+        "cycle_model": 32,
+        "cycle_rtl": 41,
+        "delta": 9,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 5,
+        "event_type": "complete",
+        "cycle_model": 33,
+        "cycle_rtl": 34,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 6,
+        "event_type": "lookup",
+        "cycle_model": 33,
+        "cycle_rtl": 43,
+        "delta": 10,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 7,
+        "event_type": "accept",
+        "cycle_model": 33,
+        "cycle_rtl": 42,
+        "delta": 9,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 6,
+        "event_type": "complete",
+        "cycle_model": 34,
+        "cycle_rtl": 44,
+        "delta": 10,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 7,
+        "event_type": "lookup",
+        "cycle_model": 34,
+        "cycle_rtl": 44,
+        "delta": 10,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 7,
+        "event_type": "complete",
+        "cycle_model": 35,
+        "cycle_rtl": 45,
+        "delta": 10,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 8,
+        "event_type": "accept",
+        "cycle_model": 40,
+        "cycle_rtl": 43,
+        "delta": 3,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 8,
+        "event_type": "lookup",
+        "cycle_model": 41,
+        "cycle_rtl": 45,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 8,
+        "event_type": "mem_issue",
+        "cycle_model": 41,
+        "cycle_rtl": 45,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 8,
+        "event_type": "mshr",
+        "cycle_model": 41,
+        "cycle_rtl": 45,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 9,
+        "event_type": "accept",
+        "cycle_model": 41,
+        "cycle_rtl": 44,
+        "delta": 3,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 9,
+        "event_type": "lookup",
+        "cycle_model": 42,
+        "cycle_rtl": 46,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 9,
+        "event_type": "mshr",
+        "cycle_model": 42,
+        "cycle_rtl": 46,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 10,
+        "event_type": "accept",
+        "cycle_model": 42,
+        "cycle_rtl": 45,
+        "delta": 3,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 10,
+        "event_type": "lookup",
+        "cycle_model": 43,
+        "cycle_rtl": 47,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 10,
+        "event_type": "mshr",
+        "cycle_model": 43,
+        "cycle_rtl": 47,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 8,
+        "event_type": "complete",
+        "cycle_model": 47,
+        "cycle_rtl": 51,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 9,
+        "event_type": "complete",
+        "cycle_model": 48,
+        "cycle_rtl": 52,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 10,
+        "event_type": "complete",
+        "cycle_model": 49,
+        "cycle_rtl": 53,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 8,
+        "event_type": "refill",
+        "cycle_model": 61,
+        "cycle_rtl": 65,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 11,
+        "event_type": "lookup",
+        "cycle_model": 61,
+        "cycle_rtl": 62,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 11,
+        "event_type": "complete",
+        "cycle_model": 62,
+        "cycle_rtl": 63,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 12,
+        "event_type": "lookup",
+        "cycle_model": 62,
+        "cycle_rtl": 63,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 12,
+        "event_type": "complete",
+        "cycle_model": 63,
+        "cycle_rtl": 64,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 13,
+        "event_type": "lookup",
+        "cycle_model": 63,
+        "cycle_rtl": 64,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 14,
+        "event_type": "accept",
+        "cycle_model": 63,
+        "cycle_rtl": 66,
+        "delta": 3,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 13,
+        "event_type": "complete",
+        "cycle_model": 64,
+        "cycle_rtl": 65,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 14,
+        "event_type": "lookup",
+        "cycle_model": 64,
+        "cycle_rtl": 68,
+        "delta": 4,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 15,
+        "event_type": "accept",
+        "cycle_model": 64,
+        "cycle_rtl": 67,
+        "delta": 3,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 14,
+        "event_type": "complete",
+        "cycle_model": 65,
+        "cycle_rtl": 69,
+        "delta": 4,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 15,
+        "event_type": "lookup",
+        "cycle_model": 65,
+        "cycle_rtl": 69,
+        "delta": 4,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 15,
+        "event_type": "complete",
+        "cycle_model": 66,
+        "cycle_rtl": 70,
+        "delta": 4,
+        "first_differing_state_field": null
+      }
+    ],
+    "events_absent_on_one_side": []
+  },
+  "first_divergence": {
+    "1_last_matching_event": {
+      "cycle": 0,
+      "request_id": 0,
+      "event_type": "accept"
+    },
+    "2_first_non_matching_event": {
+      "request_id": 0,
+      "event_type": "lookup",
+      "cycle_model": 1,
+      "cycle_rtl": 2,
+      "delta": 1,
+      "first_differing_state_field": null
+    },
+    "3_first_differing_state_field": null,
+    "4_governing_rule": "PROTOCOL-EXP002.md, checkpoints: tag compare completes, bank selected",
+    "5_root_cause": "unknown",
+    "5_what_would_settle_it": "EXP-003 (per-transaction stall-cause instrumentation: bank conflict, port busy, MSHR full, replay, store-buffer hit, arbitration loss) compared cause by cause against the model's own stall accounting."
+  }
+}

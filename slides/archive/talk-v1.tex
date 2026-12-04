@@ -1,0 +1,372 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+\setsansfont{Arial}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.92]
+
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{positive}{HTML}{0173B2}
+\definecolor{negative}{HTML}{DE8F05}
+\definecolor{emphasis}{HTML}{029E73}
+\definecolor{neutral}{gray}{0.55}
+\newcommand{\pos}[1]{\textcolor{positive}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{bibliography item}[text]
+
+\title{Mô hình chu kỳ và RTL\\có tương ứng không?}
+\subtitle{Đối chiếu từng giao dịch: 7 kịch bản, 3 đạt, 4 sai, 2 nguyên nhân}
+\author{Nhóm 03}
+\institute{Đại học Bách khoa Hà Nội\\Viện Toán ứng dụng và Tin học\\Kiến trúc máy tính (MI4344)}
+\date{12/2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Hai sản phẩm, một câu hỏi}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+      \textbf{Mô hình Python}
+      \begin{itemize}
+        \item Cache 128 set $\times$ 4 way $\times$ 64 B
+        \item Độ trễ miss 20 chu kỳ, phát 1 yêu cầu/chu kỳ
+        \item 9 trace tổng hợp, mỗi trace 256 yêu cầu
+        \item Sinh ra mọi con số trong báo cáo
+      \end{itemize}
+    \column{0.47\textwidth}
+      \textbf{RTL SystemVerilog}
+      \begin{itemize}
+        \item \texttt{cache\_top}: pipeline 3 tầng
+        \item 4 MSHR, hàng đợi replay, store buffer
+        \item 4 bank, arbiter chọn 1 nguồn/chu kỳ
+        \item Chạy được trên Icarus Verilog 14
+      \end{itemize}
+  \end{columns}
+  \vspace{0.5cm}
+  \begin{block}{Câu hỏi}
+    Hai bên có phải cùng một máy không, và nếu không thì chúng khác nhau ở đâu?
+  \end{block}
+\end{frame}
+
+\begin{frame}{Tổng chu kỳ không phải bằng chứng}
+  \begin{itemize}
+    \item Hai máy có thể trùng tổng chu kỳ và vẫn gộp, replay, hoàn tất khác nhau.
+    \item Ngược lại, lệch tổng chu kỳ không nói cơ chế nào lệch.
+    \item Vì thế toàn bộ đối chiếu này không đọc tổng chu kỳ để kết luận.
+  \end{itemize}
+  \vspace{0.3cm}
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    Kịch bản & Tổng chu kỳ & Chức năng & Kết luận \\
+    \midrule
+    \texttt{exp002a} & 67 (mô hình) & ĐẠT & trùng cơ chế, lệch thời gian \\
+    \texttt{exp002b} & 52 (mô hình) & SAI & khác cơ chế, cùng tổng cũng vô nghĩa \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.2cm}
+  {\small Số của RTL cho \texttt{exp002a} là 71 chu kỳ, vẫn ĐẠT.}
+\end{frame}
+
+\begin{frame}{Cách đối chiếu}
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.55cm, every node/.style={font=\small}]
+    \node[draw, rounded corners, fill=positive!12] (t) {một tệp trace};
+    \node[draw, rounded corners, below left=0.6cm and 0.2cm of t] (m) {mô hình Python};
+    \node[draw, rounded corners, below right=0.6cm and 0.2cm of t] (r) {RTL SystemVerilog};
+    \node[draw, rounded corners, below=2.0cm of t, fill=negative!12] (c) {bộ so sánh};
+    \draw[-{Latex}] (t) -- (m);
+    \draw[-{Latex}] (t) -- (r);
+    \draw[-{Latex}] (m) -- (c);
+    \draw[-{Latex}] (r) -- (c);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Cùng một tệp trace, cùng byte, băm trong bản ghi.
+    \item Mỗi bên ghi một bản ghi cho mỗi yêu cầu: 11 trường, cùng tên.
+    \item Mỗi bên ghi sự kiện tại 7 checkpoint: arrival, accept, lookup, mshr, mem\_issue, refill, complete.
+    \item So hai lớp không trộn: chức năng phải 0 sai khác, thời gian báo riêng.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Sáu kiểm tra chức năng}
+  \begin{center}
+  \begin{tabular}{ll}
+    \toprule
+    Kiểm tra & Điều kiện đạt \\
+    \midrule
+    Accounting & $accepted = completed + outstanding$ mỗi chu kỳ \\
+    Identity & đúng một bản ghi cho mỗi yêu cầu, hai bên cùng tập id \\
+    Data & dữ liệu trả về và dữ liệu ghi trùng nhau \\
+    Status & \texttt{ok}, \texttt{merged\_into}, \texttt{replayed} trùng nhau \\
+    Ordering & hoàn tất không sớm hơn chấp nhận, không sớm hơn chủ miss \\
+    Phantom & không phục vụ yêu cầu nào ngoài trace, không bỏ yêu cầu nào \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.35cm}
+  \begin{itemize}
+    \item Một sai khác chức năng kết thúc kịch bản với kết luận SAI.
+    \item Sai khác thời gian không bao giờ bị báo thành sai khác chức năng.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bảy kịch bản, mỗi kịch bản 16 yêu cầu}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    Chuỗi & Nhắm vào & Ghi chú \\
+    \midrule
+    \texttt{exp002a} & miss đầu, miss thứ cấp, ánh xạ gộp & đăng ký trước \\
+    \texttt{exp002b} & cạn MSHR, đường từ chối & đăng ký trước \\
+    \texttt{exp002c} & nạp lại tranh tra cứu trên một cổng & đăng ký trước \\
+    \texttt{exp002d} & store rồi load trên cùng dòng & đăng ký trước \\
+    \texttt{exp002e} & cấp phát và giải phóng cùng chu kỳ & đăng ký trước \\
+    \texttt{exp002f} & đối chứng: một lần nạp, không stall & thêm sau, có dự đoán \\
+    \texttt{exp002g} & đối chứng: gộp trong một lần nạp & thêm sau, có dự đoán \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.3cm}
+  {\small Chuỗi đối chứng được thêm sau khi thấy sai khác, dự đoán ghi vào tệp trace trước khi chạy.}
+\end{frame}
+
+\begin{frame}{Kết quả}
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    Chuỗi & Chức năng & Chu kỳ mô hình & Lệch tra cứu \\
+    \midrule
+    \texttt{exp002a} & \pos{ĐẠT} & 67 & 16/16 \\
+    \texttt{exp002b} & \con{SAI, trạng thái} & 52 & 16/16 \\
+    \texttt{exp002c} & \con{SAI, trạng thái} & 68 & 16/16 \\
+    \texttt{exp002d} & \pos{ĐẠT} & 105 & 16/16 \\
+    \texttt{exp002e} & \con{SAI, trạng thái} & 90 & 16/16 \\
+    \texttt{exp002f} & \pos{ĐẠT} & 62 & 16/16 \\
+    \texttt{exp002g} & \con{SAI, trạng thái} & 60 & 16/16 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.25cm}
+  \begin{itemize}
+    \item Accounting, identity, thứ tự, phantom đạt ở cả hai phía trong cả 7 chuỗi.
+    \item Bốn sai khác đều ở kiểm tra trạng thái, và chạy theo \textbf{hai chiều ngược nhau}.
+    \item \texttt{b}, \texttt{e}: RTL gộp, mô hình hit. \quad \texttt{c}, \texttt{g}: mô hình gộp, RTL hit.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Nguyên nhân 1: băng thông nạp lại}
+  \begin{center}
+  \begin{tikzpicture}[x=0.145cm,y=1cm, font=\small]
+    \draw[-{Latex}] (0,0) -- (86,0) node[right, font=\scriptsize] {chu kỳ};
+    \foreach \c in {0,20,40,60,80} {
+      \draw (\c,0.10) -- (\c,-0.10);
+      \node[below, font=\scriptsize] at (\c,-0.10) {\c};
+    }
+    \node[left, font=\small] at (0,1.5) {mô hình};
+    \node[left, font=\small] at (0,0.6) {RTL};
+    \foreach \c in {21,22,23,24} \fill[positive] (\c,1.5) circle (3pt);
+    \foreach \c in {22,39,56,73} \fill[negative] (\c,0.6) circle (3pt);
+    \node[font=\scriptsize, text=neutral, above] at (22.5,1.62) {bốn lần nạp trong 4 chu kỳ};
+    \node[font=\scriptsize, text=neutral, above] at (60,0.72) {mỗi 17 chu kỳ một lần};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Mô hình: mỗi lần nạp xong sau 20 chu kỳ, bốn lần nạp song song.
+    \item RTL: một kênh phản hồi, một word mỗi chu kỳ, nên bốn lần nạp nối tiếp.
+    \item Đo trên \texttt{exp002b}: beat cuối ở chu kỳ 21, 22, 23, 24 so với 22, 39, 56, 73.
+    \item Dòng bị tranh chấp: mô hình nạp xong ở chu kỳ 43, RTL chưa kịp trong lần chạy.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Nguyên nhân 2: thứ tự giải quyết xung đột bank}
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    & so tag & nạp xong & kết quả \\
+    \midrule
+    Mô hình & chu kỳ 42 & chu kỳ 44 & \con{gộp vào primary} \\
+    RTL & chu kỳ 49 & chu kỳ 45 & \pos{hit} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Mô hình hoãn lần nạp một chu kỳ và đếm xung đột (\texttt{conflicts}).
+    \item RTL bật \texttt{bank\_busy} cho bank đang nạp và arbiter không cấp quyền cho nguồn nào nhắm bank đó.
+    \item Hệ quả: tra cứu bị hoãn cả burst, tức tới 16 chu kỳ.
+    \item Cùng một tình huống, hai bên hoãn hai thứ khác nhau.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Đối chứng \texttt{exp002g}: dự đoán đã sai}
+  \begin{block}{Dự đoán ghi trong tệp trace trước khi chạy}
+    Hai yêu cầu thứ cấp nằm trong một lần nạp sẽ được gộp vào primary 0 ở cả hai phía.
+  \end{block}
+  \vspace{0.25cm}
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    & so tag & kết quả & primary \\
+    \midrule
+    Mô hình & chu kỳ 9, 11 & \con{gộp cả hai} & 0 \\
+    RTL & chu kỳ 25, 26 & \pos{hit cả hai} & chính nó \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.25cm}
+  \begin{itemize}
+    \item RTL hoãn tra cứu tới chu kỳ 25; word 2 đã về từ chu kỳ 9, nên là hit.
+    \item Tệp trace \textbf{không} được sửa sau đó. Dự đoán sai chính là kết quả.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Lỗi nằm trong mô hình}
+  \begin{itemize}
+    \item Trong mô hình, early restart chỉ rút ngắn \emph{thời gian phản hồi}.
+    \item Nó không biến một lần gộp thành hit khi word đã về.
+    \item Đọc từ mã: phép thử hit của mô hình chỉ tra tag; \texttt{early} chỉ đổi chu kỳ trả.
+    \item RTL so thêm bit valid từng word (\texttt{word\_v}).
+  \end{itemize}
+  \vspace{0.25cm}
+  \begin{exampleblock}{Hệ quả}
+    Mỗi khi tra cứu bị hoãn quá lúc word của nó về, mô hình báo thừa số lần gộp.
+  \end{exampleblock}
+  \vspace{0.2cm}
+  {\small Đây là khuyết điểm của mô hình, không phải của RTL.}
+\end{frame}
+
+\begin{frame}{Thời gian: lệch một chu kỳ, rồi nới ra}
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    Chuỗi & \texttt{a} & \texttt{b} & \texttt{c} / \texttt{e} / \texttt{g} \\
+    \midrule
+    Lệch tra cứu lớn nhất & 10 & 29 & 12 / 30 / 16 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item \texttt{exp002d} và \texttt{exp002f}: không stall, mọi tra cứu chậm đúng 1 chu kỳ.
+    \item Nguyên nhân: mô hình đọc mảng ngay chu kỳ chấp nhận; RTL đăng ký S1 rồi S2.
+    \item Có stall thì mọi thứ sau đó dịch theo, nên khoảng lệch lớn lên.
+    \item Kết luận: mô hình \textbf{không} chính xác theo chu kỳ so với RTL này.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bài học}
+  \begin{center}
+  \begin{tabular}{lp{0.52\textwidth}}
+    \toprule
+    Bài học & Bằng chứng trong dự án \\
+    \midrule
+    Trùng tổng chu kỳ không phải tương ứng & \texttt{exp002a}: 67 so với 71 chu kỳ, vẫn ĐẠT \\
+    Phải ghi dự đoán trước khi chạy & \texttt{exp002f} đoán đúng, \texttt{exp002g} đoán sai \\
+    Giữ lại dự đoán sai & chính \texttt{exp002g} chỉ ra lỗi early restart \\
+    Đối chứng phải chạm tới cơ chế cần kiểm & \texttt{exp002f} không có lần gộp nào \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Điều chưa biết và việc tiếp theo}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    Chưa biết & Việc tiếp theo & Chặn kết luận \\
+    \midrule
+    Phân loại early restart sai trong mô hình & word đã về thì là hit & mọi số gộp \\
+    Đường từ chối khi các lần nạp chồng lấp & thêm số hạng băng thông & CL-015 \\
+    Cổng mảng có giải thích chênh lệch không & EXP-003, dự đoán trước & CL-014 \\
+    RTL đúng trên đường đó không & EXP-005: exactly-once, reset & CL-015 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.3cm}
+  {\small Bốn việc xếp theo thứ tự chặn nhau: sửa mô hình trước, rồi mới kết luận về RTL.}
+\end{frame}
+
+\begin{frame}{Tài liệu tham khảo}
+  \small
+  \begin{thebibliography}{9}
+    \bibitem{tuck} J. Tuck, L. Ceze, J. Torrellas, \emph{Scalable Cache Miss Handling for High Memory-Level Parallelism}, MICRO 2006.
+    \bibitem{asiatici} M. Asiatici, P. Ienne, \emph{Request, Coalesce, Serve, and Forget}, ACM TRETS 2021.
+    \bibitem{boom} Berkeley Out-of-Order Machine, \emph{The Load/Store Unit}, tài liệu trực tuyến.
+    \bibitem{patterson} D. Patterson, J. Hennessy, \emph{Computer Organization and Design, RISC-V Edition}, 2020.
+    \bibitem{repo} Nhóm 03, \emph{Báo cáo môn học và mã nguồn}, kho dự án.
+  \end{thebibliography}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Large Cảm ơn thầy cô và các bạn\\[0.5cm]
+  \normalsize Câu hỏi?
+\end{frame}
+
+\appendix
+
+\begin{frame}{Dự phòng: bảy checkpoint}
+  \begin{center}
+  \begin{tabular}{ll}
+    \toprule
+    Checkpoint & Khi nào \\
+    \midrule
+    arrival & khối workload đưa yêu cầu ra \\
+    accept & bộ điều khiển nhận vào tầng 1 \\
+    lookup & so tag xong, chọn bank \\
+    mshr & cấp phát, gộp, hoặc từ chối \\
+    mem\_issue & yêu cầu bộ nhớ rời bộ điều khiển \\
+    refill & ghi dữ liệu vào mảng \\
+    complete & phản hồi rời bộ điều khiển \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Dự phòng: lệch theo từng checkpoint}
+  \begin{center}
+  \begin{tabular}{lccccc}
+    \toprule
+    Chuỗi & accept & lookup & refill & complete \\
+    \midrule
+    \texttt{exp002a} & 9/16 & 0/16 & 0/3 & 0/16 \\
+    \texttt{exp002d} & 16/16 & 0/16 & 0/2 & 4/16 \\
+    \texttt{exp002f} & 16/16 & 0/16 & 0/1 & 0/16 \\
+    \texttt{exp002g} & 14/16 & 0/16 & 0/1 & 0/16 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.3cm}
+  {\small Số dạng trùng/tổng số sự kiện được so. Cột lookup gần như luôn khác.}
+\end{frame}
+
+\begin{frame}{Dự phòng: hai đại lượng thời gian}
+  \begin{itemize}
+    \item \texttt{svc}: từ lúc nhận vào tầng 1 tới lúc phản hồi rời đi.
+    \item \texttt{resp}: từ lúc yêu cầu sẵn sàng tới lúc phản hồi, gồm cả xếp hàng.
+    \item Hai đại lượng này không thay thế nhau. Pipelining có thể tăng thông lượng và tăng \texttt{svc}.
+  \end{itemize}
+  \vspace{0.3cm}
+  {\small Trên TRACE-HOT: 2,08 xuống 1,09 chu kỳ/yêu cầu, trong khi \texttt{svc} từ 2,1 lên 3,1.}
+\end{frame}
+
+\end{document}

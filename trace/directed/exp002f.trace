@@ -1,0 +1,28 @@
+# EXP-002f, control for the attribution of the exp002b and exp002e failures.
+#
+# Prediction, written BEFORE the run. exp002b and exp002e disagree on the merge outcome
+# because the RTL streams one refill word per cycle on a single response bus, so four
+# concurrent fills finish 17 cycles apart, while the model completes every fill 20 cycles
+# after its own miss. This sequence removes the competing fills: line 12 is the only miss,
+# so the serialisation cannot show. Prediction: functional PASS on both sides, and every
+# request after the fill is status ok on both sides.
+#
+# If this sequence fails, the serialisation explanation is wrong and the disagreement is
+# inside the merge rule itself.
+# rid addr we wdata arrival
+0 0x00000300 0 0x00000000 0
+1 0x00000304 0 0x00000000 45
+2 0x00000308 0 0x00000000 46
+3 0x0000030c 0 0x00000000 47
+4 0x00000310 0 0x00000000 48
+5 0x00000314 0 0x00000000 49
+6 0x00000318 0 0x00000000 50
+7 0x0000031c 0 0x00000000 51
+8 0x00000320 0 0x00000000 52
+9 0x00000324 0 0x00000000 53
+10 0x00000328 0 0x00000000 54
+11 0x0000032c 0 0x00000000 55
+12 0x00000330 0 0x00000000 56
+13 0x00000334 0 0x00000000 57
+14 0x00000338 0 0x00000000 58
+15 0x0000033c 0 0x00000000 59

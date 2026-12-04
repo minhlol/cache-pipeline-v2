@@ -1,0 +1,822 @@
+{
+ "banks+storebuf vs replay": {
+  "base": "C4 +replay",
+  "changed_fields": [
+   "banks",
+   "store_buf"
+  ],
+  "rows": {
+   "dep-limited": {
+    "cyc_per_req": [
+     22.92,
+     22.92,
+     0.0
+    ],
+    "cycles": [
+     5868,
+     5868,
+     0
+    ]
+   },
+   "hot-word": {
+    "cyc_per_req": [
+     1.01,
+     1.01,
+     0.0
+    ],
+    "cycles": [
+     258,
+     258,
+     0
+    ]
+   },
+   "independent": {
+    "cyc_per_req": [
+     1.65,
+     1.7,
+     0.05
+    ],
+    "cycles": [
+     423,
+     435,
+     12
+    ]
+   },
+   "line-burst": {
+    "cyc_per_req": [
+     1.55,
+     1.36,
+     -0.19
+    ],
+    "cycles": [
+     397,
+     349,
+     -48
+    ]
+   },
+   "mshr-sat": {
+    "cyc_per_req": [
+     5.53,
+     5.53,
+     0.0
+    ],
+    "cycles": [
+     1415,
+     1415,
+     0
+    ]
+   },
+   "random": {
+    "cyc_per_req": [
+     5.52,
+     5.44,
+     -0.08
+    ],
+    "cycles": [
+     1414,
+     1393,
+     -21
+    ]
+   },
+   "same-bank": {
+    "cyc_per_req": [
+     1.55,
+     1.55,
+     0.0
+    ],
+    "cycles": [
+     397,
+     397,
+     0
+    ]
+   },
+   "sequential": {
+    "cyc_per_req": [
+     1.04,
+     1.04,
+     0.0
+    ],
+    "cycles": [
+     265,
+     265,
+     0
+    ]
+   },
+   "store-load": {
+    "cyc_per_req": [
+     1.62,
+     1.48,
+     -0.15
+    ],
+    "cycles": [
+     416,
+     378,
+     -38
+    ]
+   }
+  },
+  "treatment": "C5 +4banks"
+ },
+ "cwf vs banks": {
+  "base": "C5 +4banks",
+  "changed_fields": [
+   "cwf"
+  ],
+  "rows": {
+   "dep-limited": {
+    "cyc_per_req": [
+     22.92,
+     22.92,
+     0.0
+    ],
+    "cycles": [
+     5868,
+     5868,
+     0
+    ]
+   },
+   "hot-word": {
+    "cyc_per_req": [
+     1.01,
+     1.01,
+     0.0
+    ],
+    "cycles": [
+     258,
+     258,
+     0
+    ]
+   },
+   "independent": {
+    "cyc_per_req": [
+     1.7,
+     1.7,
+     0.0
+    ],
+    "cycles": [
+     435,
+     435,
+     0
+    ]
+   },
+   "line-burst": {
+    "cyc_per_req": [
+     1.36,
+     1.36,
+     0.0
+    ],
+    "cycles": [
+     349,
+     349,
+     0
+    ]
+   },
+   "mshr-sat": {
+    "cyc_per_req": [
+     5.53,
+     5.52,
+     -0.01
+    ],
+    "cycles": [
+     1415,
+     1413,
+     -2
+    ]
+   },
+   "random": {
+    "cyc_per_req": [
+     5.44,
+     5.43,
+     -0.01
+    ],
+    "cycles": [
+     1393,
+     1391,
+     -2
+    ]
+   },
+   "same-bank": {
+    "cyc_per_req": [
+     1.55,
+     1.55,
+     0.0
+    ],
+    "cycles": [
+     397,
+     397,
+     0
+    ]
+   },
+   "sequential": {
+    "cyc_per_req": [
+     1.04,
+     1.04,
+     0.0
+    ],
+    "cycles": [
+     265,
+     265,
+     0
+    ]
+   },
+   "store-load": {
+    "cyc_per_req": [
+     1.48,
+     1.48,
+     0.0
+    ],
+    "cycles": [
+     378,
+     378,
+     0
+    ]
+   }
+  },
+  "treatment": "C6 +critical-word"
+ },
+ "early vs cwf": {
+  "base": "C6 +critical-word",
+  "changed_fields": [
+   "early"
+  ],
+  "rows": {
+   "dep-limited": {
+    "cyc_per_req": [
+     22.92,
+     22.92,
+     0.0
+    ],
+    "cycles": [
+     5868,
+     5868,
+     0
+    ]
+   },
+   "hot-word": {
+    "cyc_per_req": [
+     1.01,
+     1.01,
+     0.0
+    ],
+    "cycles": [
+     258,
+     258,
+     0
+    ]
+   },
+   "independent": {
+    "cyc_per_req": [
+     1.7,
+     1.7,
+     0.0
+    ],
+    "cycles": [
+     435,
+     435,
+     0
+    ]
+   },
+   "line-burst": {
+    "cyc_per_req": [
+     1.36,
+     1.31,
+     -0.05
+    ],
+    "cycles": [
+     349,
+     336,
+     -13
+    ]
+   },
+   "mshr-sat": {
+    "cyc_per_req": [
+     5.52,
+     5.46,
+     -0.06
+    ],
+    "cycles": [
+     1413,
+     1398,
+     -15
+    ]
+   },
+   "random": {
+    "cyc_per_req": [
+     5.43,
+     5.41,
+     -0.03
+    ],
+    "cycles": [
+     1391,
+     1384,
+     -7
+    ]
+   },
+   "same-bank": {
+    "cyc_per_req": [
+     1.55,
+     1.51,
+     -0.04
+    ],
+    "cycles": [
+     397,
+     386,
+     -11
+    ]
+   },
+   "sequential": {
+    "cyc_per_req": [
+     1.04,
+     1.03,
+     -0.01
+    ],
+    "cycles": [
+     265,
+     263,
+     -2
+    ]
+   },
+   "store-load": {
+    "cyc_per_req": [
+     1.48,
+     1.48,
+     0.0
+    ],
+    "cycles": [
+     378,
+     378,
+     0
+    ]
+   }
+  },
+  "treatment": "C7 +early restart"
+ },
+ "merge vs mshr4": {
+  "base": "C2 +MSHR4",
+  "changed_fields": [
+   "merge"
+  ],
+  "rows": {
+   "dep-limited": {
+    "cyc_per_req": [
+     22.92,
+     22.92,
+     0.0
+    ],
+    "cycles": [
+     5868,
+     5868,
+     0
+    ]
+   },
+   "hot-word": {
+    "cyc_per_req": [
+     1.08,
+     1.01,
+     -0.07
+    ],
+    "cycles": [
+     276,
+     258,
+     -18
+    ]
+   },
+   "independent": {
+    "cyc_per_req": [
+     2.06,
+     2.06,
+     0.0
+    ],
+    "cycles": [
+     528,
+     528,
+     0
+    ]
+   },
+   "line-burst": {
+    "cyc_per_req": [
+     5.52,
+     1.43,
+     -4.09
+    ],
+    "cycles": [
+     1414,
+     367,
+     -1047
+    ]
+   },
+   "mshr-sat": {
+    "cyc_per_req": [
+     5.52,
+     5.52,
+     0.0
+    ],
+    "cycles": [
+     1414,
+     1414,
+     0
+    ]
+   },
+   "random": {
+    "cyc_per_req": [
+     5.52,
+     5.52,
+     0.0
+    ],
+    "cycles": [
+     1413,
+     1413,
+     0
+    ]
+   },
+   "same-bank": {
+    "cyc_per_req": [
+     5.52,
+     1.43,
+     -4.09
+    ],
+    "cycles": [
+     1414,
+     367,
+     -1047
+    ]
+   },
+   "sequential": {
+    "cyc_per_req": [
+     2.13,
+     1.04,
+     -1.1
+    ],
+    "cycles": [
+     546,
+     265,
+     -281
+    ]
+   },
+   "store-load": {
+    "cyc_per_req": [
+     3.19,
+     1.83,
+     -1.36
+    ],
+    "cycles": [
+     816,
+     468,
+     -348
+    ]
+   }
+  },
+  "treatment": "C3 +merge"
+ },
+ "mshr4 vs pipe": {
+  "base": "C1 pipelined",
+  "changed_fields": [
+   "mshr"
+  ],
+  "rows": {
+   "dep-limited": {
+    "cyc_per_req": [
+     22.92,
+     22.92,
+     0.0
+    ],
+    "cycles": [
+     5868,
+     5868,
+     0
+    ]
+   },
+   "hot-word": {
+    "cyc_per_req": [
+     1.09,
+     1.08,
+     -0.01
+    ],
+    "cycles": [
+     279,
+     276,
+     -3
+    ]
+   },
+   "independent": {
+    "cyc_per_req": [
+     6.17,
+     2.06,
+     -4.11
+    ],
+    "cycles": [
+     1580,
+     528,
+     -1052
+    ]
+   },
+   "line-burst": {
+    "cyc_per_req": [
+     6.26,
+     5.52,
+     -0.73
+    ],
+    "cycles": [
+     1602,
+     1414,
+     -188
+    ]
+   },
+   "mshr-sat": {
+    "cyc_per_req": [
+     22.01,
+     5.52,
+     -16.49
+    ],
+    "cycles": [
+     5635,
+     1414,
+     -4221
+    ]
+   },
+   "random": {
+    "cyc_per_req": [
+     21.93,
+     5.52,
+     -16.41
+    ],
+    "cycles": [
+     5613,
+     1413,
+     -4200
+    ]
+   },
+   "same-bank": {
+    "cyc_per_req": [
+     6.26,
+     5.52,
+     -0.73
+    ],
+    "cycles": [
+     1602,
+     1414,
+     -188
+    ]
+   },
+   "sequential": {
+    "cyc_per_req": [
+     2.32,
+     2.13,
+     -0.19
+    ],
+    "cycles": [
+     594,
+     546,
+     -48
+    ]
+   },
+   "store-load": {
+    "cyc_per_req": [
+     6.25,
+     3.19,
+     -3.07
+    ],
+    "cycles": [
+     1601,
+     816,
+     -785
+    ]
+   }
+  },
+  "treatment": "C2 +MSHR4"
+ },
+ "pipe vs block": {
+  "base": "C0 blocking",
+  "changed_fields": [
+   "pipelined"
+  ],
+  "rows": {
+   "dep-limited": {
+    "cyc_per_req": [
+     22.92,
+     22.92,
+     0.0
+    ],
+    "cycles": [
+     5867,
+     5868,
+     1
+    ]
+   },
+   "hot-word": {
+    "cyc_per_req": [
+     2.08,
+     1.09,
+     -0.99
+    ],
+    "cycles": [
+     532,
+     279,
+     -253
+    ]
+   },
+   "independent": {
+    "cyc_per_req": [
+     7.0,
+     6.17,
+     -0.83
+    ],
+    "cycles": [
+     1792,
+     1580,
+     -212
+    ]
+   },
+   "line-burst": {
+    "cyc_per_req": [
+     7.0,
+     6.26,
+     -0.74
+    ],
+    "cycles": [
+     1792,
+     1602,
+     -190
+    ]
+   },
+   "mshr-sat": {
+    "cyc_per_req": [
+     22.0,
+     22.01,
+     0.01
+    ],
+    "cycles": [
+     5632,
+     5635,
+     3
+    ]
+   },
+   "random": {
+    "cyc_per_req": [
+     21.92,
+     21.93,
+     0.0
+    ],
+    "cycles": [
+     5612,
+     5613,
+     1
+    ]
+   },
+   "same-bank": {
+    "cyc_per_req": [
+     7.0,
+     6.26,
+     -0.74
+    ],
+    "cycles": [
+     1792,
+     1602,
+     -190
+    ]
+   },
+   "sequential": {
+    "cyc_per_req": [
+     3.25,
+     2.32,
+     -0.93
+    ],
+    "cycles": [
+     832,
+     594,
+     -238
+    ]
+   },
+   "store-load": {
+    "cyc_per_req": [
+     7.0,
+     6.25,
+     -0.75
+    ],
+    "cycles": [
+     1792,
+     1601,
+     -191
+    ]
+   }
+  },
+  "treatment": "C1 pipelined"
+ },
+ "replay vs merge": {
+  "base": "C3 +merge",
+  "changed_fields": [
+   "replay"
+  ],
+  "rows": {
+   "dep-limited": {
+    "cyc_per_req": [
+     22.92,
+     22.92,
+     0.0
+    ],
+    "cycles": [
+     5868,
+     5868,
+     0
+    ]
+   },
+   "hot-word": {
+    "cyc_per_req": [
+     1.01,
+     1.01,
+     0.0
+    ],
+    "cycles": [
+     258,
+     258,
+     0
+    ]
+   },
+   "independent": {
+    "cyc_per_req": [
+     2.06,
+     1.65,
+     -0.41
+    ],
+    "cycles": [
+     528,
+     423,
+     -105
+    ]
+   },
+   "line-burst": {
+    "cyc_per_req": [
+     1.43,
+     1.55,
+     0.12
+    ],
+    "cycles": [
+     367,
+     397,
+     30
+    ]
+   },
+   "mshr-sat": {
+    "cyc_per_req": [
+     5.52,
+     5.53,
+     0.0
+    ],
+    "cycles": [
+     1414,
+     1415,
+     1
+    ]
+   },
+   "random": {
+    "cyc_per_req": [
+     5.52,
+     5.52,
+     0.0
+    ],
+    "cycles": [
+     1413,
+     1414,
+     1
+    ]
+   },
+   "same-bank": {
+    "cyc_per_req": [
+     1.43,
+     1.55,
+     0.12
+    ],
+    "cycles": [
+     367,
+     397,
+     30
+    ]
+   },
+   "sequential": {
+    "cyc_per_req": [
+     1.04,
+     1.04,
+     0.0
+    ],
+    "cycles": [
+     265,
+     265,
+     0
+    ]
+   },
+   "store-load": {
+    "cyc_per_req": [
+     1.83,
+     1.62,
+     -0.2
+    ],
+    "cycles": [
+     468,
+     416,
+     -52
+    ]
+   }
+  },
+  "treatment": "C4 +replay"
+ }
+}

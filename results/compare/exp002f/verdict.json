@@ -1,0 +1,446 @@
+{
+  "sequence": "exp002f",
+  "functional": {
+    "verdict": "PASS",
+    "failed_tests": [],
+    "tests": {
+      "accounting": {
+        "model": {
+          "ok": true,
+          "accepted": 16,
+          "completed": 16,
+          "outstanding": 0,
+          "failures": []
+        },
+        "rtl": {
+          "ok": true,
+          "accepted": 16,
+          "completed": 16,
+          "outstanding": 0,
+          "failures": []
+        }
+      },
+      "identity": {
+        "ok": true,
+        "failures": []
+      },
+      "data": {
+        "ok": true,
+        "failures": []
+      },
+      "status": {
+        "ok": true,
+        "failures": []
+      },
+      "ordering": {
+        "ok": true,
+        "failures": []
+      },
+      "phantom": {
+        "ok": true,
+        "failures": []
+      }
+    }
+  },
+  "temporal": {
+    "per_checkpoint": {
+      "accept": {
+        "match": 16,
+        "differ": 0,
+        "missing": 0
+      },
+      "arrival": {
+        "match": 16,
+        "differ": 0,
+        "missing": 0
+      },
+      "complete": {
+        "match": 0,
+        "differ": 16,
+        "missing": 0
+      },
+      "lookup": {
+        "match": 0,
+        "differ": 16,
+        "missing": 0
+      },
+      "mem_issue": {
+        "match": 0,
+        "differ": 1,
+        "missing": 0
+      },
+      "mshr": {
+        "match": 0,
+        "differ": 1,
+        "missing": 0
+      },
+      "refill": {
+        "match": 0,
+        "differ": 1,
+        "missing": 0
+      }
+    },
+    "divergences": [
+      {
+        "request_id": 0,
+        "event_type": "lookup",
+        "cycle_model": 1,
+        "cycle_rtl": 2,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "mem_issue",
+        "cycle_model": 1,
+        "cycle_rtl": 2,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "mshr",
+        "cycle_model": 1,
+        "cycle_rtl": 2,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "complete",
+        "cycle_model": 7,
+        "cycle_rtl": 8,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 0,
+        "event_type": "refill",
+        "cycle_model": 21,
+        "cycle_rtl": 22,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 1,
+        "event_type": "lookup",
+        "cycle_model": 46,
+        "cycle_rtl": 47,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 1,
+        "event_type": "complete",
+        "cycle_model": 47,
+        "cycle_rtl": 48,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 2,
+        "event_type": "lookup",
+        "cycle_model": 47,
+        "cycle_rtl": 48,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 2,
+        "event_type": "complete",
+        "cycle_model": 48,
+        "cycle_rtl": 49,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 3,
+        "event_type": "lookup",
+        "cycle_model": 48,
+        "cycle_rtl": 49,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 3,
+        "event_type": "complete",
+        "cycle_model": 49,
+        "cycle_rtl": 50,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 4,
+        "event_type": "lookup",
+        "cycle_model": 49,
+        "cycle_rtl": 50,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 4,
+        "event_type": "complete",
+        "cycle_model": 50,
+        "cycle_rtl": 51,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 5,
+        "event_type": "lookup",
+        "cycle_model": 50,
+        "cycle_rtl": 51,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 5,
+        "event_type": "complete",
+        "cycle_model": 51,
+        "cycle_rtl": 52,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 6,
+        "event_type": "lookup",
+        "cycle_model": 51,
+        "cycle_rtl": 52,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 6,
+        "event_type": "complete",
+        "cycle_model": 52,
+        "cycle_rtl": 53,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 7,
+        "event_type": "lookup",
+        "cycle_model": 52,
+        "cycle_rtl": 53,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 7,
+        "event_type": "complete",
+        "cycle_model": 53,
+        "cycle_rtl": 54,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 8,
+        "event_type": "lookup",
+        "cycle_model": 53,
+        "cycle_rtl": 54,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 8,
+        "event_type": "complete",
+        "cycle_model": 54,
+        "cycle_rtl": 55,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 9,
+        "event_type": "lookup",
+        "cycle_model": 54,
+        "cycle_rtl": 55,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 9,
+        "event_type": "complete",
+        "cycle_model": 55,
+        "cycle_rtl": 56,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 10,
+        "event_type": "lookup",
+        "cycle_model": 55,
+        "cycle_rtl": 56,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 10,
+        "event_type": "complete",
+        "cycle_model": 56,
+        "cycle_rtl": 57,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 11,
+        "event_type": "lookup",
+        "cycle_model": 56,
+        "cycle_rtl": 57,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 11,
+        "event_type": "complete",
+        "cycle_model": 57,
+        "cycle_rtl": 58,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 12,
+        "event_type": "lookup",
+        "cycle_model": 57,
+        "cycle_rtl": 58,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 12,
+        "event_type": "complete",
+        "cycle_model": 58,
+        "cycle_rtl": 59,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 13,
+        "event_type": "lookup",
+        "cycle_model": 58,
+        "cycle_rtl": 59,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 13,
+        "event_type": "complete",
+        "cycle_model": 59,
+        "cycle_rtl": 60,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 14,
+        "event_type": "lookup",
+        "cycle_model": 59,
+        "cycle_rtl": 60,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 14,
+        "event_type": "complete",
+        "cycle_model": 60,
+        "cycle_rtl": 61,
+        "delta": 1,
+        "first_differing_state_field": null
+      },
+      {
+        "request_id": 15,
+        "event_type": "lookup",
+        "cycle_model": 60,
+        "cycle_rtl": 61,
+        "delta": 1,
+        "first_differing_state_field": {
+          "field": "way",
+          "model": 0,
+          "rtl": 3
+        }
+      },
+      {
+        "request_id": 15,
+        "event_type": "complete",
+        "cycle_model": 61,
+        "cycle_rtl": 62,
+        "delta": 1,
+        "first_differing_state_field": null
+      }
+    ],
+    "events_absent_on_one_side": []
+  },
+  "first_divergence": {
+    "1_last_matching_event": {
+      "cycle": 0,
+      "request_id": 0,
+      "event_type": "accept"
+    },
+    "2_first_non_matching_event": {
+      "request_id": 0,
+      "event_type": "lookup",
+      "cycle_model": 1,
+      "cycle_rtl": 2,
+      "delta": 1,
+      "first_differing_state_field": null
+    },
+    "3_first_differing_state_field": null,
+    "4_governing_rule": "PROTOCOL-EXP002.md, checkpoints: tag compare completes, bank selected",
+    "5_root_cause": "the model performs the array read in the cycle it accepts the request, while the RTL registers S1 and then S2, so its tag compare lands one cycle later. The evidence is in this record: the acceptance sequence is identical and every one of the lookups is exactly one cycle later.",
+    "5_what_would_settle_it": null
+  }
+}

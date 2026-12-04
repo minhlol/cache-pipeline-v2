@@ -1,0 +1,370 @@
+{
+ "1": {
+  "dep-limited": {
+   "bconf": 0,
+   "cyc_per_req": 22.92,
+   "cycles": 5868,
+   "merges": 0,
+   "mlp": 0.22,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "hot-word": {
+   "bconf": 2,
+   "cyc_per_req": 1.01,
+   "cycles": 258,
+   "merges": 21,
+   "mlp": 0.09,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "independent": {
+   "bconf": 116,
+   "cyc_per_req": 1.65,
+   "cycles": 423,
+   "merges": 11,
+   "mlp": 3.3,
+   "mshr_full": 130,
+   "retry": 142,
+   "stall": 0
+  },
+  "line-burst": {
+   "bconf": 117,
+   "cyc_per_req": 1.55,
+   "cycles": 397,
+   "merges": 96,
+   "mlp": 3.52,
+   "mshr_full": 112,
+   "retry": 112,
+   "stall": 0
+  },
+  "mshr-sat": {
+   "bconf": 295,
+   "cyc_per_req": 5.53,
+   "cycles": 1415,
+   "merges": 0,
+   "mlp": 3.83,
+   "mshr_full": 208,
+   "retry": 209,
+   "stall": 0
+  },
+  "random": {
+   "bconf": 294,
+   "cyc_per_req": 5.52,
+   "cycles": 1414,
+   "merges": 0,
+   "mlp": 3.81,
+   "mshr_full": 207,
+   "retry": 208,
+   "stall": 0
+  },
+  "same-bank": {
+   "bconf": 117,
+   "cyc_per_req": 1.55,
+   "cycles": 397,
+   "merges": 96,
+   "mlp": 3.52,
+   "mshr_full": 112,
+   "retry": 112,
+   "stall": 0
+  },
+  "sequential": {
+   "bconf": 30,
+   "cyc_per_req": 1.04,
+   "cycles": 265,
+   "merges": 240,
+   "mlp": 1.32,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "store-load": {
+   "bconf": 115,
+   "cyc_per_req": 1.62,
+   "cycles": 416,
+   "merges": 48,
+   "mlp": 3.35,
+   "mshr_full": 122,
+   "retry": 122,
+   "stall": 0
+  }
+ },
+ "2": {
+  "dep-limited": {
+   "bconf": 0,
+   "cyc_per_req": 22.92,
+   "cycles": 5868,
+   "merges": 0,
+   "mlp": 0.22,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "hot-word": {
+   "bconf": 2,
+   "cyc_per_req": 1.01,
+   "cycles": 258,
+   "merges": 21,
+   "mlp": 0.09,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "independent": {
+   "bconf": 9,
+   "cyc_per_req": 1.7,
+   "cycles": 435,
+   "merges": 0,
+   "mlp": 2.96,
+   "mshr_full": 120,
+   "retry": 120,
+   "stall": 0
+  },
+  "line-burst": {
+   "bconf": 0,
+   "cyc_per_req": 1.36,
+   "cycles": 349,
+   "merges": 156,
+   "mlp": 3.67,
+   "mshr_full": 48,
+   "retry": 48,
+   "stall": 0
+  },
+  "mshr-sat": {
+   "bconf": 295,
+   "cyc_per_req": 5.53,
+   "cycles": 1415,
+   "merges": 0,
+   "mlp": 3.83,
+   "mshr_full": 208,
+   "retry": 209,
+   "stall": 0
+  },
+  "random": {
+   "bconf": 109,
+   "cyc_per_req": 5.46,
+   "cycles": 1399,
+   "merges": 0,
+   "mlp": 3.72,
+   "mshr_full": 205,
+   "retry": 296,
+   "stall": 0
+  },
+  "same-bank": {
+   "bconf": 117,
+   "cyc_per_req": 1.55,
+   "cycles": 397,
+   "merges": 96,
+   "mlp": 3.52,
+   "mshr_full": 112,
+   "retry": 112,
+   "stall": 0
+  },
+  "sequential": {
+   "bconf": 0,
+   "cyc_per_req": 1.04,
+   "cycles": 265,
+   "merges": 240,
+   "mlp": 1.21,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "store-load": {
+   "bconf": 5,
+   "cyc_per_req": 1.62,
+   "cycles": 416,
+   "merges": 4,
+   "mlp": 3.09,
+   "mshr_full": 144,
+   "retry": 144,
+   "stall": 0
+  }
+ },
+ "4": {
+  "dep-limited": {
+   "bconf": 0,
+   "cyc_per_req": 22.92,
+   "cycles": 5868,
+   "merges": 0,
+   "mlp": 0.22,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "hot-word": {
+   "bconf": 2,
+   "cyc_per_req": 1.01,
+   "cycles": 258,
+   "merges": 21,
+   "mlp": 0.09,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "independent": {
+   "bconf": 9,
+   "cyc_per_req": 1.7,
+   "cycles": 435,
+   "merges": 0,
+   "mlp": 2.96,
+   "mshr_full": 120,
+   "retry": 120,
+   "stall": 0
+  },
+  "line-burst": {
+   "bconf": 0,
+   "cyc_per_req": 1.36,
+   "cycles": 349,
+   "merges": 156,
+   "mlp": 3.67,
+   "mshr_full": 48,
+   "retry": 48,
+   "stall": 0
+  },
+  "mshr-sat": {
+   "bconf": 295,
+   "cyc_per_req": 5.53,
+   "cycles": 1415,
+   "merges": 0,
+   "mlp": 3.83,
+   "mshr_full": 208,
+   "retry": 209,
+   "stall": 0
+  },
+  "random": {
+   "bconf": 56,
+   "cyc_per_req": 5.44,
+   "cycles": 1393,
+   "merges": 0,
+   "mlp": 3.7,
+   "mshr_full": 205,
+   "retry": 254,
+   "stall": 0
+  },
+  "same-bank": {
+   "bconf": 117,
+   "cyc_per_req": 1.55,
+   "cycles": 397,
+   "merges": 96,
+   "mlp": 3.52,
+   "mshr_full": 112,
+   "retry": 112,
+   "stall": 0
+  },
+  "sequential": {
+   "bconf": 0,
+   "cyc_per_req": 1.04,
+   "cycles": 265,
+   "merges": 240,
+   "mlp": 1.21,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "store-load": {
+   "bconf": 0,
+   "cyc_per_req": 1.48,
+   "cycles": 378,
+   "merges": 52,
+   "mlp": 3.39,
+   "mshr_full": 96,
+   "retry": 96,
+   "stall": 0
+  }
+ },
+ "8": {
+  "dep-limited": {
+   "bconf": 0,
+   "cyc_per_req": 22.92,
+   "cycles": 5868,
+   "merges": 0,
+   "mlp": 0.22,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "hot-word": {
+   "bconf": 2,
+   "cyc_per_req": 1.01,
+   "cycles": 258,
+   "merges": 21,
+   "mlp": 0.09,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "independent": {
+   "bconf": 0,
+   "cyc_per_req": 1.7,
+   "cycles": 435,
+   "merges": 0,
+   "mlp": 2.94,
+   "mshr_full": 120,
+   "retry": 120,
+   "stall": 0
+  },
+  "line-burst": {
+   "bconf": 0,
+   "cyc_per_req": 1.36,
+   "cycles": 349,
+   "merges": 156,
+   "mlp": 3.67,
+   "mshr_full": 48,
+   "retry": 48,
+   "stall": 0
+  },
+  "mshr-sat": {
+   "bconf": 150,
+   "cyc_per_req": 5.43,
+   "cycles": 1390,
+   "merges": 0,
+   "mlp": 3.79,
+   "mshr_full": 204,
+   "retry": 254,
+   "stall": 0
+  },
+  "random": {
+   "bconf": 25,
+   "cyc_per_req": 5.44,
+   "cycles": 1392,
+   "merges": 0,
+   "mlp": 3.68,
+   "mshr_full": 207,
+   "retry": 259,
+   "stall": 0
+  },
+  "same-bank": {
+   "bconf": 0,
+   "cyc_per_req": 1.36,
+   "cycles": 349,
+   "merges": 156,
+   "mlp": 3.67,
+   "mshr_full": 48,
+   "retry": 48,
+   "stall": 0
+  },
+  "sequential": {
+   "bconf": 0,
+   "cyc_per_req": 1.04,
+   "cycles": 265,
+   "merges": 240,
+   "mlp": 1.21,
+   "mshr_full": 0,
+   "retry": 0,
+   "stall": 0
+  },
+  "store-load": {
+   "bconf": 0,
+   "cyc_per_req": 1.48,
+   "cycles": 378,
+   "merges": 52,
+   "mlp": 3.39,
+   "mshr_full": 96,
+   "retry": 96,
+   "stall": 0
+  }
+ }
+}
