@@ -107,9 +107,9 @@
  },
  "toolchain": {
   "harness/tb_cache_top.sv sha256_16": "234d067d00580765",
-  "iverilog": "unavailable: [WinError 2] The system cannot find the file specified",
+  "iverilog": "Icarus Verilog version 14.0 (devel) ()",
   "machine": "AMD64",
-  "model/cache_model.py sha256_16": "6534889b343c7ca2",
+  "model/cache_model.py sha256_16": "cee026c3092680d5",
   "python": "3.14.0"
  },
  "traces": {

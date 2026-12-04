@@ -81,6 +81,8 @@ def test_b():
 
 
 def main():
+    # The console here is cp1252, which cannot encode the Vietnamese labels below.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     fails, _ = test_a()
     fails_b, cells = test_b()
     fails += fails_b

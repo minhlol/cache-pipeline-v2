@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -75,9 +76,12 @@ def toolchain():
         if os.path.exists(full):
             with open(full, "rb") as f:
                 out[path + " sha256_16"] = hashlib.sha256(f.read()).hexdigest()[:16]
+    # Same lookup order as harness/exp002_rtl.ps1: PATH first, then the default install root,
+    # so the manifest records a version instead of blaming PATH.
+    exe = shutil.which("iverilog") or r"C:\iverilog\bin\iverilog.exe"
     try:
         out["iverilog"] = subprocess.run(
-            ["iverilog", "-V"], capture_output=True, text=True, timeout=20
+            [exe, "-V"], capture_output=True, text=True, timeout=20
         ).stdout.splitlines()[0].strip()
     except Exception as exc:                       # noqa: BLE001
         out["iverilog"] = "unavailable: %s" % exc
@@ -103,6 +107,9 @@ def main():
             "requests_per_trace": 256,
         },
     }
+    # The console here is cp1252, which cannot encode the Vietnamese labels below.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     path = os.path.join(ROOT, "results", "manifest.json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=1, sort_keys=True)

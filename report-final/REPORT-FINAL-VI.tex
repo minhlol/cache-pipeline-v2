@@ -99,7 +99,7 @@
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\usepackage{hyperref}
+\usepackage[bookmarks=false]{hyperref}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 % fallback for those not using the hyperref driver hyperxmp:
@@ -1055,7 +1055,8 @@ vol.~11, no. 1, pp.~25--33, Jan.~1967, doi:
 Organization,'' in \emph{Proceedings of the 8th Annual Symposium on
 Computer Architecture (ISCA '81)}, Minneapolis, MN, 1981, pp.~81--87.
 Available: \href{https://dl.acm.org/doi/10.5555/800052.801868}{ACM
-Digital Library record}.
+Digital Library record (legacy catalog identifier, not a registered
+DOI)}.
 
 {[}4{]} J. Tuck, L. Ceze, and J. Torrellas, ``Scalable Cache Miss
 Handling for High Memory-Level Parallelism,'' in \emph{Proceedings of
@@ -1066,8 +1067,9 @@ the 39th Annual IEEE/ACM International Symposium on Microarchitecture
 {[}5{]} M. Asiatici and P. Ienne, ``Request, Coalesce, Serve, and
 Forget: Miss-Optimized Memory Systems for Bandwidth-Bound
 Cache-Unfriendly Applications on FPGAs,'' \emph{ACM Transactions on
-Reconfigurable Technology and Systems}, vol.~15, no. 2, pp.~1--33, 2022,
-doi: \href{https://doi.org/10.1145/3466823}{10.1145/3466823}.
+Reconfigurable Technology and Systems}, vol.~15, no. 2, Art. no. 13,
+pp.~1--33, 2022, doi:
+\href{https://doi.org/10.1145/3466823}{10.1145/3466823}.
 
 {[}6{]} N. P. Jouppi, ``Improving Direct-Mapped Cache Performance by the
 Addition of a Small Fully-Associative Cache and Prefetch Buffers,'' in
@@ -1143,4 +1145,5 @@ và mô phỏng/demo theo hướng dẫn môn học. & Cả nhóm \\
 \end{longtable}
 }
 
+\makeatletter
 \end{document}
