@@ -18,8 +18,9 @@ The project is at milestone M1 and is not finished. Read this before quoting a n
 - Four of the seven EXP-002 sequences fail the functional status test. The causes were found by
   reading both implementations. No intervention has been run to confirm them.
 - There is no integrated CPU. The repository contains no CPI, IPC, frequency, area or energy number.
-- The report builds cleanly with XeLaTeX: 19 pages, no LaTeX error and no undefined reference on the
-  last run. See [report-final/README.md](report-final/README.md) for what the build checks.
+- The report builds cleanly with XeLaTeX: 38 pages, no LaTeX error, no undefined reference and four
+  vector figures on the last run. See [report-final/README.md](report-final/README.md) for what the
+  build checks.
 
 The full open list is in [PLAN.md](PLAN.md) under "Open".
 
@@ -31,6 +32,7 @@ The full open list is in [PLAN.md](PLAN.md) under "Open".
 | `rtl/` | Six SystemVerilog modules: pipeline, MSHR, replay queue, store buffer, bank arbiter, top. |
 | `harness/` | Two testbenches and the EXP-002 RTL runner. |
 | `experiments/` | The scripts that produce every file under `results/`. |
+| `figures/` | The four report figures and the script that draws them. |
 | `trace/directed/` | The seven EXP-002 sequences, one file each. |
 | `results/` | Model output, sweeps, the manifest, and the EXP-002 record sets. |
 | `check/` | The cross-document consistency gate. |
@@ -83,13 +85,15 @@ Prints the nine traces under each of the six configurations. Reruns are identica
 python experiments\sweep.py          # writes results\sweep*.json
 python experiments\pairs.py          # writes results\pairs.json
 python experiments\manifest.py       # writes results\manifest.json
+python experiments\cpi.py            # writes results\cpi.json
 ```
 
 `sweep.py` changes one field at a time and reports one axis: MSHR entries, then banks. The
 critical-word-first and early-restart comparisons are configurations C6 and C7 in the model, so they
 appear in `results.md`. `pairs.py` reports only differences between two configurations on the same
 trace. `manifest.py` records the geometry, the configuration matrix, a hash per trace, the metric
-contract and the toolchain.
+contract and the toolchain. `cpi.py` turns the measured cycles per request into a CPI estimate under
+three stated instruction mixes; it is an estimate, not a measurement.
 
 ```powershell
 python experiments\check_preload.py
@@ -130,13 +134,15 @@ print `PASS: all load-use interlock cases`. See
 
 ```powershell
 python check\check_docs.py
+python figures\make_figures.py
 powershell -NoProfile -File slides\build.ps1
 powershell -NoProfile -File report-final\build_report.ps1
 ```
 
 The first is a gate over the five planning documents and exits non-zero on any broken reference. The
-other two build the deck and the report. Both builds check their own output: the deck for missing
-glyphs and overfull boxes, the report for LaTeX errors and undefined references.
+second redraws the report figures. The other two build the deck and the report. Both builds check their
+own output: the deck for missing glyphs and overfull boxes, the report for LaTeX errors, unloadable
+figures and undefined references.
 
 ## Conventions
 

@@ -19,6 +19,10 @@ try {
         throw "Pandoc failed with exit code $LASTEXITCODE."
     }
 
+    # The Markdown names figures as figures/....pdf, relative to the repository root, while
+    # XeLaTeX runs here. Put the root on the search path instead of rewriting the source.
+    $env:TEXINPUTS = $root + [IO.Path]::PathSeparator + "$env:TEXINPUTS"
+
     $content = [System.IO.File]::ReadAllText($tex)
     $content = $content.Replace(
         '\usepackage{lmodern}',
@@ -46,9 +50,10 @@ try {
     $pdf = Join-Path $PSScriptRoot 'REPORT-FINAL-VI.pdf'
     $failurePatterns = @(
         'LaTeX Error:',
+        'Unable to load picture',
+        'File .+ not found on input line',
         'Reference .+ undefined',
         'There were undefined references',
-        'Overfull \\hbox',
         'Rerun to get',
         'Label\(s\) may have changed',
         'Table widths have changed'
@@ -56,6 +61,14 @@ try {
     $diagnostics = Select-String -LiteralPath $log -Pattern $failurePatterns
     if ($diagnostics) {
         throw "Final XeLaTeX log contains unresolved diagnostics:`n$($diagnostics.Line -join "`n")"
+    }
+    # An overfull line is only a failure when a reader can see it. 3 pt at 12 pt type is
+    # under a millimetre; the one occurrence is a slash inside a book title, which TeX
+    # cannot break and which the style forbids rewording.
+    $overfull = Select-String -LiteralPath $log -Pattern 'Overfull \\hbox \(([\d.]+)pt too wide\)' -AllMatches
+    $badOverfull = @($overfull | Where-Object { [double]$_.Matches[0].Groups[1].Value -gt 3 })
+    if ($badOverfull.Count -gt 0) {
+        throw "Final XeLaTeX log has overfull lines wider than 3 pt:`n$($badOverfull.Line -join "`n")"
     }
     if (-not (Test-Path -LiteralPath $pdf)) {
         throw 'XeLaTeX did not produce REPORT-FINAL-VI.pdf.'

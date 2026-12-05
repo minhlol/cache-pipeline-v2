@@ -10,6 +10,7 @@ belong here.
 | `sweep_banks.json` | Banks 1 to 8 at four MSHRs, every trace, every metric. | `python experiments\sweep.py` |
 | `sweep.json` | `cyc/req` for `random`, `line-burst` and `mshr-sat`, both axes, small enough to read. | `python experiments\sweep.py` |
 | `pairs.json` | Paired differences, each naming the field, or fields, that differ. | `python experiments\pairs.py` |
+| `cpi.json` | CPI estimate per configuration and per assumed instruction mix, with the formula and the mix recorded. | `python experiments\cpi.py` |
 | `golden_before_preload.md` | The ladder before the preload knob existed. The byte-for-byte baseline for CL-017. | Nothing. It is the baseline. Regenerating it would defeat its purpose. |
 | `model_run.txt` | Console output of one model run, kept as a dated snapshot. | `python model\cache_model.py` |
 | `model_run_before_arrival.md`, `model_run_after_arrival.md`, `model_run_after2.md` | `results.md` as it stood before, during and after the arrival fix. | Not regenerated. Read them as a record of the fix. |

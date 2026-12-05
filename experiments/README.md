@@ -11,6 +11,7 @@ Run them from the repository root. They add `model/` to `sys.path` themselves.
 | `pairs.py` | Two configurations on the same trace | `results/pairs.json` |
 | `manifest.py` | Nothing. It records what was run | `results/manifest.json` |
 | `check_preload.py` | The preload policy, as an acceptance test | `results.md` |
+| `cpi.py` | Nothing; it converts the measured cache cost into a CPI estimate | `results/cpi.json` |
 | `exp002_model.py` | One directed trace | `results/compare/<seq>/transactions_model.jsonl`, `events_model.jsonl`, `summary_model.json` |
 | `exp002_compare.py` | Two record sets for one trace | `results/compare/<seq>/verdict.json` |
 

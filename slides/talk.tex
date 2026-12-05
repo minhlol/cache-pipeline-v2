@@ -134,6 +134,83 @@
    và nếu không thì khác ở đâu?}
 \end{frame}
 
+% ------------------------------------------------------------- 03 phạm vi ---
+\begin{frame}
+  \framehead{Phạm vi}{Vì sao chỉ làm một phần sản phẩm}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+      {\fontsize{7}{9}\selectfont\addfontfeatures{LetterSpace:8}\color{muted}MỘT SẢN PHẨM ĐẦY ĐỦ CẦN}\par\vspace{1.5mm}
+      {\small
+      Lõi phát lệnh, đổi tên thanh ghi, ROB\par\vspace{1.4mm}
+      Hàng đợi load/store đầy đủ\par\vspace{1.4mm}
+      Cache, MSHR và bank nối vào lõi\par\vspace{1.4mm}
+      Kiểm chứng tính đúng của cả hệ\par}
+    \column{0.02\textwidth}
+      \centering{\color{hairline}\rule{0.5pt}{0.42\textheight}}
+    \column{0.47\textwidth}
+      {\fontsize{7}{9}\selectfont\addfontfeatures{LetterSpace:8}\color{agree}PHẦN ĐÃ LÀM}\par\vspace{1.5mm}
+      {\small
+      Bộ điều khiển cache bằng SystemVerilog\par\vspace{1.4mm}
+      Mô hình chu kỳ Python cùng cấu hình\par\vspace{1.4mm}
+      Interlock load-use chạy độc lập\par\vspace{1.4mm}
+      Phép đối chiếu hai hiện thực\par}
+  \end{columns}
+  \vspace{3mm}
+  {\color{hairline}\rule{\textwidth}{0.5pt}}\par\vspace{2.5mm}
+  {\displayfont\fontsize{11}{14}\selectfont
+   Một phép đo đúng trên bộ phận nhỏ có giá trị hơn\\
+   một hệ tích hợp chưa kiểm chứng.}\par
+  \vspace{1.5mm}
+  {\fontsize{8}{10}\selectfont\color{muted}Vì thế bài này không có CPI của một CPU tích hợp.}
+\end{frame}
+
+% ------------------------------------------------------------ 04 bài toán ---
+\begin{frame}
+  \framehead{Bài toán}{Một chuỗi bốn lệnh, ba chỗ chặn}
+  \vspace{1mm}
+  {\small
+  \texttt{lw x1, 0(x2)}\,·\,\texttt{add x3, x1, x4}\,·\,\texttt{sub x5, x3, x6}\,·\,\texttt{beq x5, x0, L}\par}
+  \vspace{2mm}
+  \begin{tabular}{@{}p{0.14\textwidth}p{0.30\textwidth}p{0.44\textwidth}@{}}
+    \topr
+    \colh{Lệnh} & \colh{Chặn vì} & \colh{Chi phí nếu không xử lý} \\
+    \midr
+    \texttt{add} & cần x1 do \texttt{lw} nạp & một chu kỳ chờ load-use; trượt cache thì bằng cả độ trễ miss \\
+    \midrule
+    \texttt{sub} & cần x3 do \texttt{add} tính & không mất chu kỳ khi có đường chuyển tiếp EX/MEM $\to$ EX \\
+    \midrule
+    \texttt{beq} & cần x5, và đổi luồng lệnh & hai chu kỳ phạt nếu nhánh giải quyết ở EX \\
+    \botr
+  \end{tabular}\par\vspace*{4mm}
+  {\displayfont\fontsize{12}{15}\selectfont
+   Cùng một chuỗi, ba lớp cơ chế khác nhau phải trả lời.}
+\end{frame}
+
+% ----------------------------------------------------------- 05 giải pháp ---
+\begin{frame}
+  \framehead{Giải pháp}{Mỗi nút thắt một lớp cơ chế}
+  {\footnotesize
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+    \topr
+    \colh{Nút thắt} & \colh{Cơ chế} & \colh{Trong bài này} \\
+    \midr
+    Dữ liệu trong lõi & chuyển tiếp, interlock load-use & mô tả; interlock có RTL riêng \\
+    \midrule
+    Luồng điều khiển & dự đoán nhánh, flush lệnh sai đường & mô tả; chưa cài \\
+    \midrule
+    Tài nguyên cache & pipeline hóa, chia bank, arbiter & RTL và mô hình, có số đo \\
+    \midrule
+    Miss đang chờ & MSHR, gộp, replay & RTL và mô hình, có số đo \\
+    \midrule
+    Thứ tự load/store & hàng đợi, chuyển tiếp store-to-load & mô tả, ngoài phạm vi đo \\
+    \midrule
+    Độ trễ đoán trước & nạp trước theo dòng hoặc bước nhảy & ngoài baseline \\
+    \botr
+  \end{tabular}\par}
+  \vspace{3mm}
+  {\fontsize{8}{10}\selectfont\color{muted}Hai dòng cuối không có số đo, và bài không trình bày chúng như kết quả.}
+\end{frame}
+
 % --------------------------------------------------------- 03 tổng chu kỳ ---
 \begin{frame}
   \framehead{Nguyên tắc}{Trùng tổng chu kỳ không phải tương ứng}
@@ -348,7 +425,7 @@
 
 % ----------------------------------------------------------------- 11 lỗi ---
 \begin{frame}
-  \framehead{Phát hiện}{Lỗi nằm trong mô hình}
+  \framehead{Phát hiện}{Nghi vấn nằm trong mô hình}
   \begin{columns}[T]
     \column{0.46\textwidth}
       {\fontsize{6.8}{8}\selectfont\addfontfeatures{LetterSpace=7}\color{muted}MÔ HÌNH}\par
@@ -371,8 +448,8 @@
   \begin{tikzpicture}
     \node[draw=agree,line width=0.6pt,fill=agree!5,rounded corners=1pt,
           inner sep=5pt,text width=0.85\textwidth,align=left,font=\small]
-      {Mỗi khi tra cứu bị hoãn quá lúc word về, mô hình báo thừa số lần gộp.\\
-       Đó là khuyết điểm của mô hình, không phải của RTL.};
+      {\textbf{Giả thuyết, đọc từ mã nguồn:} khi tra cứu bị hoãn quá lúc word về, mô hình\\
+       có thể báo thừa số lần gộp. Chưa có can thiệp nào kiểm chứng điều này.};
   \end{tikzpicture}
 \end{frame}
 

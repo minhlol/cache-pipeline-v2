@@ -1,7 +1,7 @@
 # slides
 
-The class presentation. `talk.tex` is the source, Beamer on XeLaTeX, `talk.pdf` the output: 21 pages,
-including the title and the closing page.
+The class presentation. `talk.tex` is the source, Beamer on XeLaTeX, `talk.pdf` the output: 24 pages,
+including the title, a scope page, a problem page and a solution map.
 
 ```powershell
 powershell -NoProfile -File slides\build.ps1
@@ -38,16 +38,17 @@ The log is written next to the `.tex` and is named after it.
 | File | Job |
 |---|---|
 | `talk.tex` | The deck. One `\begin{frame}` per page. |
+| `demo-runbook.md` | Run order, fallback if the simulator fails, and who answers which question. |
 | `design-philosophy.md` | The visual rules the frames follow: type scale, colour roles, what earns a diagram. |
 | `archive/talk-v1.*` | The previous deck and its source, kept for comparison. |
 
 ## Before presenting
 
-Two content items are open. The first is recorded in [PLAN.md](../PLAN.md). The second comes from the
-course guide for the presentation.
+One content item is open, and it is recorded in [PLAN.md](../PLAN.md): the frame that concludes the
+correspondence experiment states the cause of the divergence. EXP-002 found the divergence, and the
+cause was read from the code. No intervention has confirmed it.
 
-- The frame that concludes the correspondence experiment states the cause of the divergence. EXP-002
-  found the divergence, and the cause was read from the code. No intervention has confirmed it.
-- The deck compares the model against the RTL. The assignment also asks for context, the problem
-  statement, the reason for implementing part of the design, and a run of the product. Add those
-  frames, or say on the first slide what the deck does not cover.
+The scope page, the problem page and the solution map answer the course requirements about context,
+the problem statement, why only part of the product exists, and which class of mechanism answers which
+bottleneck. [demo-runbook.md](demo-runbook.md) has the run order, the fallback if the simulator is not
+available, and who answers which kind of question.
