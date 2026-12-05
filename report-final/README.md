@@ -101,6 +101,21 @@ so a stale copy in git would only ever be a diff to review.
 Run the build when you need the `.tex` on its own, for example to submit source or to compile in
 Overleaf. It compiles where it sits, with no other setup.
 
+## Editing in VS Code
+
+`.vscode/settings.json` pins LaTeX Workshop to XeLaTeX with three passes. The extension's default
+recipe is `latexmk`, which runs pdfLaTeX on Windows and reports three kinds of error that the real
+build does not have:
+
+- `Unicode character − (U+2212)`, `λ`, `≤` — pdfLaTeX rejects them; the document uses them in prose.
+- `pdftex.def: File figures/... not found` — only the xetex driver follows `\graphicspath`, which is
+  how the figures resolve from `../figures`.
+- `Cannot find reference ...` — the pdfLaTeX pass stops before writing a usable `.aux`, so every
+  `\ref` looks undefined even though the labels exist.
+
+The Problems panel keeps those stale entries until the next build. Open the folder and build once
+(`Ctrl+Alt+B`) to replace them with the real, clean log.
+
 ## Requirements
 
 `pandoc` and `xelatex` on `PATH`. `pdftoppm` is not needed here, because the slide build uses it.

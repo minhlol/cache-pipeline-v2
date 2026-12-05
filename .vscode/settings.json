@@ -1,0 +1,35 @@
+{
+  // XeLaTeX is this project's engine: report-final/build_report.ps1 requires it, the sources
+  // contain Unicode minus, lambda and <=, and \graphicspath needs the xetex driver.
+  // LaTeX Workshop's default recipe is latexmk, which runs pdfLaTeX on Windows. That produces
+  // "Unicode character ...", "pdftex.def: File ... not found" and unresolved \ref warnings,
+  // none of which reflect the real build. Pinning the recipe here keeps the Problems panel
+  // honest and stops it from re-reporting them on every save.
+  "latex-workshop.latex.tools": [
+    {
+      "name": "xelatex",
+      "command": "xelatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ],
+      "env": {}
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      // Three passes: longtable records its column widths in the .aux and complains until a
+      // later pass agrees with them, and forward \ref values need a second pass too.
+      "name": "xelatex × 3",
+      "tools": [
+        "xelatex",
+        "xelatex",
+        "xelatex"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.build.forceRecipeUsage": true
+}
