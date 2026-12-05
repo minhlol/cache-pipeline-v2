@@ -14,27 +14,31 @@ ablation over nine synthetic traces:
 
 1. **An ordered ablation in the cycle model.** The six-configuration ladder separates pipelining,
    MSHR capacity, merging and replay. On TRACE-RANDOM, pipelining at one MSHR changes total cycles
-   from 5612 to 5613; increasing capacity from one to four MSHRs changes the cost from 21.93 to 5.52
+   from 5612 to 5613. Increasing capacity from one to four MSHRs changes the cost from 21.93 to 5.52
    cycles per request. The final C4-to-C5 step changes both bank count and store-buffer enablement,
-   so its result is attributed to the pair. The ladder has not been run on the RTL.
+   so its result is attributed to the pair. The ladder itself has not been run on the RTL. EXP-002
+   runs the RTL at one correspondence configuration only.
 2. **A narrow dependency control.** TRACE-DEP takes 5867 cycles under CFG-BLOCK and 5868 under the
-   pipelined configurations; each rounds to 22.92 cycles per request. This is a control result for
+   pipelined configurations. Each rounds to 22.92 cycles per request. This is a control result for
    one synthetic stream, not a general claim about dependent workloads.
-3. **A proposed model–RTL correspondence protocol.** The protocol is specified but has not been run;
-   no correspondence result is claimed.
+3. **A model–RTL correspondence run.** The protocol in `PROTOCOL-EXP002.md` is specified and has
+   been run on seven directed sequences of sixteen requests. Three sequences pass every functional
+   test and four differ on the status test. See the Result section of that file. The correspondence
+   is not established, and the reasons for the four differences are hypotheses read from the source,
+   not results of an intervention.
 
 These results do not establish performance on a real processor or application workloads, and do
 not measure frequency, area or energy.
 
 ## Reader
 
-An arXiv-style technical audience. The reader knows what a cache is; they do not know this
+An arXiv-style technical audience. The reader knows what a cache is. They do not know this
 controller. Nothing is taught from zero, but no symbol is used before it is defined, and the
 measurement contract is stated before any result.
 
 ## Two shapes, and the one that survives
 
-**Shape A, claim-driven.** Sections are claims; each carries its own evidence. Nothing can be
+**Shape A, claim-driven.** Sections are claims. Each carries its own evidence. Nothing can be
 asserted without proof beside it, but the reader meets numbers before they have a model of the
 machine, and every section re-teaches the pipeline.
 
@@ -65,7 +69,7 @@ to be wrong.
 ### Part 1. Introduction and problem definition
 
 - 1.1 Stakes, sized with AMAT and immediately qualified. AMAT prices one access on average and
-  predicts neither throughput nor the cost of overlapping misses; the report therefore uses it only
+  predicts neither throughput nor the cost of overlapping misses. The report therefore uses it only
   to show why the miss path matters, and switches to throughput, service time and MLP for the actual
   question. A cache can have worse AMAT and better throughput, and CL-003 demonstrates exactly that
   in this design, so the qualification is not pedantry.
@@ -88,14 +92,14 @@ Figures: FIG-01, FIG-02. Tables: TAB-01.
 - 2.5 Lockup-free caches and MSHR-based miss handling: the original idea, what an MSHR records, and
   the three claims the literature makes for it. Source LIT-02, secondhand for Kroft.
 - 2.6 Pipelining, non-blocking cache and hazard control are three different things, and the report
-  treats them as three. Pipelining raises the acceptance rate of the controller; a non-blocking cache
-  lets several misses stay in flight; hazard control keeps simultaneous requests from violating a
+  treats them as three. Pipelining raises the acceptance rate of the controller. A non-blocking cache
+  lets several misses stay in flight. Hazard control keeps simultaneous requests from violating a
   resource limit or a data-order rule. A design can be pipelined and still block on a miss, and
   non-blocking and still limited by a bank conflict. This section exists because conflating the three
   is the most common error in student treatments of the topic, including the earlier draft of this
   report.
 - 2.7 Scalable miss handling: why capacity alone does not scale. Per-bank against shared MSHR files,
-  bank lock-up, and Bloom-filtered lookup (LIT-02); hash-based tracking of thousands of misses on FPGA
+  bank lock-up, and Bloom-filtered lookup (LIT-02). Hash-based tracking of thousands of misses on FPGA
   (LIT-03), with that scope stated in the same sentence and not generalised to a CPU L1.
 - 2.8 Banking, replication and multiporting: what banking actually buys, why a conflict survives any
   bank count, and the cost of emulating ports by redundancy (LIT-04). The report does not claim that
@@ -103,7 +107,7 @@ Figures: FIG-01, FIG-02. Tables: TAB-01.
   because that configuration changed two fields.
 - 2.9 Dependency hazards: store buffer against load and store queues, forwarding, and the ordering
   checks a real out-of-order core performs (LIT-05). Speculative dependence handling is described as
-  a design direction; the report implements none of it and says so.
+  a design direction. The report implements none of it and says so.
 - 2.10 Refill scheduling and miss latency: critical-word-first and early restart, what each one
   shortens (time to the needed word, not miss count), and what decides whether that time turns into
   throughput.
@@ -119,7 +123,7 @@ The three tiers the reader must be able to tell apart, stated once in Part 2 and
 | Described, not fully verified | In the design or the model but not covered by a passing experiment | Says "modelled, not measured" |
 | Out of scope, analysed from literature | Not built here, compared on principle, cost and preconditions | Cites LIT-nn and states the source's own scope |
 
-Figures: FIG-03 to FIG-07 and FIG-18. Tables: TAB-02, TAB-10.
+Figures: FIG-03 to FIG-07 and FIG-18. Tables: TAB-02.
 
 ### Part 3. Design and implementation
 
@@ -196,7 +200,7 @@ E verification results: RTL properties exercised and the accounting invariant.
 ## Figure catalogue
 
 The catalogue is the single source of truth. Every figure has exactly one job, and a figure that
-cannot state its job in one line is cut. All figures pass the 21-point checklist; items 4 (rendered
+cannot state its job in one line is cut. Each figure must pass the 21-point checklist. Items 4 (rendered
 type size at final scale) and 13 (axis origin) are measured on the built PDF by script, not judged by
 eye.
 
@@ -218,7 +222,7 @@ eye.
 | FIG-13 | 5 | MSHR sweep: cycles per request and achieved MLP, with capacity as a reference line |
 | FIG-14 | 5 | Bank sweep, two panels, random and burst |
 | FIG-15 | 5 | Trace characterisation: distinct lines against reuse, stores flagged |
-| FIG-16 | 5 | Model against RTL: first divergence in the transaction stream (pending EXP-002) |
+| FIG-16 | 5 | Model against RTL: first divergence in the transaction stream (EXP-002, run) |
 | FIG-17 | 6 | Falsifier decision path |
 
 ## Table catalogue
@@ -244,7 +248,7 @@ deleted.
 Every measured number in the text is written as `CL-nnn`. Constants, parameters, equations and
 figure numbers are not claims and are not anchored. Three gates were proposed, but only
 `check/check_docs.py` is currently implemented. It checks identifiers, statuses, catalogues,
-configuration and trace aliases, literature IDs, and experiment mentions; it does not reproduce
+configuration and trace aliases, literature IDs, and experiment mentions. It does not reproduce
 results or validate the numerical contents of `results.md`. Result-reproduction and full claim
-gates remain unimplemented. No gate can determine whether a sentence means what it says; that
+gates remain unimplemented. No gate can determine whether a sentence means what it says. That
 requires review.

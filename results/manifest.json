@@ -92,7 +92,7 @@
  "metric_contract": {
   "cyc_per_req": "cycles divided by the number of requests in the trace",
   "cycles": "length of the interval above, in cycles",
-  "hit_rate": "hits divided by requests, classified at first lookup only; retries after a full MSHR are never counted as hits",
+  "hit_rate": "(hits + merges) divided by requests, as a percentage, classified at first lookup only; retries after a full MSHR are never counted as hits",
   "interval": "cycle 0 to the cycle the last response is delivered; drain included, no warm-up, cache starts empty",
   "mlp": "mean number of occupied MSHR entries per cycle over the whole interval, including cycles with no miss outstanding",
   "not_measured": [
@@ -109,7 +109,7 @@
   "harness/tb_cache_top.sv sha256_16": "234d067d00580765",
   "iverilog": "Icarus Verilog version 14.0 (devel) ()",
   "machine": "AMD64",
-  "model/cache_model.py sha256_16": "cee026c3092680d5",
+  "model/cache_model.py sha256_16": "d2d42900a96c65f7",
   "python": "3.14.0"
  },
  "traces": {

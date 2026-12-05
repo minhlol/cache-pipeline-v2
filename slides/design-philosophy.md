@@ -1,54 +1,76 @@
-# Instrument Paper
+# Deck visual rules
 
-A visual philosophy for records of measurement.
+The rules every frame in `talk.tex` follows. All of them live in the preamble of that file, so this
+page describes what is there rather than adding a second set of instructions.
 
-## 1
+## Ground
 
-Paper is the ground, never white. A sheet laid on a bench for a day takes on a warmth that pure
-white cannot hold, and that warmth is the first sign that a hand made the page. The field is quiet,
-unobtrusive, and slightly off, the way a good stock is off white. Nothing on the sheet competes with
-the ground; the ground is what lets a single mark be seen from across a room.
+Every frame paints its own background before any content. Two grounds exist:
 
-## 2
+- `paper`, `#F7F5F0`, for content frames. It is warm off-white, not pure white, so a single dark mark
+  reads at the back of a room.
+- `ink`, `#16181D`, for the title frame and the closing frame. Those two frames invert the deck on
+  purpose: they mark the start and the end, and they never carry a table.
 
-Rules are hairlines, drawn with a straightedge and a fine pen, and every rule means something. A rule
-under a heading separates. A rule across a table closes it. No rule is decoration, and no rule is
-thicker than it needs to be. The discipline is in the restraint: one weight, one darkness, used
-sparingly and always in the same place. Where a heavier line appears, it is the one line the sheet
-cannot do without.
+## Colour
 
-## 3
+Four colours carry meaning and one carries structure. A colour that appears on a frame always means
+the same thing on every other frame.
 
-Colour is a measurement, not a mood. Two hues only, each carrying one meaning that never changes
-across the whole series. One hue says agreement. The other says disagreement. They are chosen to sit
-calmly on the warm ground, deep enough to read at a distance and dull enough not to shout. A third
-tone, a grey, is reserved for what is present but not being judged. The palette never grows, because
-a third meaning would dilute the other two.
+| Name | Value | Meaning |
+|---|---|---|
+| `ink` | `#16181D` | Body text and headings on the paper ground |
+| `muted` | `#6E6A62` | Labels, eyebrows, footline, secondary text |
+| `agree` | `#0F6B5C` | Agreement, a pass, a value that held |
+| `differ` | `#A8481F` | Disagreement, a fail, a value that moved |
+| `hairline` | `#CFC9BE` | Rules and the outlined fail mark |
 
-## 4
+The palette does not grow. A fifth colour would either duplicate one of these meanings or introduce
+a judgement the deck has no scale for.
 
-Numerals are the ornament. A figure set large, in a mono face, aligned to the right edge of its
-column, does the work that a paragraph cannot. Where a number is the point, it is set at display size
-and given air. Where a number supports, it is small, tabular, and rhythmically aligned so the eye can
-compare column against column without reading. Repetition of a mark, a dot, a small square, builds
-meaning through patient accumulation, the way an instrument panel becomes readable only after the
-same mark has appeared in the same slot a hundred times.
+## Marks
 
-## 5
+Two 2.3 mm squares stand in for text wherever a verdict appears. `agree` is a filled square. `differ`
+is an outlined square in `differ` at 0.6 pt. A reader who has seen one frame recognises a verdict on
+the next without reading the label.
 
-The composition is a grid held to the millimetre: one left margin, one right margin, one measure for
-the eye to run along, and a margin at the foot deep enough to hold the running mark and the sheet
-number without crowding the text above. Headings sit at the same baseline on every sheet. Data sits
-at the same baseline on every sheet. Nothing floats, nothing intrudes, nothing touches an edge. This
-is the product of deep expertise, and it shows in the parts a reader never notices: consistent
-leading, optical alignment of the numerals, marks the same size on every page, a footer that never
-moves.
+## Type
 
-## 6
+Three faces, one job each.
 
-Every element is placed with the precision of a master craftsman, and the whole reads as though it
-took countless hours and was laboured over with painstaking care. Text is sparse and essential: a
-label, a figure, a phrase, never an explanatory block. Ideas live in the arrangement of marks, the
-weight of a rule, the distance between a number and its name. The result should look like a page torn
-from a working notebook kept by someone at the top of the field, where every dot is where it is
-because that is where the measurement put it.
+| Face | Used for | Sizes |
+|---|---|---|
+| Cambria (`\displayfont`) | Headlines and display numerals | 18.5 pt headline, 56 pt and 62 pt numerals |
+| Segoe UI (`\bodyfont`, main font) | Body text, tables, labels | 10 pt base, 6.4 to 12.5 pt for labels and notes |
+| Consolas (`\datafont`, 0.94 scale) | Frame numbers, addresses, signal names | 7 pt footline |
+
+Small labels are set in uppercase with `LetterSpace` (11 on the title eyebrow, a smaller value
+elsewhere). That letter spacing is what
+keeps a 6.4 pt label legible. Without it the label reads as noise.
+
+The smallest type in the deck is 6.4 pt, in the eyebrows and the footline. Nothing a reader has to
+read off a projector is set that small. If a body sentence needs to shrink below 8 pt to fit, cut the
+sentence instead.
+
+## Rules
+
+Booktabs rules carry the table structure: 0.9 pt above and below, 0.4 pt between the header and the
+body. A 0.5 pt hairline sits under every frame title. No other line is drawn, and no rule is used as
+decoration.
+
+## Grid
+
+Text margins are 15 mm on each side, set by `\setbeamersize`. The footline repeats those margins, so
+the frame number lands on the same vertical line on every frame. Frame titles are built by
+`\framehead`, which fixes the order: eyebrow, headline, hairline. Every frame uses it. No frame sets
+its own title.
+
+Beamer's own furniture is off: no navigation symbols, no headline, no frame title template.
+
+## What earns a diagram
+
+A frame gets a TikZ figure only when the point is a relation that a sentence states badly. This deck
+uses TikZ for the correspondence method (a flowchart), the refill spacing (a timeline), and the two
+hypothesis callouts; the four-instruction timeline and the correspondence offset per checkpoint are
+tables, and the two time quantities are side-by-side text columns. A frame whose point is a number or
+a comparison gets a table or a display numeral instead.

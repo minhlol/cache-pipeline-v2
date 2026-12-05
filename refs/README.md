@@ -27,6 +27,9 @@ Two habits that keep this honest:
 
 ## Adding a source
 
-Fetch it, read it, add an entry to `REFERENCES.md` with the claims and the limits, then put the file
-here. An entry that cannot be verified goes under "Not verified" and stays out of the report text,
+1. Fetch the source and read it.
+2. Add an entry to `REFERENCES.md` with the claims and the limits.
+3. Put the file in this folder.
+
+An entry that cannot be verified goes under "Not verified" and stays out of the report text,
 including the title.

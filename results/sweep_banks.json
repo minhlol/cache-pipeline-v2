@@ -4,91 +4,118 @@
    "bconf": 0,
    "cyc_per_req": 22.92,
    "cycles": 5868,
+   "hit_rate": 75.0,
    "merges": 0,
    "mlp": 0.22,
    "mshr_full": 0,
+   "resp": 8.5,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 8.5
   },
   "hot-word": {
    "bconf": 2,
    "cyc_per_req": 1.01,
    "cycles": 258,
+   "hit_rate": 99.61,
    "merges": 21,
    "mlp": 0.09,
    "mshr_full": 0,
+   "resp": 4.16,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 4.16
   },
   "independent": {
    "bconf": 116,
    "cyc_per_req": 1.65,
    "cycles": 423,
+   "hit_rate": 36.33,
    "merges": 11,
    "mlp": 3.3,
    "mshr_full": 130,
+   "resp": 264.48,
    "retry": 142,
-   "stall": 0
+   "stall": 0,
+   "svc": 9.7
   },
   "line-burst": {
    "bconf": 117,
    "cyc_per_req": 1.55,
    "cycles": 397,
+   "hit_rate": 37.5,
    "merges": 96,
    "mlp": 3.52,
    "mshr_full": 112,
+   "resp": 105.62,
    "retry": 112,
-   "stall": 0
+   "stall": 0,
+   "svc": 21.27
   },
   "mshr-sat": {
    "bconf": 295,
    "cyc_per_req": 5.53,
    "cycles": 1415,
+   "hit_rate": 0.0,
    "merges": 0,
    "mlp": 3.83,
    "mshr_full": 208,
+   "resp": 593.56,
    "retry": 209,
-   "stall": 0
+   "stall": 0,
+   "svc": 26.15
   },
   "random": {
    "bconf": 294,
    "cyc_per_req": 5.52,
    "cycles": 1414,
+   "hit_rate": 0.39,
    "merges": 0,
    "mlp": 3.81,
    "mshr_full": 207,
+   "resp": 588.61,
    "retry": 208,
-   "stall": 0
+   "stall": 0,
+   "svc": 26.06
   },
   "same-bank": {
    "bconf": 117,
    "cyc_per_req": 1.55,
    "cycles": 397,
+   "hit_rate": 37.5,
    "merges": 96,
    "mlp": 3.52,
    "mshr_full": 112,
+   "resp": 105.62,
    "retry": 112,
-   "stall": 0
+   "stall": 0,
+   "svc": 21.27
   },
   "sequential": {
    "bconf": 30,
    "cyc_per_req": 1.04,
    "cycles": 265,
+   "hit_rate": 93.75,
    "merges": 240,
    "mlp": 1.32,
    "mshr_full": 0,
+   "resp": 19.38,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 19.38
   },
   "store-load": {
    "bconf": 115,
    "cyc_per_req": 1.62,
    "cycles": 416,
+   "hit_rate": 37.5,
    "merges": 48,
    "mlp": 3.35,
    "mshr_full": 122,
+   "resp": 116.69,
    "retry": 122,
-   "stall": 0
+   "stall": 0,
+   "svc": 15.54
   }
  },
  "2": {
@@ -96,91 +123,118 @@
    "bconf": 0,
    "cyc_per_req": 22.92,
    "cycles": 5868,
+   "hit_rate": 75.0,
    "merges": 0,
    "mlp": 0.22,
    "mshr_full": 0,
+   "resp": 8.5,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 8.5
   },
   "hot-word": {
    "bconf": 2,
    "cyc_per_req": 1.01,
    "cycles": 258,
+   "hit_rate": 99.61,
    "merges": 21,
    "mlp": 0.09,
    "mshr_full": 0,
+   "resp": 4.16,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 4.16
   },
   "independent": {
    "bconf": 9,
    "cyc_per_req": 1.7,
    "cycles": 435,
+   "hit_rate": 32.81,
    "merges": 0,
    "mlp": 2.96,
    "mshr_full": 120,
+   "resp": 262.63,
    "retry": 120,
-   "stall": 0
+   "stall": 0,
+   "svc": 8.54
   },
   "line-burst": {
    "bconf": 0,
    "cyc_per_req": 1.36,
    "cycles": 349,
+   "hit_rate": 60.94,
    "merges": 156,
    "mlp": 3.67,
    "mshr_full": 48,
+   "resp": 54.91,
    "retry": 48,
-   "stall": 0
+   "stall": 0,
+   "svc": 23.31
   },
   "mshr-sat": {
    "bconf": 295,
    "cyc_per_req": 5.53,
    "cycles": 1415,
+   "hit_rate": 0.0,
    "merges": 0,
    "mlp": 3.83,
    "mshr_full": 208,
+   "resp": 593.56,
    "retry": 209,
-   "stall": 0
+   "stall": 0,
+   "svc": 26.15
   },
   "random": {
    "bconf": 109,
    "cyc_per_req": 5.46,
    "cycles": 1399,
+   "hit_rate": 0.39,
    "merges": 0,
    "mlp": 3.72,
    "mshr_full": 205,
+   "resp": 574.46,
    "retry": 296,
-   "stall": 0
+   "stall": 0,
+   "svc": 25.34
   },
   "same-bank": {
    "bconf": 117,
    "cyc_per_req": 1.55,
    "cycles": 397,
+   "hit_rate": 37.5,
    "merges": 96,
    "mlp": 3.52,
    "mshr_full": 112,
+   "resp": 105.62,
    "retry": 112,
-   "stall": 0
+   "stall": 0,
+   "svc": 21.27
   },
   "sequential": {
    "bconf": 0,
    "cyc_per_req": 1.04,
    "cycles": 265,
+   "hit_rate": 93.75,
    "merges": 240,
    "mlp": 1.21,
    "mshr_full": 0,
+   "resp": 17.5,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 17.5
   },
   "store-load": {
    "bconf": 5,
    "cyc_per_req": 1.62,
    "cycles": 416,
+   "hit_rate": 23.44,
    "merges": 4,
    "mlp": 3.09,
    "mshr_full": 144,
+   "resp": 140.23,
    "retry": 144,
-   "stall": 0
+   "stall": 0,
+   "svc": 10.29
   }
  },
  "4": {
@@ -188,91 +242,118 @@
    "bconf": 0,
    "cyc_per_req": 22.92,
    "cycles": 5868,
+   "hit_rate": 75.0,
    "merges": 0,
    "mlp": 0.22,
    "mshr_full": 0,
+   "resp": 8.5,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 8.5
   },
   "hot-word": {
    "bconf": 2,
    "cyc_per_req": 1.01,
    "cycles": 258,
+   "hit_rate": 99.61,
    "merges": 21,
    "mlp": 0.09,
    "mshr_full": 0,
+   "resp": 4.16,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 4.16
   },
   "independent": {
    "bconf": 9,
    "cyc_per_req": 1.7,
    "cycles": 435,
+   "hit_rate": 32.81,
    "merges": 0,
    "mlp": 2.96,
    "mshr_full": 120,
+   "resp": 262.63,
    "retry": 120,
-   "stall": 0
+   "stall": 0,
+   "svc": 8.54
   },
   "line-burst": {
    "bconf": 0,
    "cyc_per_req": 1.36,
    "cycles": 349,
+   "hit_rate": 60.94,
    "merges": 156,
    "mlp": 3.67,
    "mshr_full": 48,
+   "resp": 54.91,
    "retry": 48,
-   "stall": 0
+   "stall": 0,
+   "svc": 23.31
   },
   "mshr-sat": {
    "bconf": 295,
    "cyc_per_req": 5.53,
    "cycles": 1415,
+   "hit_rate": 0.0,
    "merges": 0,
    "mlp": 3.83,
    "mshr_full": 208,
+   "resp": 593.56,
    "retry": 209,
-   "stall": 0
+   "stall": 0,
+   "svc": 26.15
   },
   "random": {
    "bconf": 56,
    "cyc_per_req": 5.44,
    "cycles": 1393,
+   "hit_rate": 0.0,
    "merges": 0,
    "mlp": 3.7,
    "mshr_full": 205,
+   "resp": 572.12,
    "retry": 254,
-   "stall": 0
+   "stall": 0,
+   "svc": 25.13
   },
   "same-bank": {
    "bconf": 117,
    "cyc_per_req": 1.55,
    "cycles": 397,
+   "hit_rate": 37.5,
    "merges": 96,
    "mlp": 3.52,
    "mshr_full": 112,
+   "resp": 105.62,
    "retry": 112,
-   "stall": 0
+   "stall": 0,
+   "svc": 21.27
   },
   "sequential": {
    "bconf": 0,
    "cyc_per_req": 1.04,
    "cycles": 265,
+   "hit_rate": 93.75,
    "merges": 240,
    "mlp": 1.21,
    "mshr_full": 0,
+   "resp": 17.5,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 17.5
   },
   "store-load": {
    "bconf": 0,
    "cyc_per_req": 1.48,
    "cycles": 378,
+   "hit_rate": 42.19,
    "merges": 52,
    "mlp": 3.39,
    "mshr_full": 96,
+   "resp": 98.56,
    "retry": 96,
-   "stall": 0
+   "stall": 0,
+   "svc": 14.0
   }
  },
  "8": {
@@ -280,91 +361,118 @@
    "bconf": 0,
    "cyc_per_req": 22.92,
    "cycles": 5868,
+   "hit_rate": 75.0,
    "merges": 0,
    "mlp": 0.22,
    "mshr_full": 0,
+   "resp": 8.5,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 8.5
   },
   "hot-word": {
    "bconf": 2,
    "cyc_per_req": 1.01,
    "cycles": 258,
+   "hit_rate": 99.61,
    "merges": 21,
    "mlp": 0.09,
    "mshr_full": 0,
+   "resp": 4.16,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 4.16
   },
   "independent": {
    "bconf": 0,
    "cyc_per_req": 1.7,
    "cycles": 435,
+   "hit_rate": 32.81,
    "merges": 0,
    "mlp": 2.94,
    "mshr_full": 120,
+   "resp": 262.6,
    "retry": 120,
-   "stall": 0
+   "stall": 0,
+   "svc": 8.5
   },
   "line-burst": {
    "bconf": 0,
    "cyc_per_req": 1.36,
    "cycles": 349,
+   "hit_rate": 60.94,
    "merges": 156,
    "mlp": 3.67,
    "mshr_full": 48,
+   "resp": 54.91,
    "retry": 48,
-   "stall": 0
+   "stall": 0,
+   "svc": 23.31
   },
   "mshr-sat": {
    "bconf": 150,
    "cyc_per_req": 5.43,
    "cycles": 1390,
+   "hit_rate": 0.0,
    "merges": 0,
    "mlp": 3.79,
    "mshr_full": 204,
+   "resp": 571.02,
    "retry": 254,
-   "stall": 0
+   "stall": 0,
+   "svc": 25.59
   },
   "random": {
    "bconf": 25,
    "cyc_per_req": 5.44,
    "cycles": 1392,
+   "hit_rate": 0.0,
    "merges": 0,
    "mlp": 3.68,
    "mshr_full": 207,
+   "resp": 570.82,
    "retry": 259,
-   "stall": 0
+   "stall": 0,
+   "svc": 25.01
   },
   "same-bank": {
    "bconf": 0,
    "cyc_per_req": 1.36,
    "cycles": 349,
+   "hit_rate": 60.94,
    "merges": 156,
    "mlp": 3.67,
    "mshr_full": 48,
+   "resp": 54.91,
    "retry": 48,
-   "stall": 0
+   "stall": 0,
+   "svc": 23.31
   },
   "sequential": {
    "bconf": 0,
    "cyc_per_req": 1.04,
    "cycles": 265,
+   "hit_rate": 93.75,
    "merges": 240,
    "mlp": 1.21,
    "mshr_full": 0,
+   "resp": 17.5,
    "retry": 0,
-   "stall": 0
+   "stall": 0,
+   "svc": 17.5
   },
   "store-load": {
    "bconf": 0,
    "cyc_per_req": 1.48,
    "cycles": 378,
+   "hit_rate": 42.19,
    "merges": 52,
    "mlp": 3.39,
    "mshr_full": 96,
+   "resp": 98.56,
    "retry": 96,
-   "stall": 0
+   "stall": 0,
+   "svc": 14.0
   }
  }
 }

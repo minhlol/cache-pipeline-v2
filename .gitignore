@@ -1,0 +1,14 @@
+# LaTeX and pandoc build products. Everything here regenerates from the Markdown source.
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+texput.log
+
+# Pandoc writes the .tex next to the PDF it came from; the Markdown is the source.
+report-final/*.tex

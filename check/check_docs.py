@@ -146,7 +146,7 @@ def main():
 
     # 6: no restated per-part counts
     fake_count = re.compile(r"(?:^|\n)\s*[-*]?\s*\**?(?:Figures|Tables)\**?\s*:\s*\d")
-    for name in ("ARCHITECTURE.md", "PLAN.md"):
+    for name in text:
         if fake_count.search(text[name]):
             fails.append("%s restates a figure or table count; counts come from the catalogue" % name)
 
@@ -155,6 +155,8 @@ def main():
     proto_exps = set(re.findall(r"\bEXP-\d{3}[a-e]?\b", text.get("PROTOCOL-EXP002.md", "")))
     for eid in sorted(plan_exps - proto_exps - {"EXP-001", "EXP-003", "EXP-004", "EXP-005"}):
         fails.append("%s in PLAN has no protocol section" % eid)
+    for eid in sorted(proto_exps - plan_exps - {"EXP-001", "EXP-003", "EXP-004", "EXP-005"}):
+        fails.append("%s in PROTOCOL has no mention in PLAN" % eid)
 
     print("documents:", ", ".join(sorted(text)))
     if missing:

@@ -8,7 +8,8 @@ capacity and merging, replay versus head-of-line stall, banked arrays and a
 store buffer. It is not a CPU simulator; no IPC, no branch prediction.
 
 Timing, matched to chapter 2 of the report:
-  hit latency  = 3 cycles (array read, tag compare, word select)
+  hit latency  = 3 cycles pipelined (array read, tag compare, word select); the C0
+                 blocking baseline charges 2 cycles per request
   miss penalty = MISS_LATENCY cycles of memory time after miss detection
   C0 baseline  = one request at a time, one array access per cycle
 
@@ -16,7 +17,8 @@ Address map: 32 KiB, 4-way, 64 B line -> 128 sets, 6 offset bits, 7 index bits.
 
 Metrics are per request, counted on the first lookup only. Retries caused by a
 full MSHR are counted separately in retries/retry_hits and never inflate the hit
-rate, which must be identical across configurations that share a cache geometry.
+rate. The hit rate returned by `hit_rate()` counts hits plus merged secondary misses, so
+it varies with the merge and early-restart configuration rather than being geometry-invariant.
 """
 
 import random
@@ -585,7 +587,7 @@ def main():
 
     # ---- sweep 1: MSHR count on the saturation trace ----------------------
     print("\n=== sweep: MSHR entries, trace mshr-sat (256 independent misses) ===")
-    md.append("\n### sweep: MSHR entries on `mshr-sat`\n")
+    md.append("\n### sweep: MSHR entries on `mshr-sat` (merge and replay on, four banks; distinct from the merge-off sweep in `results/sweep_mshr.json`)\n")
     head2 = ["MSHR", "cycles", "cyc/req", "avg lat", "MLP", "mshrfull"]
     print("".join(f"{h:>10}" for h in head2))
     md.append("| " + " | ".join(head2) + " |")

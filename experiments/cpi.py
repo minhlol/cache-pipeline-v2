@@ -59,8 +59,8 @@ def main():
         rows.append({
             "config": cfg.name,
             "cycles": res.cycles,
-            "cyc_per_req": round(cyc_per_req, 2),
-            "exposed_per_access": round(exposed, 2),
+            "cyc_per_req": round(cyc_per_req, 4),
+            "exposed_per_access": round(exposed, 4),
             "misses": res.misses,
             "hits": res.hits,
             "merges": res.merges,

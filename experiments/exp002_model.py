@@ -30,6 +30,7 @@ class JsonlObserver:
     def __init__(self, events_path, txn_path):
         self.events_f = open(events_path, "w", encoding="utf-8")
         self.txn_f = open(txn_path, "w", encoding="utf-8")
+        self.merged_into = 0
 
     def event(self, cycle, request_id, event_type, stage, state):
         rec = {"cycle": cycle, "request_id": request_id,
@@ -37,6 +38,8 @@ class JsonlObserver:
         self.events_f.write(json.dumps(rec, separators=(",", ":")) + "\n")
 
     def txn(self, rec):
+        if rec.get("response_status") == "merged_into":
+            self.merged_into += 1
         self.txn_f.write(json.dumps(rec, separators=(",", ":")) + "\n")
 
     def close(self):
@@ -99,8 +102,9 @@ def main(argv):
         "requests": accepted,
         "completed": completed,
         "outstanding": accepted - completed,
-        "accounting_holds": accepted == completed + (accepted - completed),
-        "merges": res.merges,
+        "accounting_holds": completed == accepted,
+        "merges": obs.merged_into,
+        "merges_first_lookup": res.merges,
         "mshr_full": res.mshr_full,
         "conflicts": res.conflicts,
     }

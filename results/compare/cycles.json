@@ -1,0 +1,68 @@
+{
+  "convention": "rtl_cycles = last event cycle + 1",
+  "rows": [
+    {
+      "sequence": "exp002a",
+      "model_cycles": 67,
+      "rtl_cycles": 71,
+      "delta": 4,
+      "requests": 16,
+      "model_cycles_per_request": 4.188,
+      "rtl_cycles_per_request": 4.438
+    },
+    {
+      "sequence": "exp002b",
+      "model_cycles": 52,
+      "rtl_cycles": 86,
+      "delta": 34,
+      "requests": 16,
+      "model_cycles_per_request": 3.25,
+      "rtl_cycles_per_request": 5.375
+    },
+    {
+      "sequence": "exp002c",
+      "model_cycles": 68,
+      "rtl_cycles": 80,
+      "delta": 12,
+      "requests": 16,
+      "model_cycles_per_request": 4.25,
+      "rtl_cycles_per_request": 5.0
+    },
+    {
+      "sequence": "exp002d",
+      "model_cycles": 105,
+      "rtl_cycles": 106,
+      "delta": 1,
+      "requests": 16,
+      "model_cycles_per_request": 6.562,
+      "rtl_cycles_per_request": 6.625
+    },
+    {
+      "sequence": "exp002e",
+      "model_cycles": 90,
+      "rtl_cycles": 136,
+      "delta": 46,
+      "requests": 16,
+      "model_cycles_per_request": 5.625,
+      "rtl_cycles_per_request": 8.5
+    },
+    {
+      "sequence": "exp002f",
+      "model_cycles": 62,
+      "rtl_cycles": 63,
+      "delta": 1,
+      "requests": 16,
+      "model_cycles_per_request": 3.875,
+      "rtl_cycles_per_request": 3.938
+    },
+    {
+      "sequence": "exp002g",
+      "model_cycles": 60,
+      "rtl_cycles": 61,
+      "delta": 1,
+      "requests": 16,
+      "model_cycles_per_request": 3.75,
+      "rtl_cycles_per_request": 3.812
+    }
+  ]
+}

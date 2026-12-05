@@ -21,12 +21,12 @@ bank.
 
 | File | Job | Key parameters |
 |---|---|---|
-| `cache_pipeline.sv` | The three real stages. S1 latches the request and reads tag and data by index. S2 latches the array output, compares tags and selects the way. S3 latches the hit and answers the CPU, holding until `out_ready`. | `SETS`, `WAYS`, `LINE_WORDS` |
+| `cache_pipeline.sv` | The three real stages. S1 latches the request and reads tag and data by index. S2 compares tags combinationally over the live arrays and selects the way (it does not re-latch the array output). S3 latches the hit and answers the CPU, holding until `out_ready`. | `SETS`, `WAYS`, `LINE_WORDS` |
 | `mshr_controller.sv` | One entry per line in flight, with a count of requests waiting on that line. Freeing and allocating can happen in the same cycle. Free runs first. An entry is released only on the last beat of its fill. | `N`, `LINE_WORDS`, `WAIT_W`, `ADDR_W` |
-| `replay_queue.sv` | FIFO of accepted requests that could not enter the array yet, because the bank was busy or the MSHRs were full. Full asserts backpressure, so no request is dropped. | `DEPTH`, `ADDR_W`, `DATA_W` |
-| `store_buffer.sv` | Holds stores that have not reached the array. A load to a matching address is forwarded from here. Word granular: no byte enables, no squash path on exception. | `E`, `ADDR_W`, `DATA_W` |
+| `replay_queue.sv` | FIFO of accepted requests that could not enter the array yet because the MSHRs were full (a bank-busy lookup instead waits for an arbiter grant; it is not enqueued here). Full asserts backpressure, so no request is dropped. | `DEPTH`, `ADDR_W`, `DATA_W` |
+| `store_buffer.sv` | Holds stores that have not reached the array. The module exposes a forwarding port, but `cache_top` does not forward loads from it (the shipped cache is observation-only; see KNOWN-DEFECTS R3/R5). Word granular: no byte enables, no squash path on exception. | `E`, `ADDR_W`, `DATA_W` |
 | `bank_arbiter.sv` | Round-robin over request sources. A source aimed at a bank held by a refill gets no grant. | `B`, `NBANK`, `IDX_W` |
-| `cache_top.sv` | Wires the five together: store buffer, replay queue, arbiter, pipeline, MSHR, refill. | passes through |
+| `cache_top.sv` | Wires the five modules together, and adds the refill path and the response queue. | passes through |
 
 Three invariants `cache_top.sv` is built to keep. Each one was a defect in an earlier version.
 
@@ -34,11 +34,16 @@ Three invariants `cache_top.sv` is built to keep. Each one was a defect in an ea
    dropped.
 2. `miss_valid` is a one-cycle pulse, timed to the cycle the request leaves S2, so the MSHR does not
    count a waiter twice.
-3. When the MSHRs are full, the request enters the replay queue in that same cycle and the pipeline
-   still advances. No copy, no global stall.
+3. When the MSHRs are full and the replay queue has room, the request enters the replay queue in
+   that same cycle and the pipeline still advances (no copy, no global stall). If the replay queue
+   is also full, backpressure holds the request instead.
 
 Two simplifications, both stated in the report: the array is a register array read combinationally,
 and the store buffer is word granular.
+
+Those three invariants are necessary and not sufficient. [KNOWN-DEFECTS.md](../KNOWN-DEFECTS.md)
+lists seven open defects in this RTL, and none of them is reachable from the two shipped
+testbenches, because both tie `cpu_rsp_ready` and `mem_req_ready` to 1.
 
 ## Building
 

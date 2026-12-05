@@ -14,7 +14,7 @@ prediction, no IPC.
 | `WAYS` | 4 | Ways per set. |
 | Line size | 64 B | 16 words. 32 KiB total, 6 offset bits, 7 index bits, 19 tag bits. |
 | `MISS_LATENCY` | 20 | Cycles of memory time after miss detection. |
-| Hit latency | 3 | Array read, tag compare, word select. |
+| Hit latency | 3 (pipelined); 2 (C0 blocking) | Array read, tag compare, word select; the C0 baseline charges two cycles per request. |
 | Issue rate | 1 | One request per cycle. |
 | Seed | 2506 | `random.Random(2506)` for the traces that need randomness. |
 | Requests per trace | 256 | Generated traces only. |
@@ -100,16 +100,16 @@ Prints the full ladder. Deterministic. Two runs give the same table.
 python model\export_trace.py
 ```
 
-Writes the seven ladder traces plus the eviction trace to `demo/traces/`, one line per request:
-`addr we wdata`. The directory is created on first run. No current testbench reads these files. EXP-002
-uses `trace/directed/*.trace` instead, and both sides read those bytes.
+Writes the ladder traces plus the eviction trace to `demo/traces/`, one line per request:
+`addr we wdata`. The directory is created on first run. No current testbench reads these files.
+EXP-002 uses `trace/directed/*.trace` instead, and both sides read those bytes.
 
 ## Files
 
 | File | Job |
 |---|---|
 | `cache_model.py` | The model, the ladder, the trace generators, and `main()` which prints the tables. |
-| `export_trace.py` | Writes model traces in the text format the RTL testbench reads. |
+| `export_trace.py` | Writes model traces in the plain text format `addr we wdata`. |
 
 `cache_model.py` also writes `results.md` when run as a script, which is why the report's tables and
 the model cannot drift.

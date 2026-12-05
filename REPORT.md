@@ -1,6 +1,7 @@
 # Cache Pipelining and Hazard Prevention: Controller and CPU Pipelines
 
 **Interim research report — 2026-12-03, revision 2026-12-04**  
+**Status:** superseded by [REPORT-VI.md](REPORT-VI.md), the merged Vietnamese report that is submitted. This file is kept for its English treatment of the separate MIPS CPU track.  
 **Scope:** English, course-scale report with two separate evidence tracks: an abstract cache-controller model and a MIPS CPU RTL implementation. No target venue is specified. The 2026-12-04 revision adds the completed model-to-RTL correspondence result (Section 3.5) and removes the statements that the simulator was unavailable and the comparison unrun.
 
 ## Abstract
@@ -30,9 +31,9 @@ The main throughput metric is cycles per request (`cyc/req`), computed as interv
 
 | Claim | Comparison | Observed result and bounded interpretation |
 |---|---|---|
-| CL-001 | `C0` vs. `C1`, TRACE-RANDOM | 5612 vs. 5613 cycles (21.92 vs. 21.93 cycles/request). Pipelining alone did not improve this trace. |
-| CL-002 | `C1` vs. `C2`, TRACE-RANDOM | Increasing MSHRs from 1 to 4 reduced cycles/request from 21.93 to 5.52, a factor of 3.97. |
-| CL-003 | `C0` vs. `C1`, TRACE-HOT | Cycles/request fell from 2.08 to 1.09, while mean service time rose from 2.1 to 3.1 cycles. Throughput and per-request service time move in different directions here. |
+| CL-001 | `C0` against `C1`, TRACE-RANDOM | 5612 against 5613 cycles (21.92 against 21.93 cycles/request). Pipelining alone did not improve this trace. |
+| CL-002 | `C1` against `C2`, TRACE-RANDOM | Increasing MSHRs from 1 to 4 reduced cycles/request from 21.93 to 5.52, a factor of 3.97. |
+| CL-003 | `C0` against `C1`, TRACE-HOT | Cycles/request fell from 2.08 to 1.09, while mean service time rose from 2.1 to 3.1 cycles. Throughput and per-request service time move in different directions here. |
 | CL-011 | `C0` through `C4`, TRACE-DEP | `C0` took 5867 cycles; the four named pipelined configurations took 5868. All round to 22.92 cycles/request. This is one synthetic dependency control, not a general result for dependent workloads. |
 | CL-012 | `C0` through `C5`, TRACE-INDEP | Total cycles were 1792, 1580, 528, 528, 423, and 435. Replay improved this trace; the final paired change regressed by 12 cycles and is not attributed to banks alone. |
 
@@ -130,7 +131,7 @@ makes the refusal path testable. This remains the prerequisite to resolving CL-0
 port intervention.
 
 The functional programme from CL-015 is now partly a gate. The accounting invariant,
-`accepted = completed + outstanding`, is checked every cycle on both sides of all six sequences by the
+`accepted = completed + outstanding`, is checked every cycle on both sides of all seven sequences by the
 comparator, and a violation stops the unit rather than being reported as a timing difference. Still
 open from that programme: the exactly-once response property under stated progress assumptions, and
 directed coverage for reset during activity. SymbiYosys documents bounded and unbounded safety checks,
@@ -211,7 +212,7 @@ ledger only after measuring its data-valid and refill behaviour separately from 
 1. Reconcile report tables with claim IDs and the matching JSON artifacts; mark model-only results
    as such.
 2. Add a refill-bandwidth term to the model, or give the harness a memory that accepts concurrent
-   bursts, and rerun the three failing correspondence sequences; complete the remaining EXP-005
+   bursts, and rerun the four failing correspondence sequences; complete the remaining EXP-005
    checks alongside it. The simulator is available and the transaction-level comparison has run.
 3. Expand trace length, store/load coverage, and workload provenance; preserve matched controls.
 4. Instrument the next bottleneck and run targeted one-variable experiments.

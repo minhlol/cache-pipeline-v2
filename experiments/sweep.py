@@ -29,6 +29,9 @@ def measure(cfg, traces):
         rows[name] = {
             "cycles": res.cycles,
             "cyc_per_req": round(res.cyc_per_req(n), 2),
+            "svc": round(res.avg_svc(), 2),
+            "resp": round(res.avg_lat(), 2),
+            "hit_rate": round(res.hit_rate(n), 2),
             "mlp": round(res.mlp, 2),
             "mshr_full": res.mshr_full,
             "stall": res.stall_cycles,

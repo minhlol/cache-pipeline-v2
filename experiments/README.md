@@ -11,9 +11,10 @@ Run them from the repository root. They add `model/` to `sys.path` themselves.
 | `pairs.py` | Two configurations on the same trace | `results/pairs.json` |
 | `manifest.py` | Nothing. It records what was run | `results/manifest.json` |
 | `check_preload.py` | The preload policy, as an acceptance test | `results.md` |
-| `cpi.py` | Nothing; it converts the measured cache cost into a CPI estimate | `results/cpi.json` |
+| `cpi.py` | Nothing. It converts the measured cache cost into a CPI estimate | `results/cpi.json` |
 | `exp002_model.py` | One directed trace | `results/compare/<seq>/transactions_model.jsonl`, `events_model.jsonl`, `summary_model.json` |
 | `exp002_compare.py` | Two record sets for one trace | `results/compare/<seq>/verdict.json` |
+| `exp002_cycles.py` | Nothing. It totals both record sets | `results/compare/cycles.json` |
 
 ## sweep.py
 
@@ -24,8 +25,8 @@ Two sweeps, one field each, all nine traces at each point.
   capacity.
 - Banks 1, 2, 4 and 8, at four MSHRs with `merge` and `replay` on.
 
-`sweep.json` holds only `cyc/req` for `random`, `line-burst` and `mshr-sat`, as a table small enough
-to read. The two per-axis files hold every metric the model produces, for every trace.
+`sweep.json` holds only cycles per request for `random`, `line-burst` and `mshr-sat`, as a table
+small enough to read. The two per-axis files hold every metric the model produces, for every trace.
 
 The critical-word-first and early-restart comparisons are not here. They are configurations C6 and
 C7 in `model/cache_model.py`, so they appear in `results.md`.
@@ -83,6 +84,13 @@ refusal, because the model never reuses a slot and the RTL does.
 Sequence files are in `trace/directed/`. `exp002a` to `exp002e` are the five pre-registered
 sequences. `exp002f` and `exp002g` are controls added after the first run, each with its prediction
 written into the trace file before it ran.
+
+## exp002_cycles.py
+
+This one measures nothing. It reads the record sets that `exp002_model.py` and `exp002_rtl.ps1`
+already wrote, takes the model's `cycles` field and the last cycle in `events_rtl.jsonl` plus one,
+and writes both totals to `results/compare/cycles.json`. The two totals in that file are the two
+cycle columns of the report's EXP-002 table.
 
 ## Adding a script
 

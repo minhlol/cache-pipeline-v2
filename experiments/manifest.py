@@ -38,8 +38,8 @@ METRIC_CONTRACT = {
             "where arrival is the cycle the workload makes the request available",
     "mlp": "mean number of occupied MSHR entries per cycle over the whole interval, "
            "including cycles with no miss outstanding",
-    "hit_rate": "hits divided by requests, classified at first lookup only; retries after "
-                "a full MSHR are never counted as hits",
+    "hit_rate": "(hits + merges) divided by requests, as a percentage, classified at first "
+                "lookup only; retries after a full MSHR are never counted as hits",
     "not_measured": ["IPC", "clock frequency", "area", "energy", "out-of-order execution"],
 }
 

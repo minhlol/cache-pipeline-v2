@@ -31,7 +31,7 @@ Done, with the command that shows it:
 - Model reproduces the ladder, deterministic, seed 2506. `python model/cache_model.py`.
 - Arrival semantics fixed. Two bugs found while applying the review: `arrival` was 0 for every
   request, so the fourth reported column was not a latency at all, and the blocking branch ignored
-  arrival entirely. Both fixed; the fix moved no cycle count, which was verified by diffing the full
+  arrival entirely. Both fixed. The fix moved no cycle count, which was verified by diffing the full
   table before and after (142 changed lines, all in the `resp` column, zero in `cycles`, `cyc/req`
   and `svc`).
 - One-axis sweeps: MSHR 1 to 32, banks 1 to 8. `python experiments/sweep.py`.
@@ -41,7 +41,7 @@ Done, with the command that shows it:
 - EXP-002 correspondence harness, built and run on five directed sequences plus two controls.
   `python experiments/exp002_model.py <trace>`, `powershell -File harness/exp002_rtl.ps1 <trace>`,
   `python experiments/exp002_compare.py exp002a`. Result in `results/compare/*/verdict.json`:
-  functional PASS on `exp002a`, `exp002d` and the control `exp002f`; FAIL on `exp002b`, `exp002c`,
+  functional PASS on `exp002a`, `exp002d` and the control `exp002f`, and FAIL on `exp002b`, `exp002c`,
   `exp002e` and the control `exp002g`. Two causes: refill bandwidth, which the model does not have and
   the RTL serialises (fills at 21/22/23/24 against 22/39/56/73), and the order in which a fill and a
   lookup resolve one bank. The second cause exposed a real model defect: the model counts as a merge a
@@ -60,7 +60,7 @@ Open:
 - EXP-005 RTL properties and the accounting invariant not written. The invariant itself is now
   checked every cycle on both sides by the EXP-002 comparator, which is the check and not the
   property suite.
-- No figures. An interim evidence-based report is in `REPORT.md`; it now carries the correspondence
+- No figures. An interim evidence-based report is in `REPORT.md`. It now carries the correspondence
   result (Section 3.5) and the Vietnamese edition carries the same result (Section 6.4). The complete
   report remains unfinished while the refusal path, EXP-003 and EXP-005 are open.
 
@@ -91,7 +91,7 @@ cycles. Result: CL-005, CL-006, CL-007.
 Full specification in `PROTOCOL-EXP002.md`. In one paragraph: both sides consume the same trace file,
 emit a per-request record and a per-checkpoint event stream, and are compared in two layers that are
 never mixed. Functional equivalence is mandatory and covers accounting, identity, data, status,
-ordering and phantom traffic; a single failure ends the experiment as FAIL. Temporal equivalence is
+ordering and phantom traffic. A single failure ends the experiment as FAIL. Temporal equivalence is
 reported separately per checkpoint, and the first divergence is reported with the last matching
 event, the first non-matching event, the first differing state field, the governing rule from Part
 3.1, and the root cause or the word unknown.
@@ -113,10 +113,10 @@ the RTL merges where the model hits, and in `exp002c` and `exp002g` the model me
 hits. Two causes.
 
 Refill bandwidth, for `exp002b` and `exp002e`. The model completes every fill 20 cycles after its own
-miss, in parallel; the harness streams one word per cycle on the single memory response channel. On
+miss, in parallel. The harness streams one word per cycle on the single memory response channel. On
 `exp002b` the four early fills land at model cycles 21, 22, 23, 24 and at RTL cycles 22, 39, 56, 73.
 
-Conflict resolution order, for `exp002c` and `exp002g`. The model delays the fill by one cycle; the
+Conflict resolution order, for `exp002c` and `exp002g`. The model delays the fill by one cycle. The
 RTL raises `bank_busy` for the refilling bank and the arbiter grants nothing to that bank until the
 burst ends, so the lookup is deferred instead. In `exp002g`, two secondary misses sit inside one fill:
 the model compares at cycles 9 and 11 and records both as merges, while the RTL compares at 25 and 26,
@@ -128,12 +128,12 @@ over-reports merges whenever a lookup is deferred past its word.
 `exp002f` and `exp002g` were added after the failures, each with its prediction in the trace file
 before it ran. `exp002f` predicted agreement once the competing fills were removed and got it, which
 confines the bandwidth cause. `exp002g` predicted that both sides would merge the two mid-fill
-requests and **the prediction failed**; the trace was not adjusted afterwards, and the failure is what
+requests and **the prediction failed**. The trace was not adjusted afterwards, and the failure is what
 identified the early-restart classification gap.
 
 Temporal: all sixteen lookups diverge in every sequence, and so does every completion except four in
 `exp002d` that coincide. In `exp002d` and `exp002f`, where the controller never stalls, every lookup is
-exactly one cycle later; where it does stall, the whole downstream shift moves with the stall, so the
+exactly one cycle later. Where it does stall, the whole downstream shift moves with the stall, so the
 gap at a later lookup reaches 10 cycles on `exp002a`, 29 on `exp002b`, 12 on `exp002c`, 30 on
 `exp002e` and 16 on `exp002g`, with a largest completion gap of 64. The one-cycle floor has a named
 cause, CL-018: the model folds the array read into the acceptance cycle, the RTL registers S1 and S2
@@ -151,9 +151,9 @@ way to add a sequence after seeing a failure without turning it into a retry unt
 Acceptance criteria are those of the protocol, and the experiment is not reported as a pass unless
 all eight hold. Pre-registered, before any run: the accounting invariant must hold every cycle, and
 `accepted = completed + outstanding` with `outstanding = 0` at the end of each sequence. Tuning the
-model to match the RTL before the cause of a divergence is known is prohibited; if the RTL is wrong,
-the model is the instrument that shows it. No model mechanism was changed to reach these numbers;
-the configuration was fixed in the protocol before the run and the only later change was to the
+model to match the RTL before the cause of a divergence is known is prohibited. If the RTL is wrong,
+the model is the instrument that shows it. No model mechanism was changed to reach these numbers.
+The configuration was fixed in the protocol before the run, and the only later change was to the
 memory schedule, which belongs to the harness and is recorded there.
 
 
@@ -186,7 +186,7 @@ Hypothesis: mechanisms that only expose concurrency must return zero on a stream
   the line is cold at cycle 0 and every request inside the 20-cycle fill is a miss while merging is
   off. CL-016 records the failure. `preload_lines` now exists, and the same control under the policy
   `preloaded, 1 line` gives 258 cycles and zero MSHR-full events at all six capacities, with zero
-  misses. CL-017. The acceptance test also proves the new knob moved none of the 84 cells in the
+  misses. CL-017. The acceptance test also proves the new knob moved none of the 54 cells in the
   stored ladder.
 - **Not yet run.** Bank sweep on a stride that cannot collide, which needs a preload depth chosen so
   that every line is resident and no conflict is possible by construction.
@@ -209,31 +209,31 @@ Not a simulator substitution, a stronger test that does not need one.
 - Independent reference model: the Python model, used as the oracle at transaction level for the
   directed tests only.
 
-Only Icarus is installed on this machine; Verilator is not. That is recorded as a limitation in
+Only Icarus is installed on this machine. Verilator is not. That is recorded as a limitation in
 Part 6, and it is not replaced by a sentence claiming equivalence.
 
 ## Milestones
 
-**M1, evidence complete.** Criteria: every claim is SUPPORTED or explicitly INCONCLUSIVE or REJECTED;
-EXP-002, EXP-003, EXP-004 and EXP-005 each have a pass or fail recorded; the manifest is regenerated
-after the last code change.
+**M1, evidence complete.** Criteria: every claim is SUPPORTED, or explicitly INCONCLUSIVE, or
+REJECTED, and EXP-002, EXP-003, EXP-004 and EXP-005 each have a pass or fail recorded. The manifest
+is regenerated after the last code change.
 
-**M2, figures.** Seventeen figures from the catalogue. Criteria: each states one job, each passes all
+**M2, figures.** Eighteen figures from the catalogue. Criteria: each states one job, each passes all
 21 checklist items, items 4 and 13 verified by script on the built PDF, zero figures without a
 catalogue ID.
 
-**M3, prose.** Parts 1 to 7. Criteria: every measured number is a `CL-nnn` with status SUPPORTED;
-three gates pass; Part 6 written before Part 5.
+**M3, prose.** Parts 1 to 7. Criteria: every measured number is a `CL-nnn` with status SUPPORTED,
+three gates pass, and Part 6 is written before Part 5.
 
-**M4, build and budget.** Criteria: PDF builds, overfull boxes zero, 35 to 45 pages, no table that
-restates a number already in the text.
+**M4, build and budget.** Criteria: PDF builds in both styles (APA near 57 pages, arxiv near 34),
+overfull boxes zero, no table that restates a number already in the text.
 
 **M5, review.** Three independent seats with distinct briefs: computer architecture (is the design
 right and is the interpretation right), experimental methodology (are the controls and the metric
 contract adequate), technical writing (does the argument hold and is anything unsupported). Each
 returns findings with severity, evidence and a proposed correction. The author keeps
 `RESPONSE-TO-REVIEW.md`, with one row per finding and a disposition: accepted, rejected with reason,
-or deferred with the experiment that would decide it. Reviewers do not rewrite; findings are applied
+or deferred with the experiment that would decide it. Reviewers do not rewrite. Findings are applied
 by the author and re-verified by a fresh seat.
 
 **M6, Vietnamese edition.** Derived from the finished English, gated on numbers, identifiers and

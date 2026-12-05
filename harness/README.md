@@ -4,7 +4,7 @@ Two testbenches and the runner that drives the correspondence experiment.
 
 | File | Job |
 |---|---|
-| `tb_cache_top.sv` | Self-checking testbench for the cache controller. Seven directed scenarios. Prints a summary line `loi: <n>`, and the runner reads that line, because `vvp` does not set its exit code from the number of failed checks. |
+| `tb_cache_top.sv` | Self-checking testbench for the cache controller. Seven directed scenarios. Prints a summary line `loi: <n>`, and the runner reads that line, because `vvp` does not set its exit code from the number of failed checks. It ties `cpu_rsp_ready` and `mem_req_ready` to 1 for the whole run. |
 | `tb_exp002.sv` | Trace-driven testbench for EXP-002. Replays one directed trace through `cache_top`, writes two JSONL record streams, and prints its own `loi:` line. |
 | `exp002_rtl.ps1` | Compiles the six RTL files with `tb_exp002.sv`, runs one trace, checks both outputs, and writes into `results/compare/<seq>/`. |
 
@@ -26,7 +26,7 @@ counts are the ones the report quotes.
 powershell -NoProfile -File harness\exp002_rtl.ps1 trace\directed\exp002a.trace
 ```
 
-The script resolves `iverilog` from `PATH`, then from `C:\iverilog\bin`, and stops with a message if
+The script resolves `iverilog` from `C:\iverilog\bin` first, then from `PATH`, and stops with a message if
 neither exists. It then:
 
 1. Compiles with `-g2012 -s tb_exp002` into `build\exp002\<seq>.vvp`.

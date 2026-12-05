@@ -27,6 +27,7 @@
   "outstanding": 0,
   "accounting_holds": true,
   "merges": 4,
+  "merges_first_lookup": 4,
   "mshr_full": 0,
   "conflicts": 4
 }

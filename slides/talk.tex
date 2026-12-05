@@ -77,7 +77,7 @@
 \setlength{\parindent}{0pt}
 
 \title{Pipeline hóa cache và phòng tránh hazard}
-\author{Nhóm 03}
+\author{Nhóm 05}
 \date{12/2026}
 
 \begin{document}
@@ -94,14 +94,14 @@
   \vspace{4mm}
   {\color{paper!28}\rule{58mm}{0.5pt}}\par
   \vspace{4mm}
-  {\fontsize{12.5}{16}\selectfont\color{paper!80}Hai đường bằng chứng: mô hình cache và pipeline MIPS}\par
+  {\fontsize{12.5}{16}\selectfont\color{paper!80}Hai hiện thực được đối chiếu: mô hình chu kỳ và RTL}\par
   \vspace{2mm}
   {\fontsize{12.5}{16}\selectfont\color{paper!80}Ba đạt. Bốn sai. Hai nguyên nhân.}\par
   \vspace{3mm}
   {\markyes\hspace{1.6mm}\markyes\hspace{1.6mm}\markyes\hspace{1.6mm}%
    \hspace{2mm}\markno\hspace{1.6mm}\markno\hspace{1.6mm}\markno\hspace{1.6mm}\markno}\par
   \vfill
-  {\fontsize{8}{10}\selectfont\color{paper!55}Nhóm 03 \ \ 12/2026}\par
+  {\fontsize{8}{10}\selectfont\color{paper!55}Nhóm 05 \ \ 12/2026}\par
 \end{frame}
 
 % ------------------------------------------------------------ 02 hai bên ---
@@ -522,12 +522,12 @@
 
 % --------------------------------------------------------- 14 hazard CPU ---
 \begin{frame}
-  \framehead{Đường thứ hai}{Hazard trong pipeline MIPS}
+  \framehead{Tham khảo}{Hazard trong pipeline MIPS}
   \vspace{1mm}
   {\fontsize{8.6}{10}\selectfont
   \begin{tabular}{@{}p{0.17\textwidth}@{\hspace{4mm}}p{0.35\textwidth}@{\hspace{4mm}}p{0.33\textwidth}@{}}
     \topr
-    \colh{Hazard} & \colh{Cách RTL xử lý} & \colh{Đánh giá} \\
+    \colh{Hazard} & \colh{Thiết kế đó xử lý} & \colh{Đánh giá} \\
     \midr
     Cấu trúc & Hai bộ nhớ lệnh và dữ liệu tách rời & Tránh tranh một cổng, không phải bộ dò hazard \\
     Dữ liệu RAW & Forwarding chọn kết quả từ EX, MEM, WB về ID & Có trong RTL, khác sơ đồ sách \\
@@ -537,7 +537,7 @@
     \botr
   \end{tabular}\par}
   \vspace{3mm}
-  {\small Đây không phải RTL của mô hình cache, nên kết quả không chuyển được cho nhau.\par}
+  {\small Bảng trên tóm tắt thiết kế của nhóm 03, không phải RTL của nhóm. Kết quả hai bên không chuyển được cho nhau và không thay cho interlock độc lập đã chạy đạt.\par}
 \end{frame}
 
 % --------------------------------------------------------------- 15 bài học ---
@@ -592,7 +592,7 @@
     \bibitem{boom} Berkeley Out-of-Order Machine. \emph{The Load/Store Unit}. Tài liệu trực tuyến.
     \bibitem{patterson} D. Patterson, J. Hennessy. \emph{Computer Organization and Design,
       RISC-V Edition}. 2020.
-    \bibitem{repo} Nhóm 03. \emph{Báo cáo môn học và mã nguồn}. Kho dự án.
+    \bibitem{nhom03} Nhóm 03. \emph{Thiết kế CPU pipeline 5 tầng kiến trúc MIPS và mô phỏng bộ điều khiển cache}. Báo cáo môn học, 2026.
   \end{thebibliography}}
 \end{frame}
 

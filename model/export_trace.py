@@ -15,8 +15,8 @@ import cache_model as M                     # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "demo", "traces")
 
-KEEP = ["sequential", "line-burst", "mshr-sat", "hot-word",
-        "random", "same-bank", "store-load"]
+KEEP = ["hot-word", "sequential", "random", "line-burst", "same-bank",
+        "store-load", "mshr-sat", "dep-limited", "independent"]
 
 # Trace thứ tám, không thuộc bộ bảy trace của mô hình: nó tồn tại để đẩy line ra
 # khỏi cache rồi hỏi lại, thứ mà bảy trace kia không làm. Vì vậy nó được sinh

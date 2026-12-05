@@ -2,7 +2,7 @@
 
 Chuẩn bị cho buổi thuyết trình: chạy thử, phương án dự phòng và phân vai trả lời.
 
-## 1. Trước buổi, chạy đúng ba lệnh này
+## 1. Trước buổi, chạy đúng ba bước này
 
 Từ thư mục gốc của repository.
 
@@ -66,13 +66,14 @@ Mỗi câu hỏi thuộc phần nào thì người phụ trách phần đó tr�
 | Minh | Tích hợp, CPI, giới hạn của kết quả | CPI 2,63 có phải là CPI đo được không? |
 
 Câu trả lời cho câu cuối, để cả nhóm nói giống nhau: không. Đó là ước lượng từ chi phí cache đo được
-cộng với giả định về thành phần lệnh và phạt nhánh; báo cáo ghi rõ ba giả định đó ở Mục 7.3.
+cộng với giả định về thành phần lệnh và phạt nhánh. Báo cáo ghi rõ ba giả định đó ở Mục 7.6.
 
 ## 5. Ba câu dễ bị hỏi và câu trả lời đã thống nhất
 
-- **Sao không làm CPU tích hợp?** Vì phạm vi môn học không đủ để kiểm chứng cả lõi và cache; một phép
+- **Sao không làm CPU tích hợp?** Vì phạm vi môn học không đủ để kiểm chứng cả lõi và cache. Một phép
   đo đúng trên bộ phận nhỏ có giá trị hơn một hệ chưa kiểm chứng. Slide 3 nói đúng điều này.
 - **Vì sao bốn chuỗi sai?** Vì khác biệt băng thông nạp lại và thời điểm tra cứu. Đây là giả thuyết
-  đọc từ mã, chưa có can thiệp xác nhận; báo cáo ghi rõ ở Mục 6.4.
+  đọc từ mã, chưa có can thiệp xác nhận. Báo cáo ghi rõ ở Mục 6.7.
 - **Mô hình có chính xác theo chu kỳ không?** Không. RTL chậm đúng một chu kỳ ở mọi checkpoint và
   khoảng cách nới ra khi refill bị tuần tự hóa, nên không dùng số chu kỳ của mô hình để dự đoán phần cứng.
+

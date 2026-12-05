@@ -109,7 +109,7 @@
 | `dep-limited` | 8.5 | 8.0 | 0.5 | 8.5 | 8.0 | 64 |
 | `independent` | 262.6 | 262.1 | 0.5 | 8.5 | 8.0 | 172 |
 
-### sweep: MSHR entries on `mshr-sat`
+### sweep: MSHR entries on `mshr-sat` (merge and replay on, four banks; distinct from the merge-off sweep in `results/sweep_mshr.json`)
 
 | MSHR | cycles | cyc/req | avg lat | MLP | mshrfull |
 |---|---|---|---|---|---|

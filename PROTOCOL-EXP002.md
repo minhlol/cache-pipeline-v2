@@ -1,6 +1,6 @@
 # EXP-002 protocol: model against RTL correspondence
 
-Status: RUN. Every normative section below was fixed before the run; the outcome is recorded at the
+Status: RUN. Every normative section below was fixed before the run. The outcome is recorded at the
 end under "Result" and in `results/compare/*/verdict.json`. A comparison whose acceptance criteria
 are written after the run is not a comparison, so the criteria above the result section were not
 edited after the first run.
@@ -119,8 +119,8 @@ separate experiments, because one sequence cannot produce all of these with reli
 
 | Sequence | Target scenarios | How the sequence forces it |
 |---|---|---|
-| EXP-002a, primary and secondary | Independent miss, same-line secondary miss, merge mapping | Request 0 misses line A; request 1 reads A+4 while the fill is in flight, so it must merge; request 2 reads line B, independent |
-| EXP-002b, exhaustion | MSHR exhaustion, refusal path, replay or stall | Four distinct lines requested while the table is full at four entries; the fifth request must be refused, and the side's refusal policy must be visible in the event stream |
+| EXP-002a, primary and secondary | Independent miss, same-line secondary miss, merge mapping | Request 0 misses line A. Request 1 reads A+4 while the fill is in flight, so it must merge. Request 2 reads line B, independent |
+| EXP-002b, exhaustion | MSHR exhaustion, refusal path, replay or stall | Four distinct lines requested while the table is full at four entries. The fifth request must be refused, and the side's refusal policy must be visible in the event stream |
 | EXP-002c, refill against lookup | Structural hazard on one port | A refill completes in the same cycle a lookup hits the same bank, which is the only conflict that exists at one request per cycle |
 | EXP-002d, store and load | Store-to-load forwarding, store buffer occupancy | A write is followed immediately by a read of the same address, then a read of a different address in the same line |
 | EXP-002e, backpressure | Response backpressure, simultaneous allocate and release | Memory is configured to return responses on a slower schedule, and a completion is scheduled in the same cycle as an allocation |
@@ -158,7 +158,7 @@ correspondence and it avoids a warm-up policy that would have to be identical on
 meaningful.
 
 This is a policy choice, recorded as such. The initial-state policy and the measurement-window policy
-are separate decisions, listed in `CLAIMS.md` under measurement policy; they are not defaulted
+are separate decisions, listed in `CLAIMS.md` under measurement policy. They are not defaulted
 implicitly by the model.
 
 ## Acceptance table
@@ -176,8 +176,8 @@ implicitly by the model.
 
 ## Shared trace format
 
-One text file per sequence, `trace/directed/exp002a.trace` through `exp002e.trace`. Both sides parse
-this exact file; the file is what the manifest hashes, so there is no second encoding to drift.
+One text file per sequence, `trace/directed/exp002a.trace` through `exp002g.trace`. Both sides parse
+this exact file. The file is what the manifest hashes, so there is no second encoding to drift.
 
 ```
 # comment, ignored
@@ -192,7 +192,7 @@ rid addr we wdata arrival
 - Byte enables are fixed at `4'hF`: every write covers a whole word. The model has no byte-enable
   path, so a partial write would compare a field one side does not have. The RTL is exercised with
   byte enables by the demonstration testbench instead, which is a different experiment.
-- `wdata` is read only when `we = 1`; it is required on every line so the file has one shape.
+- `wdata` is read only when `we = 1`. It is required on every line so the file has one shape.
 
 ## Common configuration
 
@@ -207,7 +207,7 @@ runs at one geometry, the model's, because that is the geometry the claims are a
 
 The memory schedule is a property of the experiment, not of either implementation, so it is
 set to express what the model's `MISS_LATENCY` means: the cycle the whole line is in the
-cache. The model has one fill event per line at that cycle; the RTL streams sixteen beats
+cache. The model has one fill event per line at that cycle. The RTL streams sixteen beats
 and its last beat is the one the model's event is compared against.
 
 One qualification, established by the run and recorded rather than hidden: "20 cycles after
@@ -233,12 +233,12 @@ for a bug in the comparison:
 
 | RTL mechanism | Model equivalent | Consequence expected |
 |---|---|---|
-| Store buffer, pushed but never committed or forwarded | none, `store_buf=False` | none; the buffer is observationally inert |
-| Per-word valid bits and early restart | `early=True` | none; both sides answer on the requested word |
+| Store buffer, pushed but never committed or forwarded | none, `store_buf=False` | none. The buffer is observationally inert |
+| Per-word valid bits and early restart | `early=True` | none. Both sides answer on the requested word |
 | One in-flight refill burst tracked at a time | none | a second concurrent refill may diverge |
 | Dirty line eviction without write-back | none | unreachable: the directed traces touch at most eight lines of 512 |
 | Four banks masked by the refilling bank | `banks=4`, conflict against stage-1 reads | possible temporal divergence |
-| Refill bandwidth: one word per cycle on one bus, so concurrent fills serialise | none; every fill completes 20 cycles after its own miss | a request that merges on one side may hit on the other whenever two or more fills overlap |
+| Refill bandwidth: one word per cycle on one bus, so concurrent fills serialise | none. Every fill completes 20 cycles after its own miss | a request that merges on one side may hit on the other whenever two or more fills overlap |
 
 ## Initial state and memory
 
@@ -348,7 +348,7 @@ unfilled, records both as `merged_into` primary 0, and answers at 10 and 12. The
 lookups to cycles 25 and 26, by which time word 2 has arrived at cycle 9 and `word_v` marks it valid,
 so both are plain hits. The model over-reports merges whenever the lookup is deferred past
 the arrival of the word being read. Its early-restart configuration is therefore not the same mechanism
-as the RTL's: in the RTL an early-arriving word makes a later request a **hit**; in the model early
+as the RTL's: in the RTL an early-arriving word makes a later request a **hit**. In the model early
 restart only shortens the response of a request already classified as a secondary miss. That gap is a
 defect of the model relative to this RTL and it is the clearest single finding of EXP-002.
 
@@ -383,7 +383,7 @@ needs either a model with a refill bandwidth term or a memory that accepts concu
 
 Two defects in the harness were found by running it and are recorded rather than smoothed over. The
 first run used a first-beat latency of 20, so a line completed 35 cycles after its request while the
-model completes it at 20; that was fixed before any verdict was written. The second is the serialised
+model completes it at 20. That was fixed before any verdict was written. The second is the serialised
 refill described above, which is a property of the memory model and not of the controller and is
 therefore left in place, documented, with `exp002f` as the control that bounds its effect.
 

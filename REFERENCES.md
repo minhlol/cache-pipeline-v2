@@ -14,11 +14,11 @@ Numbers from a source are quoted with that source's scope and are never transfer
 
 Claims, as stated by the paper:
 
-- State-of-the-art miss handling architectures are too small for high-MLP processors; the paper's
+- State-of-the-art miss handling architectures are too small for high-MLP processors. The paper's
   motivating examples assume up to 128 outstanding L1 misses, and it cites the Pentium 4 as
   supporting 8 outstanding L1 misses.
 - The design is hierarchical: one small MSHR file per cache bank, plus one larger MSHR file shared by
-  all banks. The per-bank files supply bandwidth; the shared file limits lock-up when accesses are
+  all banks. The per-bank files supply bandwidth. The shared file limits lock-up when accesses are
   imbalanced across banks.
 - A Bloom filter removes most unnecessary searches of the shared file.
 - Reported speedups against a Pentium-4-like miss handling architecture: geometric mean 32 percent on
@@ -27,7 +27,7 @@ Claims, as stated by the paper:
   21 percent over a large banked MSHR file.
 
 Scope it does not license: it is a simulator study of a proposed high-MLP processor, not a
-measurement on a real core; it does not report worst-case timing; and it does not claim that more
+measurement on a real core. It does not report worst-case timing. And it does not claim that more
 entries alone help. Its own argument is the opposite of "just add capacity", because it says a big
 unified associative structure becomes a bandwidth bottleneck and a heavily banked one locks up.
 
@@ -65,7 +65,7 @@ report uses it exactly that way, with the FPGA scope stated in the same sentence
 
 Claims, as stated by the paper:
 
-- Banking emulates multiple read ports only while accesses hit different banks; a conflict serialises
+- Banking emulates multiple read ports only while accesses hit different banks. A conflict serialises
   them, and true dual-porting costs roughly twice the area of a single-ported array.
 - BARS borrows RAID redundancy: a parity bank stores the XOR of corresponding addresses in the other
   banks, and a conflicted read is reconstructed from the other banks, conceptually like on-the-fly
@@ -75,7 +75,7 @@ Claims, as stated by the paper:
 - Costs: additional control, parity update on every write, and higher power.
 
 Scope it does not license: preliminary area, power and latency estimates from a cache model, not a
-full-system performance result; no claim about hit latency in a pipelined controller.
+full-system performance result. No claim about hit latency in a pipelined controller.
 
 Relevance: Part 2.8 compares banking, replication, prediction and true multiporting on cost, and
 BARS is the entry that shows the cost of emulating ports rather than adding them.
@@ -87,7 +87,7 @@ Fetched from `docs.boom-core.org`, load/store unit page.
 Claims, as stated by the document:
 
 - Two queues: a load queue and a store queue.
-- A load generates a `uopLD`; a store may generate `uopSTA` for address generation and `uopSTD` for
+- A load generates a `uopLD`. A store may generate `uopSTA` for address generation and `uopSTD` for
   data.
 - The page covers ordering of loads to the same address, memory ordering failures, and store-to-load
   forwarding.
@@ -112,15 +112,15 @@ are comparable at all.
 
 | Mechanism class | Bottleneck it removes | What it costs | Applies to this design? |
 |---|---|---|---|
-| Pipelining | Acceptance rate of the controller | Latency per request rises; control state per stage | Yes, implemented and measured |
+| Pipelining | Acceptance rate of the controller | Latency per request rises. Control state per stage | Yes, implemented and measured |
 | MSHR capacity | Outstanding misses | Lookup bandwidth, area, bank lock-up (LIT-02) | Yes, implemented and measured |
 | Hierarchical MSHR | Lock-up and lookup bandwidth at high MLP | Two structures plus a filter (LIT-02) | No, out of scope |
 | Cuckoo-hash miss table | Lookup bandwidth at thousands of misses | Hash pipeline, no data array (LIT-03) | No, FPGA-specific |
-| Banking | Same-cycle access to different lines | Arbitration; conflicts remain (LIT-04) | Yes, implemented and measured |
+| Banking | Same-cycle access to different lines | Arbitration. Conflicts remain (LIT-04) | Yes, implemented and measured |
 | Redundant banks | Conflicts, by reconstruction | Parity write, control, power (LIT-04) | No, out of scope |
 | Store buffer and forwarding | Store-to-load wait | Ordering checks, queue capacity (LIT-05) | Partly, simplified |
 | Load/store queues with speculation | Dependency stalls | Recovery on misprediction (LIT-05) | No, out of scope |
-| Critical-word-first and early restart | Time to the needed word | Refill scheduling complexity | CWF modelled, early restart model only |
+| Critical-word-first and early restart | Time to the needed word | Refill scheduling complexity | CWF modelled in `cache_model.py` only. Early restart both modelled (C7) and implemented in RTL as a per-word valid bit (`word_v` in `cache_pipeline.sv`) |
 
 The table is the argument of Part 6 in one page. Scoped to its own nine rows: for these mechanisms,
 each removes one bottleneck and none removed two. That is a statement about these rows, measured or

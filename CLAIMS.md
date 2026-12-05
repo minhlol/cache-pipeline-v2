@@ -43,7 +43,7 @@ code and this table disagree, the code is right and this table is a bug.
 | `svc` | Mean of (response cycle − cycle accepted at stage 1 + 1). Excludes queueing before acceptance. |
 | `resp` | Mean of (response cycle − arrival + 1). Includes queueing, where `arrival` is the cycle the workload makes the request available. |
 | `mlp` | Mean number of occupied MSHR entries per cycle over the whole interval, including empty cycles. |
-| `hit_rate` | Hits over requests, classified at first lookup only. Retries after a full MSHR are never counted as hits. |
+| `hit_rate` | `(hits + merges) / requests`, as a percentage, classified at first lookup only. Retries after a full MSHR are never counted as hits. |
 | Not measured | IPC, clock frequency, area, energy, out-of-order execution. |
 
 Two consequences a reader must be told once, in Part 4:
@@ -51,7 +51,7 @@ Two consequences a reader must be told once, in Part 4:
 - `mlp` is diluted by empty cycles at the start and end of the interval. With one MSHR it reports
   0.91, not 1.00. It is an occupancy average, not a peak.
 - `svc` and `resp` are different numbers for the same request. The report never writes the bare word
-  "latency"; it names which of the two it means.
+  "latency". It names which of the two it means.
 
 ## Environment
 
@@ -126,16 +126,16 @@ Every experiment names the pair it uses, and the pair is part of the claim's pro
 |---|---|---|
 | EXP-001 sweeps | cold | from-first-request, drain included |
 | EXP-002 correspondence | cold | whole sequence, drain included |
-| EXP-004 controls | cold for the dependency control and for the bank control; **preloaded, 1 line** for the no-outstanding-miss control | from-first-request |
+| EXP-004 controls | Cold for the dependency control, cold for the bank control, and **preloaded, 1 line** for the no-outstanding-miss control | from-first-request |
 
 The no-outstanding-miss control is now runnable: `preload_lines` exists, CL-017 passes, and the
-acceptance test proves the default policy moved none of the 84 cells in the stored ladder.
+acceptance test proves the default policy moved none of the 54 cells in the stored ladder.
 
 Why this matters, concretely: CL-016 failed because a cold start put a 20-cycle fill inside a window
 that was supposed to contain no miss. Under `preloaded`, that control becomes meaningful. Under
 `cold`, it is impossible, and the report must say impossible rather than quietly reselect a trace.
 
-The Python model supports the preloaded initial state; the RTL does not. The default experiment
+The Python model supports the preloaded initial state. The RTL does not. The default experiment
 configurations remain cold-start. CL-017 and its acceptance test cover only the Python model, so
 they establish no model–RTL correspondence. Adding preload support to the RTL would require a
 separate code change and test.
@@ -172,11 +172,10 @@ weight and an earlier draft conflated the first two with the third:
 | CL-012 | On TRACE-INDEP the ladder is 1792, 1580, 528, 528, 423 and 435 cycles, so replay helps and then the bank change costs 12 cycles back. | SUPPORTED | same run, `independent` rows | Includes a mechanism that loses. CFG-4BANK differs from CFG-REPLAY in two fields, so the regression is attributed to the pair, not to banks alone. |
 | CL-013 | The trace set is nine synthetic streams of 256 requests, eight read-only and one with 128 stores and 128 loads. | SUPPORTED | `results/manifest.json`, trace table | A statement about the evidence base, not about caches. It bounds every other claim. |
 | CL-014 | Array port bandwidth explains the gap between model and RTL. | **PROPOSED, untested** | none | The earlier plan assumed this and proposed to calibrate a port knob until the numbers met, which cannot separate causation from compensation. EXP-003 now requires transaction-level correspondence before any calibration. |
-| CL-015 | The RTL is functionally correct. | **INCONCLUSIVE** | `python experiments/exp002_compare.py exp002[a-g]` → `results/compare/*/verdict.json`; tested by EXP-002, not established | Three of seven directed sequences reach zero functional mismatch and four do not, so correctness is neither shown nor refuted. Each of the four disagreements has a named cause. Refill bandwidth: the model fills in parallel and the RTL serialises sixteen words on one bus, measured 21/22/23/24 against 22/39/56/73. Conflict resolution order: the model delays the fill, the RTL raises `bank_busy` and defers the lookup, which in `exp002g` turns two merged requests into ordinary hits. The second cause is a defect of the model, not of the RTL: the model's early restart shortens a response but does not change a merge into a hit, so it over-reports merges when a lookup is deferred past its word. What remains untested is RTL behaviour on the refusal path under overlapping fills. The accounting invariant held on both sides in all seven sequences, which is a necessary condition and not correctness. |
-| CL-016 | MSHR capacity does not affect a stream that has no outstanding miss. | **REJECTED, the control itself was confounded** | `results/control_no_miss.json` | Measured on TRACE-HOT: 279 cycles at one entry against 258 at 32, a 21-cycle difference, with 2 MSHR-full events even at 32 entries. The trace was believed to be miss-free and is not: the line is cold at cycle 0, and every request to it during the 20-cycle fill is classified a miss with merging off, so one cold line alone can occupy the table. The control as specified is impossible in a model that always starts cold, and the failure is recorded rather than patched. Superseded by CL-017, which runs the same control under a stated initial-state policy. |
+| CL-015 | The RTL is functionally correct. | **INCONCLUSIVE** | `python experiments/exp002_compare.py exp002[a-g]` → `results/compare/*/verdict.json`. Tested by EXP-002, not established | Three of seven directed sequences reach zero functional mismatch and four do not, so correctness is neither shown nor refuted. Each of the four disagreements has a named cause. Refill bandwidth: the model fills in parallel and the RTL serialises sixteen words on one bus, measured 21/22/23/24 against 22/39/56/73. Conflict resolution order: the model delays the fill, the RTL raises `bank_busy` and defers the lookup, which in `exp002g` turns two merged requests into ordinary hits. The second cause is a defect of the model, not of the RTL: the model's early restart shortens a response but does not change a merge into a hit, so it over-reports merges when a lookup is deferred past its word. What remains untested is RTL behaviour on the refusal path under overlapping fills. The accounting invariant held on both sides in all seven sequences, which is a necessary condition and not correctness. |
+| CL-016 | MSHR capacity does not affect a stream that has no outstanding miss. | **REJECTED, the control itself was confounded** | `results/control_no_miss.json` | Measured on TRACE-HOT: 279 cycles at one entry against 258 at 32, a 21-cycle difference, with 2 MSHR-full events at capacities 1 through 16 and 0 at 32. The trace was believed to be miss-free and is not: the line is cold at cycle 0, and every request to it during the 20-cycle fill is classified a miss with merging off, so one cold line alone can occupy the table. The control as specified is impossible in a model that always starts cold, and the failure is recorded rather than patched. Superseded by CL-017, which runs the same control under a stated initial-state policy. |
 | CL-017 | With the cache preloaded so that every request in TRACE-HOT hits, MSHR capacity changes nothing: 258 cycles and zero MSHR-full events at 1, 2, 4, 8, 16 and 32 entries. | SUPPORTED | `python experiments/check_preload.py`, part A | The control CL-016 could not run. Initial-state policy is `preloaded, 1 line`, window unchanged. It can fail: one MSHR-full event or one cycle of difference between capacities and the control is confounded again. Its scope is one trace that misses zero times by construction, so it says nothing about which capacity is good, only that capacity is not a factor when nothing is in flight. |
-| CL-018 | Against the RTL the model's tag compare is exactly one cycle early in `exp002d` and `exp002f`, all sixteen lookups of each, and these are the two sequences where the controller never stalls; completions are one cycle early for twelve of sixteen in `exp002d` and all sixteen in `exp002f`. Where the controller does stall, every lookup still diverges and the gap grows with the stall, to at most 10 cycles on `exp002a`, 29 on `exp002b`, 12 on `exp002c`, 30 on `exp002e` and 16 on `exp002g`. | SUPPORTED | `results/compare/exp002*/verdict.json`, `temporal.divergences` | Recomputable: the comparator reports every divergence with both cycles, and the counts are 16 of 16 lookups in every sequence. The one-cycle floor is structural and named: the model performs the array read in the cycle it accepts the request, while the RTL registers S1 and then S2, so the tag compare lands one cycle later. `exp002f` isolates it, the acceptance sequence matching exactly and no stall anywhere; `exp002d` repeats it for lookups while four of its completions land on the same cycle, which is why the claim is stated per checkpoint and not per request. The widening is not the same effect: it is the serialised refills of CL-015 plus the replay round trip, measured but not decomposed, so this claim does not say the model is one cycle off in general. Scope is the seven directed sequences, not the nine synthetic streams. |
-
+| CL-018 | Against the RTL the model's tag compare is exactly one cycle early in `exp002d` and `exp002f`, all sixteen lookups of each, and these are the two sequences where the controller never stalls. Completions are one cycle early for twelve of sixteen in `exp002d` and all sixteen in `exp002f`. Where the controller does stall, every lookup still diverges and the gap grows with the stall, to at most 10 cycles on `exp002a`, 29 on `exp002b`, 12 on `exp002c`, 30 on `exp002e` and 16 on `exp002g`. | SUPPORTED | `results/compare/exp002*/verdict.json`, `temporal.divergences` | Recomputable: the comparator reports every divergence with both cycles, and the counts are 16 of 16 lookups in every sequence. The one-cycle floor is structural and named: the model performs the array read in the cycle it accepts the request, while the RTL registers S1 and then S2, so the tag compare lands one cycle later. `exp002f` isolates it, the acceptance sequence matching exactly and no stall anywhere. `exp002d` repeats it for lookups while four of its completions land on the same cycle, which is why the claim is stated per checkpoint and not per request. The widening is not the same effect: it is the serialised refills of CL-015 plus the replay round trip, measured but not decomposed, so this claim does not say the model is one cycle off in general. Scope is the seven directed sequences, not the nine synthetic streams. |
 ## Kind of relation, per claim
 
 Pulled out of the table because it is the distinction a reader needs most.
@@ -189,7 +188,7 @@ Pulled out of the table because it is the distinction a reader needs most.
 | Open question | CL-009, CL-015 | Appears in Part 6, never in Part 7 |
 | Rejected | CL-007, CL-016 | Appear once each, in the honest-failures paragraph, never as a result |
 | Predictive claim, untested | CL-014 | Does not appear as a result at all until EXP-003 runs |
-| Implementation invariant | accounting invariant from EXP-002 | Checked by `experiments/exp002_compare.py` on both sides of all five directed sequences, reported as a gate, and its violation is a bug rather than a finding |
+| Implementation invariant | accounting invariant from EXP-002 | Checked by `experiments/exp002_compare.py` on both sides of all seven directed sequences, reported as a gate, and its violation is a bug rather than a finding |
 
 EXP-002 is specified in `PROTOCOL-EXP002.md`, which separates functional from temporal equivalence
 and requires a directed sixteen-request sequence per scenario rather than a prefix of a random trace.
@@ -232,5 +231,5 @@ Consequences, all recorded rather than repaired:
 ## What is not a claim
 
 Implementation detail (module count, signal names, source line counts), definitions, equations,
-parameters held constant, and figure numbering. Measured values need an ID; the rest does not. A gate
+parameters held constant, and figure numbering. Measured values need an ID. The rest does not. A gate
 demanding an ID for every number would drown in `20 cycles` and `64 bytes`.
