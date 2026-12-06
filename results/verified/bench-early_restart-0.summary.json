@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 128,
+  "responses": 128,
+  "response_cycles": 170,
+  "drain_cycles": 170,
+  "memory_reads": 1,
+  "memory_writes": 0,
+  "hits": 106,
+  "merges": 21,
+  "retries": 0,
+  "bank_stalls": 16,
+  "max_mshr": 1,
+  "mshr_occupied_cycles": 37,
+  "mean_wait": 8.5,
+  "mean_service": 33.5,
+  "mean_response": 42.0,
+  "transactions_sha256": "76a261b1f05ef6014d4bf9e61ba1a7ba467f660d491c197c8329aa0cb62716d3",
+  "name": "bench-early_restart-0"
+}

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 128,
+  "responses": 128,
+  "response_cycles": 674,
+  "drain_cycles": 674,
+  "memory_reads": 1,
+  "memory_writes": 0,
+  "hits": 127,
+  "merges": 0,
+  "retries": 0,
+  "bank_stalls": 11,
+  "max_mshr": 1,
+  "mshr_occupied_cycles": 37,
+  "mean_wait": 287.65625,
+  "mean_service": 4.2578125,
+  "mean_response": 291.9140625,
+  "transactions_sha256": "7f6b9599f981eb26bc072b823152dff00d905f117334e8ffbb43fdc81d46d70a",
+  "name": "bench-source_serial-1"
+}

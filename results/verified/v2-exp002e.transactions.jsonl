@@ -1,0 +1,16 @@
+{"request_id":0,"address":0,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096549,"error":0,"arrival":0,"accept_cycle":1,"complete_cycle":27,"status":1}
+{"request_id":1,"address":192,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096357,"error":0,"arrival":20,"accept_cycle":20,"complete_cycle":46,"status":1}
+{"request_id":2,"address":384,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096165,"error":0,"arrival":40,"accept_cycle":40,"complete_cycle":67,"status":1}
+{"request_id":3,"address":576,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096997,"error":0,"arrival":41,"accept_cycle":41,"complete_cycle":68,"status":1}
+{"request_id":4,"address":768,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096805,"error":0,"arrival":42,"accept_cycle":42,"complete_cycle":72,"status":1}
+{"request_id":5,"address":960,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096613,"error":0,"arrival":43,"accept_cycle":43,"complete_cycle":76,"status":1}
+{"request_id":6,"address":1152,"write":0,"write_data":0,"byte_enable":15,"response_data":2779095397,"error":0,"arrival":44,"accept_cycle":44,"complete_cycle":104,"status":3}
+{"request_id":7,"address":1344,"write":0,"write_data":0,"byte_enable":15,"response_data":2779095205,"error":0,"arrival":45,"accept_cycle":45,"complete_cycle":107,"status":3}
+{"request_id":8,"address":0,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096549,"error":0,"arrival":80,"accept_cycle":80,"complete_cycle":109,"status":1}
+{"request_id":9,"address":192,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096357,"error":0,"arrival":81,"accept_cycle":81,"complete_cycle":110,"status":1}
+{"request_id":10,"address":384,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096165,"error":0,"arrival":82,"accept_cycle":82,"complete_cycle":143,"status":3}
+{"request_id":11,"address":576,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096997,"error":0,"arrival":83,"accept_cycle":83,"complete_cycle":145,"status":3}
+{"request_id":12,"address":768,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096805,"error":0,"arrival":84,"accept_cycle":84,"complete_cycle":148,"status":3}
+{"request_id":13,"address":960,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096613,"error":0,"arrival":85,"accept_cycle":85,"complete_cycle":149,"status":3}
+{"request_id":14,"address":1152,"write":0,"write_data":0,"byte_enable":15,"response_data":2779095397,"error":0,"arrival":86,"accept_cycle":86,"complete_cycle":150,"status":2}
+{"request_id":15,"address":1344,"write":0,"write_data":0,"byte_enable":15,"response_data":2779095205,"error":0,"arrival":87,"accept_cycle":87,"complete_cycle":151,"status":2}

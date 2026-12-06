@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 128,
+  "responses": 128,
+  "response_cycles": 4858,
+  "drain_cycles": 4870,
+  "memory_reads": 128,
+  "memory_writes": 0,
+  "hits": 0,
+  "merges": 0,
+  "retries": 3216,
+  "bank_stalls": 1452,
+  "max_mshr": 1,
+  "mshr_occupied_cycles": 4736,
+  "mean_wait": 1775.5703125,
+  "mean_service": 1173.3125,
+  "mean_response": 2948.8828125,
+  "transactions_sha256": "9ae94acac578429f6345da505af28030812bd53eae6e29d6bc8d70eaa9ec05c8",
+  "name": "bench-mshr-1"
+}

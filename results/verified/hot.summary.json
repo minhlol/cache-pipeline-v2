@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 128,
+  "responses": 128,
+  "response_cycles": 173,
+  "drain_cycles": 173,
+  "memory_reads": 1,
+  "memory_writes": 0,
+  "hits": 106,
+  "merges": 21,
+  "retries": 0,
+  "bank_stalls": 4,
+  "max_mshr": 1,
+  "mshr_occupied_cycles": 25,
+  "mean_wait": 2.84375,
+  "mean_service": 32.8046875,
+  "mean_response": 35.6484375,
+  "transactions_sha256": "12a6ed0d736d4f55e16a78e8ce05c863ec37a1b90263ede0544572abced2b8c6",
+  "name": "hot"
+}

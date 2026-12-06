@@ -1,0 +1,147 @@
+{
+  "halt_cause": 0,
+  "cycles": 297,
+  "retired": 79,
+  "data_stalls": 8,
+  "memory_stalls": 177,
+  "flushes": 14,
+  "forwarded": 25,
+  "registers": [
+    0,
+    0,
+    288,
+    0,
+    9,
+    36,
+    8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "memory": {
+    "256": 1,
+    "260": 2,
+    "264": 3,
+    "268": 4,
+    "272": 5,
+    "276": 6,
+    "280": 7,
+    "284": 8,
+    "288": 36
+  },
+  "cache_reads": 3,
+  "cache_writes": 9,
+  "name": "tong-mang-fwd-1",
+  "passed": true,
+  "measurement_cycles": 296,
+  "cpi": 3.7468354430379747,
+  "listing": [
+    {
+      "pc": 0,
+      "instruction": 268435731,
+      "assembly": "addi x2, x0, 256"
+    },
+    {
+      "pc": 4,
+      "instruction": 9437587,
+      "assembly": "addi x3, x0, 9"
+    },
+    {
+      "pc": 8,
+      "instruction": 1049107,
+      "assembly": "addi x4, x0, 1"
+    },
+    {
+      "pc": 12,
+      "instruction": 4268067,
+      "assembly": "sw x4, 0(x2)"
+    },
+    {
+      "pc": 16,
+      "instruction": 4260115,
+      "assembly": "addi x2, x2, 4"
+    },
+    {
+      "pc": 20,
+      "instruction": 1180179,
+      "assembly": "addi x4, x4, 1"
+    },
+    {
+      "pc": 24,
+      "instruction": 4264696547,
+      "assembly": "bne x4, x3, ghi"
+    },
+    {
+      "pc": 28,
+      "instruction": 268435731,
+      "assembly": "addi x2, x0, 256"
+    },
+    {
+      "pc": 32,
+      "instruction": 8389011,
+      "assembly": "addi x3, x0, 8"
+    },
+    {
+      "pc": 36,
+      "instruction": 659,
+      "assembly": "addi x5, x0, 0"
+    },
+    {
+      "pc": 40,
+      "instruction": 74499,
+      "assembly": "lw x6, 0(x2)"
+    },
+    {
+      "pc": 44,
+      "instruction": 6455987,
+      "assembly": "add x5, x5, x6"
+    },
+    {
+      "pc": 48,
+      "instruction": 4260115,
+      "assembly": "addi x2, x2, 4"
+    },
+    {
+      "pc": 52,
+      "instruction": 4294017427,
+      "assembly": "addi x3, x3, -1"
+    },
+    {
+      "pc": 56,
+      "instruction": 4261517539,
+      "assembly": "bne x3, x0, cong"
+    },
+    {
+      "pc": 60,
+      "instruction": 5316643,
+      "assembly": "sw x5, 0(x2)"
+    },
+    {
+      "pc": 64,
+      "instruction": 1048691,
+      "assembly": "ebreak"
+    }
+  ]
+}

@@ -1,0 +1,548 @@
+{
+  "halt_cause": 0,
+  "cycles": 378,
+  "retired": 96,
+  "data_stalls": 1,
+  "memory_stalls": 276,
+  "flushes": 0,
+  "forwarded": 6,
+  "registers": [
+    0,
+    0,
+    2779095515,
+    1,
+    2779095549,
+    2779095549,
+    2779095445,
+    0,
+    34,
+    1,
+    2779095445,
+    61,
+    0,
+    0,
+    2779095517,
+    4294967085,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1024,
+    0
+  ],
+  "memory": {
+    "1036": 2779095515,
+    "1040": 2779095445,
+    "1044": 2779095525,
+    "1052": 96,
+    "1056": 4294967242,
+    "1060": 0,
+    "1068": 4294967234,
+    "1076": 2779095537,
+    "1080": 1,
+    "1084": 2779095515
+  },
+  "cache_reads": 4,
+  "cache_writes": 17,
+  "name": "cpu-random-10",
+  "passed": true,
+  "measurement_cycles": 377,
+  "cpi": 3.9270833333333335,
+  "listing": [
+    {
+      "pc": 0,
+      "instruction": 1073745683,
+      "assembly": "addi x30,x0,1024"
+    },
+    {
+      "pc": 4,
+      "instruction": 85983379,
+      "assembly": "addi x1,x0,82"
+    },
+    {
+      "pc": 8,
+      "instruction": 4215275795,
+      "assembly": "addi x2,x0,-76"
+    },
+    {
+      "pc": 12,
+      "instruction": 4281336211,
+      "assembly": "addi x3,x0,-13"
+    },
+    {
+      "pc": 16,
+      "instruction": 4229956115,
+      "assembly": "addi x4,x0,-62"
+    },
+    {
+      "pc": 20,
+      "instruction": 87032467,
+      "assembly": "addi x5,x0,83"
+    },
+    {
+      "pc": 24,
+      "instruction": 4223664915,
+      "assembly": "addi x6,x0,-68"
+    },
+    {
+      "pc": 28,
+      "instruction": 4224713619,
+      "assembly": "addi x7,x0,-67"
+    },
+    {
+      "pc": 32,
+      "instruction": 35652627,
+      "assembly": "addi x8,x0,34"
+    },
+    {
+      "pc": 36,
+      "instruction": 4275045523,
+      "assembly": "addi x9,x0,-19"
+    },
+    {
+      "pc": 40,
+      "instruction": 4191159571,
+      "assembly": "addi x10,x0,-99"
+    },
+    {
+      "pc": 44,
+      "instruction": 4244637075,
+      "assembly": "addi x11,x0,-48"
+    },
+    {
+      "pc": 48,
+      "instruction": 4238345747,
+      "assembly": "addi x12,x0,-54"
+    },
+    {
+      "pc": 52,
+      "instruction": 4247783059,
+      "assembly": "addi x13,x0,-45"
+    },
+    {
+      "pc": 56,
+      "instruction": 102762259,
+      "assembly": "addi x14,x0,98"
+    },
+    {
+      "pc": 60,
+      "instruction": 4260366227,
+      "assembly": "addi x15,x0,-33"
+    },
+    {
+      "pc": 64,
+      "instruction": 34547459,
+      "assembly": "lw x14,32(x30)"
+    },
+    {
+      "pc": 68,
+      "instruction": 34546819,
+      "assembly": "lw x9,32(x30)"
+    },
+    {
+      "pc": 72,
+      "instruction": 51324163,
+      "assembly": "lw x10,48(x30)"
+    },
+    {
+      "pc": 76,
+      "instruction": 8582323,
+      "assembly": "and x9,x5,x8"
+    },
+    {
+      "pc": 80,
+      "instruction": 4101408531,
+      "assembly": "addi x14,x13,-185"
+    },
+    {
+      "pc": 84,
+      "instruction": 11661747,
+      "assembly": "and x3,x3,x11"
+    },
+    {
+      "pc": 88,
+      "instruction": 143720595,
+      "assembly": "addi x1,x2,137"
+    },
+    {
+      "pc": 92,
+      "instruction": 26157315,
+      "assembly": "lw x2,24(x30)"
+    },
+    {
+      "pc": 96,
+      "instruction": 4041553299,
+      "assembly": "sltiu x11,x10,-242"
+    },
+    {
+      "pc": 100,
+      "instruction": 122135699,
+      "assembly": "slti x9,x15,116"
+    },
+    {
+      "pc": 104,
+      "instruction": 41888291,
+      "assembly": "sw x7,52(x30)"
+    },
+    {
+      "pc": 108,
+      "instruction": 13574403,
+      "assembly": "lw x2,12(x30)"
+    },
+    {
+      "pc": 112,
+      "instruction": 9737651,
+      "assembly": "sll x11,x9,x9"
+    },
+    {
+      "pc": 116,
+      "instruction": 1082349235,
+      "assembly": "sra x13,x6,x8"
+    },
+    {
+      "pc": 120,
+      "instruction": 59713283,
+      "assembly": "lw x14,56(x30)"
+    },
+    {
+      "pc": 124,
+      "instruction": 4236715923,
+      "assembly": "slti x15,x14,-56"
+    },
+    {
+      "pc": 128,
+      "instruction": 17770371,
+      "assembly": "lw x15,16(x30)"
+    },
+    {
+      "pc": 132,
+      "instruction": 13050163,
+      "assembly": "slt x2,x14,x12"
+    },
+    {
+      "pc": 136,
+      "instruction": 21963395,
+      "assembly": "lw x5,20(x30)"
+    },
+    {
+      "pc": 140,
+      "instruction": 6414771,
+      "assembly": "or x3,x3,x6"
+    },
+    {
+      "pc": 144,
+      "instruction": 3786433811,
+      "assembly": "ori x10,x0,-485"
+    },
+    {
+      "pc": 148,
+      "instruction": 992643,
+      "assembly": "lw x11,0(x30)"
+    },
+    {
+      "pc": 152,
+      "instruction": 68564243,
+      "assembly": "sltiu x10,x12,65"
+    },
+    {
+      "pc": 156,
+      "instruction": 13574403,
+      "assembly": "lw x2,12(x30)"
+    },
+    {
+      "pc": 160,
+      "instruction": 9381123,
+      "assembly": "lw x10,8(x30)"
+    },
+    {
+      "pc": 164,
+      "instruction": 21964675,
+      "assembly": "lw x15,20(x30)"
+    },
+    {
+      "pc": 168,
+      "instruction": 3824370451,
+      "assembly": "xori x6,x6,-449"
+    },
+    {
+      "pc": 172,
+      "instruction": 497394067,
+      "assembly": "slti x3,x11,474"
+    },
+    {
+      "pc": 176,
+      "instruction": 5452083,
+      "assembly": "sltu x2,x6,x5"
+    },
+    {
+      "pc": 180,
+      "instruction": 5678771,
+      "assembly": "slt x13,x13,x5"
+    },
+    {
+      "pc": 184,
+      "instruction": 9381507,
+      "assembly": "lw x13,8(x30)"
+    },
+    {
+      "pc": 188,
+      "instruction": 41886243,
+      "assembly": "sw x7,36(x30)"
+    },
+    {
+      "pc": 192,
+      "instruction": 43983395,
+      "assembly": "sw x9,36(x30)"
+    },
+    {
+      "pc": 196,
+      "instruction": 38741539,
+      "assembly": "sw x4,44(x30)"
+    },
+    {
+      "pc": 200,
+      "instruction": 5187203,
+      "assembly": "lw x13,4(x30)"
+    },
+    {
+      "pc": 204,
+      "instruction": 131085587,
+      "assembly": "sltiu x10,x0,125"
+    },
+    {
+      "pc": 208,
+      "instruction": 1074811315,
+      "assembly": "sra x3,x0,x1"
+    },
+    {
+      "pc": 212,
+      "instruction": 43985443,
+      "assembly": "sw x9,52(x30)"
+    },
+    {
+      "pc": 216,
+      "instruction": 12528163,
+      "assembly": "sw x11,20(x30)"
+    },
+    {
+      "pc": 220,
+      "instruction": 1082347827,
+      "assembly": "sra x2,x6,x8"
+    },
+    {
+      "pc": 224,
+      "instruction": 45034531,
+      "assembly": "sw x10,56(x30)"
+    },
+    {
+      "pc": 228,
+      "instruction": 37691939,
+      "assembly": "sw x3,36(x30)"
+    },
+    {
+      "pc": 232,
+      "instruction": 1087689651,
+      "assembly": "sra x7,x9,x13"
+    },
+    {
+      "pc": 236,
+      "instruction": 12821171,
+      "assembly": "slt x5,x7,x12"
+    },
+    {
+      "pc": 240,
+      "instruction": 3092003,
+      "assembly": "sw x2,28(x30)"
+    },
+    {
+      "pc": 244,
+      "instruction": 5530035,
+      "assembly": "or x3,x8,x5"
+    },
+    {
+      "pc": 248,
+      "instruction": 47128611,
+      "assembly": "sw x12,32(x30)"
+    },
+    {
+      "pc": 252,
+      "instruction": 17769731,
+      "assembly": "lw x10,16(x30)"
+    },
+    {
+      "pc": 256,
+      "instruction": 41889315,
+      "assembly": "sw x7,60(x30)"
+    },
+    {
+      "pc": 260,
+      "instruction": 47131171,
+      "assembly": "sw x12,52(x30)"
+    },
+    {
+      "pc": 264,
+      "instruction": 2442035,
+      "assembly": "xor x6,x10,x2"
+    },
+    {
+      "pc": 268,
+      "instruction": 13576227,
+      "assembly": "sw x12,16(x30)"
+    },
+    {
+      "pc": 272,
+      "instruction": 1081136435,
+      "assembly": "sra x10,x1,x7"
+    },
+    {
+      "pc": 276,
+      "instruction": 13574787,
+      "assembly": "lw x5,12(x30)"
+    },
+    {
+      "pc": 280,
+      "instruction": 7373363,
+      "assembly": "add x4,x1,x7"
+    },
+    {
+      "pc": 284,
+      "instruction": 347304339,
+      "assembly": "andi x3,x6,331"
+    },
+    {
+      "pc": 288,
+      "instruction": 9577651,
+      "assembly": "slt x9,x4,x9"
+    },
+    {
+      "pc": 292,
+      "instruction": 11887283,
+      "assembly": "or x5,x10,x11"
+    },
+    {
+      "pc": 296,
+      "instruction": 1082217651,
+      "assembly": "sra x9,x2,x8"
+    },
+    {
+      "pc": 300,
+      "instruction": 3155123,
+      "assembly": "slt x9,x0,x3"
+    },
+    {
+      "pc": 304,
+      "instruction": 38741251,
+      "assembly": "lw x10,36(x30)"
+    },
+    {
+      "pc": 308,
+      "instruction": 50276899,
+      "assembly": "sw x15,52(x30)"
+    },
+    {
+      "pc": 312,
+      "instruction": 6645043,
+      "assembly": "or x10,x10,x6"
+    },
+    {
+      "pc": 316,
+      "instruction": 4069533331,
+      "assembly": "slti x13,x0,-215"
+    },
+    {
+      "pc": 320,
+      "instruction": 7284771,
+      "assembly": "sw x6,16(x30)"
+    },
+    {
+      "pc": 324,
+      "instruction": 16187571,
+      "assembly": "add x1,x14,x15"
+    },
+    {
+      "pc": 328,
+      "instruction": 13768115,
+      "assembly": "sll x11,x4,x13"
+    },
+    {
+      "pc": 332,
+      "instruction": 15741363,
+      "assembly": "sltu x3,x0,x15"
+    },
+    {
+      "pc": 336,
+      "instruction": 26157571,
+      "assembly": "lw x4,24(x30)"
+    },
+    {
+      "pc": 340,
+      "instruction": 16114611,
+      "assembly": "or x7,x11,x15"
+    },
+    {
+      "pc": 344,
+      "instruction": 3221043,
+      "assembly": "slt x12,x2,x3"
+    },
+    {
+      "pc": 348,
+      "instruction": 1082360115,
+      "assembly": "sub x2,x7,x8"
+    },
+    {
+      "pc": 352,
+      "instruction": 11924659,
+      "assembly": "and x9,x11,x11"
+    },
+    {
+      "pc": 356,
+      "instruction": 4074112915,
+      "assembly": "addi x15,x12,-211"
+    },
+    {
+      "pc": 360,
+      "instruction": 3089955,
+      "assembly": "sw x2,12(x30)"
+    },
+    {
+      "pc": 364,
+      "instruction": 13673395,
+      "assembly": "slt x7,x1,x13"
+    },
+    {
+      "pc": 368,
+      "instruction": 36646435,
+      "assembly": "sw x2,60(x30)"
+    },
+    {
+      "pc": 372,
+      "instruction": 7860403,
+      "assembly": "and x1,x15,x7"
+    },
+    {
+      "pc": 376,
+      "instruction": 15054003,
+      "assembly": "sltu x9,x11,x14"
+    },
+    {
+      "pc": 380,
+      "instruction": 3925914771,
+      "assembly": "sltiu x9,x1,-352"
+    },
+    {
+      "pc": 384,
+      "instruction": 1048691,
+      "assembly": "ebreak"
+    }
+  ]
+}

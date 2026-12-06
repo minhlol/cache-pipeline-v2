@@ -1,0 +1,6 @@
+{"pc":0,"instruction":8388883,"rd":2,"write":1,"data":8,"cycle":4}
+{"pc":4,"instruction":12583151,"rd":1,"write":1,"data":8,"cycle":5}
+{"pc":16,"instruction":535,"rd":4,"write":1,"data":16,"cycle":8}
+{"pc":20,"instruction":32871,"rd":0,"write":0,"data":24,"cycle":9}
+{"pc":8,"instruction":44040595,"rd":3,"write":1,"data":42,"cycle":12}
+{"pc":12,"instruction":12583023,"rd":0,"write":0,"data":16,"cycle":13}

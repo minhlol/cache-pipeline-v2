@@ -12,3 +12,12 @@ texput.log
 
 # Pandoc writes the .tex next to the PDF it came from; the Markdown is the source.
 report-final/*.tex
+
+# Regenerable simulation products and local tool settings.
+__pycache__/
+*.py[cod]
+build/
+*.vvp
+*.vcd
+.playwright-mcp/
+results/verified/user-program.*

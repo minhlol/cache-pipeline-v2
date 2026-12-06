@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 128,
+  "responses": 128,
+  "response_cycles": 2060,
+  "drain_cycles": 2074,
+  "memory_reads": 128,
+  "memory_writes": 0,
+  "hits": 0,
+  "merges": 0,
+  "retries": 18,
+  "bank_stalls": 1861,
+  "max_mshr": 4,
+  "mshr_occupied_cycles": 8050,
+  "mean_wait": 575.359375,
+  "mean_service": 447.8359375,
+  "mean_response": 1023.1953125,
+  "transactions_sha256": "5a4481bea792833459762f47a8ec59b89ec6bc68f8b4f7158f6806f9ca6c23c7",
+  "name": "bench-banks-2"
+}

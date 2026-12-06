@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 6,
+  "responses": 6,
+  "response_cycles": 100,
+  "drain_cycles": 101,
+  "memory_reads": 4,
+  "memory_writes": 2,
+  "hits": 2,
+  "merges": 0,
+  "retries": 7,
+  "bank_stalls": 7,
+  "max_mshr": 2,
+  "mshr_occupied_cycles": 105,
+  "mean_wait": 1.0,
+  "mean_service": 56.166666666666664,
+  "mean_response": 57.166666666666664,
+  "transactions_sha256": "5307e9d0e05429af4db49973192bcc8919a4746b6edf9586117d6573fbc13424",
+  "name": "byte-order"
+}

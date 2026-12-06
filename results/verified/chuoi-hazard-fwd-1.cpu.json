@@ -1,0 +1,125 @@
+{
+  "halt_cause": 0,
+  "cycles": 65,
+  "retired": 11,
+  "data_stalls": 1,
+  "memory_stalls": 46,
+  "flushes": 1,
+  "forwarded": 5,
+  "registers": [
+    0,
+    7,
+    256,
+    12,
+    5,
+    0,
+    12,
+    0,
+    0,
+    0,
+    7,
+    42,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "memory": {
+    "256": 7,
+    "264": 42
+  },
+  "cache_reads": 1,
+  "cache_writes": 2,
+  "name": "chuoi-hazard-fwd-1",
+  "passed": true,
+  "measurement_cycles": 64,
+  "cpi": 5.818181818181818,
+  "listing": [
+    {
+      "pc": 0,
+      "instruction": 268435731,
+      "assembly": "addi x2, x0, 256"
+    },
+    {
+      "pc": 4,
+      "instruction": 5243411,
+      "assembly": "addi x4, x0, 5"
+    },
+    {
+      "pc": 8,
+      "instruction": 12583699,
+      "assembly": "addi x6, x0, 12"
+    },
+    {
+      "pc": 12,
+      "instruction": 7341331,
+      "assembly": "addi x10, x0, 7"
+    },
+    {
+      "pc": 16,
+      "instruction": 10559523,
+      "assembly": "sw   x10, 0(x2)"
+    },
+    {
+      "pc": 20,
+      "instruction": 73859,
+      "assembly": "lw   x1, 0(x2)"
+    },
+    {
+      "pc": 24,
+      "instruction": 4227507,
+      "assembly": "add  x3, x1, x4"
+    },
+    {
+      "pc": 28,
+      "instruction": 1080132275,
+      "assembly": "sub  x5, x3, x6"
+    },
+    {
+      "pc": 32,
+      "instruction": 165475,
+      "assembly": "beq  x5, x0, thanh_cong"
+    },
+    {
+      "pc": 36,
+      "instruction": 4268579,
+      "assembly": "sw   x4, 4(x2)"
+    },
+    {
+      "pc": 40,
+      "instruction": 4293922707,
+      "assembly": "addi x31, x0, -1"
+    },
+    {
+      "pc": 44,
+      "instruction": 44041619,
+      "assembly": "addi x11, x0, 42"
+    },
+    {
+      "pc": 48,
+      "instruction": 11609123,
+      "assembly": "sw   x11, 8(x2)"
+    },
+    {
+      "pc": 52,
+      "instruction": 1048691,
+      "assembly": "ebreak"
+    }
+  ]
+}
