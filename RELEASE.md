@@ -29,6 +29,9 @@ không thiếu glyph, không dòng tràn quá 3 pt.
 
 ## Điều đã biết ở bản đóng băng
 
+- PDF tái lập từng byte: `build_report.ps1` đặt `SOURCE_DATE_EPOCH` theo đúng
+  `verified_at` trong báo cáo, nên dựng lại cùng nguồn cho cùng một tệp.
+
 - `verified_at` là thời điểm thực, nên một lần chạy lại làm đổi đúng ba tệp (`results/verified/validation.json`,
   `REPORT-VI.md`, `demo/index.html`) ở dòng thời gian. Không có số liệu nào khác thay đổi,
   và điều này đã được kiểm bằng cách so từng dòng sau khi chạy lại.

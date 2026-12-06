@@ -34,6 +34,17 @@ Assert-Tool 'xelatex' 'Install a TeX distribution with XeLaTeX, or open a shell 
 
 if (-not (Test-Path -LiteralPath $source)) { throw "Source not found: $source" }
 
+# A PDF carries a creation date, so two builds of the same text differ byte for byte. Pin the
+# date to the verification timestamp the report already publishes; the frozen PDF then rebuilds
+# identically. TeX honours SOURCE_DATE_EPOCH; without a date in the source, leave it unset.
+$sourceText = [IO.File]::ReadAllText($source, [Text.Encoding]::UTF8)
+$stamp = [regex]::Match($sourceText, 'Th\u1eddi \u0111i\u1ec3m ki\u1ec3m ch\u1ee9ng \(UTC\): `([^`]+)`')
+if ($stamp.Success) {
+    $utc = [DateTimeOffset]::Parse($stamp.Groups[1].Value).UtcDateTime
+    $env:SOURCE_DATE_EPOCH = [int64](($utc - [datetime]'1970-01-01').TotalSeconds).ToString()
+    Write-Host "SOURCE_DATE_EPOCH=$env:SOURCE_DATE_EPOCH (from verified_at)"
+}
+
 # A PDF open in a viewer makes XeLaTeX fail with a bare write error, which reads like a
 # LaTeX problem. Say what it actually is.
 if (Test-Path -LiteralPath $pdf) {
