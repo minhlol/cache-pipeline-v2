@@ -1,0 +1,675 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------------------------------------------------------------------------
+% Instrument Paper: paper ground, hairline rules, two hues that mean agreement
+% and disagreement, numerals as the only ornament. See design-philosophy.md.
+% ---------------------------------------------------------------------------
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+\newfontfamily\displayfont{Cambria}
+\newfontfamily\bodyfont{Segoe UI}
+\newfontfamily\datafont{Consolas}
+\setmainfont{Segoe UI}
+\setsansfont{Segoe UI}
+\setmonofont{Consolas}[Scale=0.94]
+
+\definecolor{ink}{HTML}{16181D}
+\definecolor{paper}{HTML}{F7F5F0}
+\definecolor{muted}{HTML}{6E6A62}
+\definecolor{agree}{HTML}{0F6B5C}
+\definecolor{differ}{HTML}{A8481F}
+\definecolor{hairline}{HTML}{CFC9BE}
+
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\setbeamersize{text margin left=15mm, text margin right=15mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{bibliography item}[text]
+\setbeamercolor{bibliography item}{fg=ink}
+\setbeamercolor{bibliography entry author}{fg=ink}
+\setbeamercolor{bibliography entry title}{fg=ink}
+\setbeamercolor{bibliography entry location}{fg=muted}
+\setbeamercolor{bibliography entry note}{fg=muted}
+
+\newcommand{\papercanvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[paper] (current page.north west) rectangle (current page.south east);
+  \end{tikzpicture}}
+\newcommand{\inkcanvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ink] (current page.north west) rectangle (current page.south east);
+  \end{tikzpicture}}
+\setbeamertemplate{background canvas}{\papercanvas}
+
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace*{15mm}%
+    {\fontsize{6.4}{7}\selectfont\addfontfeatures{LetterSpace=9}\color{muted}%
+     PIPELINE HÓA CACHE VÀ HAZARD}%
+    \hfill
+    {\fontsize{7}{7}\selectfont\datafont\color{muted}%
+     \insertframenumber\,/\,\inserttotalframenumber}%
+    \hspace*{15mm}}\vspace*{5mm}}
+
+\newcommand{\eyebrow}[1]{{\fontsize{6.4}{8}\selectfont\addfontfeatures{LetterSpace=9}%
+  \color{muted}\MakeUppercase{#1}}}
+\newcommand{\headline}[1]{{\fontsize{18.5}{22}\selectfont\displayfont\color{ink}#1}}
+\newcommand{\framehead}[2]{%
+  \eyebrow{#1}\par\vspace{1.5mm}%
+  \headline{#2}\par\vspace{1.6mm}%
+  {\color{hairline}\rule{\textwidth}{0.5pt}}\par\vspace{1.6mm}}
+\newcommand{\colh}[1]{{\fontsize{6.8}{8}\selectfont\addfontfeatures{LetterSpace=7}%
+  \color{muted}\MakeUppercase{#1}}}
+\newcommand{\markyes}{\tikz[baseline=-0.55ex]\fill[agree] (0,0) rectangle (2.3mm,2.3mm);}
+\newcommand{\markno}{\tikz[baseline=-0.55ex]\draw[differ,line width=0.6pt]
+  (0,0) rectangle (2.3mm,2.3mm);}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\topr}{\toprule[0.9pt]}
+\newcommand{\midr}{\midrule[0.4pt]}
+\newcommand{\botr}{\bottomrule[0.9pt]}
+\setlength{\parindent}{0pt}
+
+\title{Pipeline hóa cache và phòng tránh hazard}
+\author{Nhóm 05}
+\date{12/2026}
+
+\begin{document}
+
+% --------------------------------------------------------------- 01 title ---
+\setbeamertemplate{background canvas}{\inkcanvas}
+\begin{frame}[plain]
+  \vspace*{3mm}
+  {\fontsize{6.6}{8}\selectfont\addfontfeatures{LetterSpace=11}\color{paper!55}%
+   MI4344 \ \ Kiến trúc máy tính \ \ Viện Toán ứng dụng và Tin học}\par
+  \vspace{8mm}
+  {\fontsize{30}{35}\selectfont\displayfont\color{paper}%
+   Pipeline hóa cache\\[1mm]và phòng tránh hazard\\[1mm]trong bộ xử lý pipeline}\par
+  \vspace{4mm}
+  {\color{paper!28}\rule{58mm}{0.5pt}}\par
+  \vspace{4mm}
+  {\fontsize{12.5}{16}\selectfont\color{paper!80}Hai hiện thực được đối chiếu: mô hình chu kỳ và RTL}\par
+  \vspace{2mm}
+  {\fontsize{12.5}{16}\selectfont\color{paper!80}Ba đạt. Bốn sai. Hai nguyên nhân.}\par
+  \vspace{3mm}
+  {\markyes\hspace{1.6mm}\markyes\hspace{1.6mm}\markyes\hspace{1.6mm}%
+   \hspace{2mm}\markno\hspace{1.6mm}\markno\hspace{1.6mm}\markno\hspace{1.6mm}\markno}\par
+  \vfill
+  {\fontsize{8}{10}\selectfont\color{paper!55}Nhóm 05 \ \ 12/2026}\par
+\end{frame}
+
+% ------------------------------------------------------------ 02 hai bên ---
+\setbeamertemplate{background canvas}{\papercanvas}
+\begin{frame}
+  \framehead{Bối cảnh}{Hai sản phẩm được đối chiếu}
+  \begin{columns}[T]
+    \column{0.44\textwidth}
+      {\fontsize{7}{9}\selectfont\addfontfeatures{LetterSpace=8}\color{agree}MÔ HÌNH}\par\vspace{1.5mm}
+      {\displayfont\fontsize{12}{15}\selectfont Mô hình chu kỳ Python}\par\vspace{2mm}
+      {\small
+      Cache 128 set $\times$ 4 way $\times$ 64 B\par\vspace{1.4mm}
+      Độ trễ miss 20 chu kỳ, phát 1 yêu cầu/chu kỳ\par\vspace{1.4mm}
+      9 trace tổng hợp, mỗi trace 256 yêu cầu\par\vspace{1.4mm}
+      Sinh ra mọi con số trong báo cáo\par}
+    \column{0.02\textwidth}
+      \centering{\color{hairline}\rule{0.5pt}{0.60\textheight}}
+    \column{0.44\textwidth}
+      {\fontsize{7}{9}\selectfont\addfontfeatures{LetterSpace=8}\color{differ}RTL}\par\vspace{1.5mm}
+      {\displayfont\fontsize{12}{15}\selectfont Bộ điều khiển SystemVerilog}\par\vspace{2mm}
+      {\small
+      \texttt{cache\_top}: pipeline ba tầng\par\vspace{1.4mm}
+      Bốn MSHR, hàng đợi replay, store buffer\par\vspace{1.4mm}
+      Bốn bank, arbiter chọn một nguồn mỗi chu kỳ\par\vspace{1.4mm}
+      Chạy trên Icarus Verilog 14\par}
+  \end{columns}
+  \vspace{3mm}
+  {\color{hairline}\rule{\textwidth}{0.5pt}}\par\vspace{2.5mm}
+  {\displayfont\fontsize{11}{14}\selectfont Hai bên có phải cùng một máy,
+   và nếu không thì khác ở đâu?}
+\end{frame}
+
+% ------------------------------------------------------------- 03 phạm vi ---
+\begin{frame}
+  \framehead{Phạm vi}{Vì sao chỉ làm một phần sản phẩm}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+      {\fontsize{7}{9}\selectfont\addfontfeatures{LetterSpace:8}\color{muted}MỘT SẢN PHẨM ĐẦY ĐỦ CẦN}\par\vspace{1.5mm}
+      {\small
+      Lõi phát lệnh, đổi tên thanh ghi, ROB\par\vspace{1.4mm}
+      Hàng đợi load/store đầy đủ\par\vspace{1.4mm}
+      Cache, MSHR và bank nối vào lõi\par\vspace{1.4mm}
+      Kiểm chứng tính đúng của cả hệ\par}
+    \column{0.02\textwidth}
+      \centering{\color{hairline}\rule{0.5pt}{0.42\textheight}}
+    \column{0.47\textwidth}
+      {\fontsize{7}{9}\selectfont\addfontfeatures{LetterSpace:8}\color{agree}PHẦN ĐÃ LÀM}\par\vspace{1.5mm}
+      {\small
+      Bộ điều khiển cache bằng SystemVerilog\par\vspace{1.4mm}
+      Mô hình chu kỳ Python cùng cấu hình\par\vspace{1.4mm}
+      Interlock load-use chạy độc lập\par\vspace{1.4mm}
+      Phép đối chiếu hai hiện thực\par}
+  \end{columns}
+  \vspace{3mm}
+  {\color{hairline}\rule{\textwidth}{0.5pt}}\par\vspace{2.5mm}
+  {\displayfont\fontsize{11}{14}\selectfont
+   Một phép đo đúng trên bộ phận nhỏ có giá trị hơn\\
+   một hệ tích hợp chưa kiểm chứng.}\par
+  \vspace{1.5mm}
+  {\fontsize{8}{10}\selectfont\color{muted}Vì thế bài này không có CPI của một CPU tích hợp.}
+\end{frame}
+
+% ------------------------------------------------------------ 04 bài toán ---
+\begin{frame}
+  \framehead{Bài toán}{Một chuỗi bốn lệnh, ba chỗ chặn}
+  \vspace{1mm}
+  {\small
+  \texttt{lw x1, 0(x2)}\,·\,\texttt{add x3, x1, x4}\,·\,\texttt{sub x5, x3, x6}\,·\,\texttt{beq x5, x0, L}\par}
+  \vspace{2mm}
+  \begin{tabular}{@{}p{0.14\textwidth}p{0.30\textwidth}p{0.44\textwidth}@{}}
+    \topr
+    \colh{Lệnh} & \colh{Chặn vì} & \colh{Chi phí nếu không xử lý} \\
+    \midr
+    \texttt{add} & cần x1 do \texttt{lw} nạp & một chu kỳ chờ load-use; trượt cache thì bằng cả độ trễ miss \\
+    \midrule
+    \texttt{sub} & cần x3 do \texttt{add} tính & không mất chu kỳ khi có đường chuyển tiếp EX/MEM $\to$ EX \\
+    \midrule
+    \texttt{beq} & cần x5, và đổi luồng lệnh & hai chu kỳ phạt nếu nhánh giải quyết ở EX \\
+    \botr
+  \end{tabular}\par\vspace*{4mm}
+  {\displayfont\fontsize{12}{15}\selectfont
+   Cùng một chuỗi, ba lớp cơ chế khác nhau phải trả lời.}
+\end{frame}
+
+% ----------------------------------------------------------- 05 giải pháp ---
+\begin{frame}
+  \framehead{Giải pháp}{Mỗi nút thắt một lớp cơ chế}
+  {\footnotesize
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+    \topr
+    \colh{Nút thắt} & \colh{Cơ chế} & \colh{Trong bài này} \\
+    \midr
+    Dữ liệu trong lõi & chuyển tiếp, interlock load-use & mô tả; interlock có RTL riêng \\
+    \midrule
+    Luồng điều khiển & dự đoán nhánh, flush lệnh sai đường & mô tả; chưa cài \\
+    \midrule
+    Tài nguyên cache & pipeline hóa, chia bank, arbiter & RTL và mô hình, có số đo \\
+    \midrule
+    Miss đang chờ & MSHR, gộp, replay & RTL và mô hình, có số đo \\
+    \midrule
+    Thứ tự load/store & hàng đợi, chuyển tiếp store-to-load & mô tả, ngoài phạm vi đo \\
+    \midrule
+    Độ trễ đoán trước & nạp trước theo dòng hoặc bước nhảy & ngoài baseline \\
+    \botr
+  \end{tabular}\par}
+  \vspace{3mm}
+  {\fontsize{8}{10}\selectfont\color{muted}Hai dòng cuối không có số đo, và bài không trình bày chúng như kết quả.}
+\end{frame}
+
+% --------------------------------------------------------- 03 tổng chu kỳ ---
+\begin{frame}
+  \framehead{Nguyên tắc}{Trùng tổng chu kỳ không phải tương ứng}
+  \vspace{1mm}
+  {\displayfont\fontsize{15}{19}\selectfont
+   Hai máy có thể trùng tổng chu kỳ và vẫn gộp, replay,\\ hoàn tất khác nhau.}\par
+  \vspace{3mm}
+  {\small
+  Vì thế toàn bộ đối chiếu này không đọc tổng chu kỳ để kết luận.\par\vspace{1.2mm}
+  Một sai khác cơ chế có thể ẩn sau một tổng bằng nhau, và một tổng lệch có thể chỉ là thời gian.\par}
+  \vspace{4mm}
+  \begin{center}
+  \begin{tabular}{@{}l@{\hspace{10mm}}r@{\hspace{10mm}}c@{\hspace{10mm}}l@{}}
+    \topr
+    \colh{Kịch bản} & \colh{Chu kỳ} & \colh{Chức năng} & \colh{Đọc ra} \\
+    \midr
+    \texttt{exp002a} & 67 \,/\, 71 & \markyes & cùng cơ chế, lệch thời gian \\
+    \texttt{exp002b} & 52 & \markno & khác cơ chế \\
+    \botr
+  \end{tabular}
+  \end{center}
+  \vspace{2mm}
+  {\fontsize{8}{10}\selectfont\color{muted}67 là mô hình, 71 là RTL. Tổng lệch mà vẫn đạt.}
+\end{frame}
+
+% ------------------------------------------------------- 04 cách đối chiếu ---
+\begin{frame}
+  \framehead{Phương pháp}{Cách đối chiếu}
+  \vspace{2mm}
+  \begin{center}
+  \begin{tikzpicture}[x=0.80cm,y=0.95cm,
+      box/.style={draw=hairline,fill=paper,rounded corners=1pt,inner sep=3.4pt,
+                  font=\footnotesize,align=center}]
+    \node[box] (t) at (0,0) {một tệp trace\\cùng byte, có băm};
+    \node[box] (m) at (4.0,1.15) {mô hình Python};
+    \node[box] (r) at (4.0,-1.15) {RTL SystemVerilog};
+    \node[box] (c) at (8.1,0) {bộ so sánh\\hai lớp};
+    \node[box, draw=agree] (v) at (11.8,0) {kết luận\\và sai khác đầu};
+    \draw[-{Latex[length=1.8mm]},draw=muted] (t) -- (m);
+    \draw[-{Latex[length=1.8mm]},draw=muted] (t) -- (r);
+    \draw[-{Latex[length=1.8mm]},draw=muted] (m) -- (c);
+    \draw[-{Latex[length=1.8mm]},draw=muted] (r) -- (c);
+    \draw[-{Latex[length=1.8mm]},draw=agree] (c) -- (v);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{2mm}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+      {\small\textbf{Bản ghi giao dịch}\par\vspace{1mm}
+       Mười một trường, cùng tên ở hai phía, ghép theo \texttt{request\_id}.\par}
+    \column{0.47\textwidth}
+      {\small\textbf{Bảy checkpoint}\par\vspace{1mm}
+       arrival, accept, lookup, mshr, mem\_issue, refill, complete.\par}
+  \end{columns}
+  \vspace{4mm}
+  {\small Chức năng phải không sai khác nào. Thời gian báo riêng.}
+\end{frame}
+
+% ---------------------------------------------------------- 05 sáu kiểm tra ---
+\begin{frame}
+  \framehead{Phương pháp}{Sáu kiểm tra chức năng}
+  \vspace{1mm}
+  \begin{center}
+  \begin{tabular}{@{}l@{\hspace{9mm}}p{0.62\textwidth}@{}}
+    \topr
+    \colh{Kiểm tra} & \colh{Điều kiện đạt} \\
+    \midr
+    \texttt{accounting} & $accepted = completed + outstanding$ trên mọi chu kỳ \\
+    \texttt{identity} & đúng một bản ghi mỗi yêu cầu, hai bên cùng tập id \\
+    \texttt{data} & dữ liệu trả về và dữ liệu ghi trùng nhau \\
+    \texttt{status} & \texttt{ok}, \texttt{merged\_into}, \texttt{replayed} trùng nhau \\
+    \texttt{ordering} & hoàn tất không sớm hơn chấp nhận, không sớm hơn chủ miss \\
+    \texttt{phantom} & không phục vụ yêu cầu ngoài trace, không bỏ yêu cầu nào \\
+    \botr
+  \end{tabular}
+  \end{center}
+  \vspace{3mm}
+  {\small Một sai khác chức năng kết thúc kịch bản với kết luận SAI. Sai khác thời gian thì không.}
+\end{frame}
+
+% --------------------------------------------------------- 06 bảy kịch bản ---
+\begin{frame}
+  \framehead{Phương pháp}{Bảy kịch bản, mỗi kịch bản mười sáu yêu cầu}
+  \vspace{1mm}
+  \begin{center}
+  \begin{tabular}{@{}l@{\hspace{8mm}}p{0.46\textwidth}@{\hspace{6mm}}l@{}}
+    \topr
+    \colh{Chuỗi} & \colh{Nhắm vào} & \colh{Đăng ký} \\
+    \midr
+    \texttt{exp002a} & miss đầu, miss thứ cấp, ánh xạ gộp & trước \\
+    \texttt{exp002b} & cạn MSHR, đường từ chối & trước \\
+    \texttt{exp002c} & nạp lại tranh tra cứu trên một cổng & trước \\
+    \texttt{exp002d} & store rồi load trên cùng dòng & trước \\
+    \texttt{exp002e} & cấp phát và giải phóng cùng chu kỳ & trước \\
+    \texttt{exp002f} & đối chứng: một lần nạp, không stall & sau, có dự đoán \\
+    \texttt{exp002g} & đối chứng: gộp trong một lần nạp & sau, có dự đoán \\
+    \botr
+  \end{tabular}
+  \end{center}
+  \vspace{4mm}
+  {\fontsize{8}{10}\selectfont\color{muted}Chuỗi đối chứng thêm sau khi thấy sai khác, dự đoán ghi vào tệp trước khi chạy.}
+\end{frame}
+
+% ---------------------------------------------------------------- 07 kết quả ---
+\begin{frame}
+  \framehead{Kết quả}{Ba đạt, bốn sai}
+  \begin{columns}[T]
+    \column{0.30\textwidth}
+      \vspace{7mm}
+      {\displayfont\fontsize{56}{60}\selectfont\color{ink}3\,/\,7}\par
+      \vspace{1mm}
+      {\fontsize{8}{10}\selectfont\color{muted}chuỗi đạt mọi kiểm tra chức năng}\par
+      \vspace{7mm}
+      {\small Bốn sai khác đều ở \texttt{status}, và chạy theo hai chiều ngược nhau.\par}
+    \column{0.62\textwidth}
+      \vspace{1mm}
+      \begin{tabular}{@{}l@{\hspace{5mm}}c@{\hspace{5mm}}l@{\hspace{6mm}}r@{}}
+        \topr
+        \colh{Chuỗi} & & \colh{Kết quả} & \colh{Chu kỳ} \\
+        \midr
+        \texttt{exp002a} & \markyes & đạt & 67 \\
+        \texttt{exp002b} & \markno  & sai, trạng thái & 52 \\
+        \texttt{exp002c} & \markno  & sai, trạng thái & 68 \\
+        \texttt{exp002d} & \markyes & đạt & 105 \\
+        \texttt{exp002e} & \markno  & sai, trạng thái & 90 \\
+        \texttt{exp002f} & \markyes & đạt & 62 \\
+        \texttt{exp002g} & \markno  & sai, trạng thái & 60 \\
+        \botr
+      \end{tabular}\par
+      \vspace{3mm}
+      {\fontsize{7.8}{9.5}\selectfont\color{muted}Accounting, identity, thứ tự, phantom đạt ở cả hai phía trong cả bảy chuỗi.}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------- 08 băng thông ---
+\begin{frame}
+  \framehead{Nguyên nhân thứ nhất}{Băng thông nạp lại}
+  \vspace{1mm}
+  \begin{center}
+  \begin{tikzpicture}[x=0.112cm,y=1cm,font=\small]
+    \foreach \c in {0,10,...,80} {
+      \draw[hairline,line width=0.2pt] (\c,0.28) -- (\c,1.85);
+    }
+    \draw[-{Latex[length=1.6mm]},muted] (0,0) -- (86,0) node[right,font=\scriptsize]{chu kỳ};
+    \foreach \c in {0,20,40,60,80} {
+      \draw[muted] (\c,0.10) -- (\c,-0.10);
+      \node[below,font=\scriptsize,text=muted] at (\c,-0.10) {\c};
+    }
+    \node[left,font=\footnotesize] at (0,1.55) {mô hình};
+    \node[left,font=\footnotesize] at (0,0.72) {RTL};
+    \foreach \c in {21,22,23,24} \fill[agree] (\c,1.55) circle (2.3pt);
+    \foreach \c in {22,39,56,73} \fill[differ] (\c,0.72) circle (2.3pt);
+    \node[font=\scriptsize,text=muted,above] at (23,1.63) {bốn lần nạp trong bốn chu kỳ};
+    \node[font=\scriptsize,text=muted,above] at (63,0.80) {mỗi mười bảy chu kỳ một lần};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{4mm}
+  {\small
+  Mô hình: mỗi lần nạp xong sau 20 chu kỳ, bốn lần nạp song song.\par\vspace{1.2mm}
+  RTL: một kênh phản hồi, một word mỗi chu kỳ, nên bốn lần nạp nối tiếp.\par\vspace{1.2mm}
+  Dòng bị tranh chấp nạp xong ở chu kỳ 43 phía mô hình, chưa kịp phía RTL.\par}
+\end{frame}
+
+% ------------------------------------------------------------- 09 xung đột ---
+\begin{frame}
+  \framehead{Nguyên nhân thứ hai}{Thứ tự giải quyết xung đột bank}
+  \vspace{3mm}
+  \begin{center}
+  \begin{tabular}{@{}l@{\hspace{10mm}}r@{\hspace{10mm}}r@{\hspace{10mm}}l@{}}
+    \topr
+    \colh{} & \colh{So tag} & \colh{Nạp xong} & \colh{Kết quả} \\
+    \midr
+    Mô hình & chu kỳ 42 & chu kỳ 44 & \textcolor{differ}{gộp vào primary} \\
+    RTL & chu kỳ 49 & chu kỳ 45 & \textcolor{agree}{hit} \\
+    \botr
+  \end{tabular}
+  \end{center}
+  \vspace{6mm}
+  {\small
+  Mô hình hoãn lần nạp một chu kỳ và đếm xung đột.\par\vspace{1.4mm}
+  RTL bật \texttt{bank\_busy} cho bank đang nạp; arbiter không cấp quyền cho nguồn nào nhắm bank đó.\par\vspace{1.4mm}
+  Hệ quả: tra cứu bị hoãn cả burst, tới mười sáu chu kỳ.\par\vspace{1.4mm}
+  Cùng một tình huống, hai bên hoãn hai thứ khác nhau.\par}
+\end{frame}
+
+% -------------------------------------------------------------- 10 đối chứng ---
+\begin{frame}
+  \framehead{Đối chứng}{Dự đoán ghi trước, và nó đã sai}
+  \vspace{1mm}
+  \begin{tikzpicture}
+    \node[draw=differ,line width=0.6pt,fill=differ!5,rounded corners=1pt,
+          inner sep=5pt,text width=0.85\textwidth,align=left,font=\small]
+      {\textbf{Dự đoán, ghi trong tệp trace trước khi chạy:}\\
+       hai yêu cầu thứ cấp trong một lần nạp sẽ được gộp vào primary 0 ở cả hai phía.};
+  \end{tikzpicture}
+  \vspace{7mm}
+  \begin{center}
+  \begin{tabular}{@{}l@{\hspace{10mm}}r@{\hspace{10mm}}l@{\hspace{12mm}}r@{}}
+    \topr
+    \colh{} & \colh{So tag} & \colh{Kết quả} & \colh{Primary} \\
+    \midr
+    Mô hình & chu kỳ 9, 11 & \textcolor{differ}{gộp cả hai} & 0 \\
+    RTL & chu kỳ 25, 26 & \textcolor{agree}{hit cả hai} & chính nó \\
+    \botr
+  \end{tabular}
+  \end{center}
+  \vspace{6mm}
+  {\small
+  RTL hoãn tra cứu tới chu kỳ 25; word 2 đã về từ chu kỳ 9, nên là hit.\par\vspace{1.4mm}
+  Tệp trace không được sửa sau đó. Dự đoán sai chính là kết quả.\par}
+\end{frame}
+
+% ----------------------------------------------------------------- 11 lỗi ---
+\begin{frame}
+  \framehead{Phát hiện}{Nghi vấn nằm trong mô hình}
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+      {\fontsize{6.8}{8}\selectfont\addfontfeatures{LetterSpace=7}\color{muted}MÔ HÌNH}\par
+      \vspace{2.5mm}
+      {\small
+      Phép thử hit chỉ tra tag.\par\vspace{1.8mm}
+      \texttt{early} chỉ đổi chu kỳ trả lời.\par\vspace{1.8mm}
+      Một lần gộp không bao giờ thành hit.\par}
+    \column{0.02\textwidth}
+      \centering{\color{hairline}\rule{0.5pt}{0.30\textheight}}
+    \column{0.46\textwidth}
+      {\fontsize{6.8}{8}\selectfont\addfontfeatures{LetterSpace=7}\color{muted}RTL}\par
+      \vspace{2.5mm}
+      {\small
+      Phép so tag kiểm tra thêm \texttt{word\_v}.\par\vspace{1.8mm}
+      Word đã về thì yêu cầu hit ngay.\par\vspace{1.8mm}
+      Không tạo miss thứ cấp.\par}
+  \end{columns}
+  \vspace{8mm}
+  \begin{tikzpicture}
+    \node[draw=agree,line width=0.6pt,fill=agree!5,rounded corners=1pt,
+          inner sep=5pt,text width=0.85\textwidth,align=left,font=\small]
+      {\textbf{Giả thuyết, đọc từ mã nguồn:} khi tra cứu bị hoãn quá lúc word về, mô hình\\
+       có thể báo thừa số lần gộp. Chưa có can thiệp nào kiểm chứng điều này.};
+  \end{tikzpicture}
+\end{frame}
+
+% ------------------------------------------------------------- 12 thời gian ---
+\begin{frame}
+  \framehead{Thời gian}{Một chu kỳ, rồi nới ra}
+  \begin{columns}[T]
+    \column{0.26\textwidth}
+      \vspace{5mm}
+      {\displayfont\fontsize{62}{64}\selectfont\color{ink}1}\par
+      \vspace{1mm}
+      {\fontsize{7.6}{9}\selectfont\color{muted}chu kỳ lệch,\\ khi không stall}\par
+    \column{0.26\textwidth}
+      \vspace{9mm}
+      {\fontsize{8.5}{11}\selectfont
+      \texttt{exp002d} và \texttt{exp002f}:\par
+      mọi tra cứu chậm\\ đúng một chu kỳ.\par}
+    \column{0.42\textwidth}
+      \vspace{1mm}
+      \begin{tabular}{@{}l@{\hspace{6mm}}r@{}}
+        \topr
+        \colh{Chuỗi} & \colh{Lệch tra cứu lớn nhất} \\
+        \midr
+        \texttt{exp002a} & 10 \\
+        \texttt{exp002b} & 29 \\
+        \texttt{exp002c} & 12 \\
+        \texttt{exp002e} & 30 \\
+        \texttt{exp002g} & 16 \\
+        \botr
+      \end{tabular}
+  \end{columns}
+  \vspace{6mm}
+  {\small Khi stall, mọi thứ sau đó dịch theo. Kết luận: mô hình không chính xác theo chu kỳ so với RTL.}
+\end{frame}
+
+% ------------------------------------------------------ 13 năng lực MSHR ---
+\begin{frame}
+  \framehead{Kết quả mô hình}{Pipeline một mình không giúp, MSHR thì có}
+  \vspace{1mm}
+  {\small Trên TRACE-RANDOM, thêm pipeline đổi 21,92 thành 21,93 chu kỳ mỗi yêu cầu.
+   Tăng từ một lên bốn MSHR đưa 21,93 xuống 5,52, tức 3,97 lần.\par}
+  \vspace{4mm}
+  \begin{columns}[T]
+    \column{0.44\textwidth}
+      \begin{tabular}{@{}r@{\hspace{7mm}}r@{\hspace{7mm}}r@{}}
+        \topr
+        \colh{MSHR} & \colh{Chu kỳ mỗi yêu cầu} & \colh{MLP} \\
+        \midr
+        1 & 21,93 & 0,91 \\
+        2 & 11,01 & 1,90 \\
+        4 & 5,52 & 3,84 \\
+        8 & 2,79 & 7,70 \\
+        16 & 1,45 & 14,92 \\
+        32 & 1,09 & 19,88 \\
+        \botr
+      \end{tabular}\par
+      \vspace{2mm}
+      {\fontsize{7.6}{9}\selectfont\color{muted}Một trục, merge và replay tắt, TRACE-RANDOM.}
+    \column{0.46\textwidth}
+      \vspace{2mm}
+      {\small Lợi ích giảm dần, không chia đôi đều theo số MSHR.\par}
+      \vspace{4mm}
+      {\fontsize{56}{60}\selectfont\displayfont\color{ink}32}\par
+      \vspace{1mm}
+      {\fontsize{7.6}{9}\selectfont\color{muted}mục, và không còn lần nào bảng đầy}\par
+      \vspace{4mm}
+      {\small Nên chưa biết cái gì chặn tiếp theo. Độ trễ bộ nhớ, xung đột bank hay băng thông phát đều chưa loại trừ.\par}
+  \end{columns}
+\end{frame}
+
+% --------------------------------------------------------- 14 hazard CPU ---
+\begin{frame}
+  \framehead{Tham khảo}{Hazard trong pipeline MIPS}
+  \vspace{1mm}
+  {\fontsize{8.6}{10}\selectfont
+  \begin{tabular}{@{}p{0.17\textwidth}@{\hspace{4mm}}p{0.35\textwidth}@{\hspace{4mm}}p{0.33\textwidth}@{}}
+    \topr
+    \colh{Hazard} & \colh{Thiết kế đó xử lý} & \colh{Đánh giá} \\
+    \midr
+    Cấu trúc & Hai bộ nhớ lệnh và dữ liệu tách rời & Tránh tranh một cổng, không phải bộ dò hazard \\
+    Dữ liệu RAW & Forwarding chọn kết quả từ EX, MEM, WB về ID & Có trong RTL, khác sơ đồ sách \\
+    Load-use & Giữ lệnh phụ thuộc, chèn bubble vào ID/EX & Có interlock, chưa có test tự kiểm tra \\
+    Rẽ nhánh & Đoán không nhảy, giải ở EX, sai thì chuyển hướng & Chưa đo được penalty \\
+    D-cache miss & \texttt{dcache\_ready} xuống thấp, giữ mọi thanh ghi & Blocking, nên kết quả MSHR không áp dụng \\
+    \botr
+  \end{tabular}\par}
+  \vspace{3mm}
+  {\small Bảng trên tóm tắt thiết kế của nhóm 03, không phải RTL của nhóm. Kết quả hai bên không chuyển được cho nhau và không thay cho interlock độc lập đã chạy đạt.\par}
+\end{frame}
+
+% --------------------------------------------------------------- 15 bài học ---
+\begin{frame}
+  \framehead{Tổng kết}{Bài học}
+  \vspace{1mm}
+  \begin{center}
+  \begin{tabular}{@{}p{0.42\textwidth}@{\hspace{8mm}}p{0.44\textwidth}@{}}
+    \topr
+    \colh{Bài học} & \colh{Bằng chứng} \\
+    \midr
+    Trùng tổng chu kỳ không phải tương ứng & \texttt{exp002a}: 67 so với 71, vẫn đạt \\
+    Phải ghi dự đoán trước khi chạy & \texttt{exp002f} đoán đúng, \texttt{exp002g} đoán sai \\
+    Giữ lại dự đoán sai & chính \texttt{exp002g} chỉ ra lỗi early restart \\
+    Đối chứng phải chạm tới cơ chế & \texttt{exp002f} không có lần gộp nào \\
+    \botr
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------ 14 việc tiếp ---
+\begin{frame}
+  \framehead{Tổng kết}{Điều chưa biết và việc tiếp theo}
+  \vspace{1mm}
+  \begin{center}
+  \begin{tabular}{@{}p{0.38\textwidth}@{\hspace{7mm}}p{0.34\textwidth}@{\hspace{7mm}}l@{}}
+    \topr
+    \colh{Chưa biết} & \colh{Việc tiếp theo} & \colh{Chặn} \\
+    \midr
+    Phân loại early restart sai & word đã về thì là hit & mọi số gộp \\
+    Đường từ chối khi nạp chồng lấp & thêm số hạng băng thông & CL-015 \\
+    Cổng mảng có giải thích chênh lệch & EXP-003, dự đoán trước & CL-014 \\
+    RTL đúng trên đường đó không & EXP-005: exactly-once & CL-015 \\
+    \botr
+  \end{tabular}
+  \end{center}
+  \vspace{5mm}
+  {\small Phía CPU, testbench in dấu thành công vô điều kiện, nên chưa chứng minh hazard.\par\vspace{1.2mm}
+   Sửa mô hình trước, rồi mới kết luận về RTL.}
+\end{frame}
+
+% ------------------------------------------------------------- 15 tài liệu ---
+\begin{frame}
+  \framehead{Tham khảo}{Tài liệu}
+  \vspace{2mm}
+  {\fontsize{8.4}{11.4}\selectfont
+  \begin{thebibliography}{9}
+    \bibitem{tuck} J. Tuck, L. Ceze, J. Torrellas. \emph{Scalable Cache Miss Handling for High
+      Memory-Level Parallelism}. MICRO 2006.
+    \bibitem{asiatici} M. Asiatici, P. Ienne. \emph{Request, Coalesce, Serve, and Forget}.
+      ACM TRETS 2021.
+    \bibitem{boom} Berkeley Out-of-Order Machine. \emph{The Load/Store Unit}. Tài liệu trực tuyến.
+    \bibitem{patterson} D. Patterson, J. Hennessy. \emph{Computer Organization and Design,
+      RISC-V Edition}. 2020.
+    \bibitem{nhom03} Nhóm 03. \emph{Thiết kế CPU pipeline 5 tầng kiến trúc MIPS và mô phỏng bộ điều khiển cache}. Báo cáo môn học, 2026.
+  \end{thebibliography}}
+\end{frame}
+
+% -------------------------------------------------------------- 16 cảm ơn ---
+\setbeamertemplate{background canvas}{\inkcanvas}
+\begin{frame}[plain]
+  \vspace*{26mm}
+  {\displayfont\fontsize{30}{36}\selectfont\color{paper}Cảm ơn thầy cô\\ và các bạn}\par
+  \vspace{9mm}
+  {\color{paper!28}\rule{46mm}{0.5pt}}\par
+  \vspace{8mm}
+  {\fontsize{11}{14}\selectfont\color{paper!75}Câu hỏi}\par
+  \vfill
+  {\markyes\hspace{1.6mm}\markyes\hspace{1.6mm}\markyes\hspace{1.6mm}%
+   \hspace{2mm}\markno\hspace{1.6mm}\markno\hspace{1.6mm}\markno\hspace{1.6mm}\markno}\par
+\end{frame}
+
+\setbeamertemplate{background canvas}{\papercanvas}
+\appendix
+
+% -------------------------------------------------------- 17 dự phòng chk ---
+\begin{frame}
+  \framehead{Dự phòng}{Bảy checkpoint}
+  \vspace{1mm}
+  \begin{center}
+  \begin{tabular}{@{}l@{\hspace{10mm}}p{0.58\textwidth}@{}}
+    \topr
+    \colh{Checkpoint} & \colh{Phát ra khi} \\
+    \midr
+    \texttt{arrival} & khối workload đưa yêu cầu ra \\
+    \texttt{accept} & bộ điều khiển nhận vào tầng một \\
+    \texttt{lookup} & so tag xong, chọn bank \\
+    \texttt{mshr} & cấp phát, gộp, hoặc từ chối \\
+    \texttt{mem\_issue} & yêu cầu bộ nhớ rời bộ điều khiển \\
+    \texttt{refill} & ghi dữ liệu vào mảng \\
+    \texttt{complete} & phản hồi rời bộ điều khiển \\
+    \botr
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% --------------------------------------------------------- 18 dự phòng lệch ---
+\begin{frame}
+  \framehead{Dự phòng}{Lệch theo từng checkpoint}
+  \vspace{1mm}
+  \begin{center}
+  \begin{tabular}{@{}l@{\hspace{9mm}}r@{\hspace{9mm}}r@{\hspace{9mm}}r@{\hspace{9mm}}r@{}}
+    \topr
+    \colh{Chuỗi} & \colh{accept} & \colh{lookup} & \colh{refill} & \colh{complete} \\
+    \midr
+    \texttt{exp002a} & 9/16 & 0/16 & 0/3 & 0/16 \\
+    \texttt{exp002d} & 16/16 & 0/16 & 0/2 & 4/16 \\
+    \texttt{exp002f} & 16/16 & 0/16 & 0/1 & 0/16 \\
+    \texttt{exp002g} & 14/16 & 0/16 & 0/1 & 0/16 \\
+    \botr
+  \end{tabular}
+  \end{center}
+  \vspace{5mm}
+  {\fontsize{8}{10}\selectfont\color{muted}Số dạng trùng trên tổng số sự kiện được so. Cột lookup luôn khác.}
+\end{frame}
+
+% ------------------------------------------------------ 19 dự phòng metric ---
+\begin{frame}
+  \framehead{Dự phòng}{Hai đại lượng thời gian}
+  \vspace{3mm}
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+      {\displayfont\fontsize{13}{16}\selectfont svc}\par\vspace{1.8mm}
+      {\small Từ lúc nhận vào tầng một tới lúc phản hồi rời đi.\par}
+    \column{0.46\textwidth}
+      {\displayfont\fontsize{13}{16}\selectfont resp}\par\vspace{1.8mm}
+      {\small Từ lúc yêu cầu sẵn sàng tới lúc phản hồi, gồm cả xếp hàng.\par}
+  \end{columns}
+  \vspace{7mm}
+  {\color{hairline}\rule{\textwidth}{0.5pt}}\par\vspace{3mm}
+  {\small Pipelining có thể tăng thông lượng và tăng \texttt{svc} cùng lúc.\par\vspace{2mm}
+   Trên TRACE-HOT: 2,08 xuống 1,09 chu kỳ mỗi yêu cầu, trong khi \texttt{svc} từ 2,1 lên 3,1.\par}
+\end{frame}
+
+\end{document}

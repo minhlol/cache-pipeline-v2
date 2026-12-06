@@ -24,7 +24,7 @@ The project is at milestone M1 and is not finished. Read this before quoting a n
   the documentation gate. None is fixed.
 - There is no integrated CPU, so the repository holds no measured CPI, IPC, frequency, area or
   energy number.
-- The report builds in two styles. The APA build is the submission at 57 pages. The arxiv build is
+- The report builds in two styles. The APA build is the submission at 56 pages. The arxiv build is
   34 pages. Both carry the four vector figures with no LaTeX error and no undefined reference. See
   [report-final/README.md](report-final/README.md) for the checks each build makes.
 
@@ -182,4 +182,5 @@ Three rules the scripts enforce or assume:
 - Close the seven RTL defects in the order [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md) gives: backpressure
   first, then replay and store payload, then the write policy.
 - Run EXP-003, the port intervention, and EXP-005, the RTL property suite.
-- Draw the eighteen catalogued figures.
+- Draw the remaining figures in the eighteen-item catalogue. The submitted report uses four
+  (`fig1_pipeline` to `fig4_mshr`).

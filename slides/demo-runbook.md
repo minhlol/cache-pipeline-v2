@@ -30,17 +30,21 @@ Mở trang 1 và kiểm tra chữ tiếng Việt hiển thị đủ dấu.
 
 ## 2. Trong buổi, thứ tự trình bày
 
-| Phút | Nội dung | Slide |
-|---:|---|---|
-| 0–2 | Bối cảnh: hai đường bằng chứng, mô hình và RTL | 1–2 |
-| 2–4 | Phạm vi: vì sao chỉ làm một phần sản phẩm | 3 |
-| 4–6 | Bài toán: bốn lệnh, ba chỗ chặn; giải pháp theo nút thắt | 4–5 |
-| 6–12 | Đối chiếu: phương pháp, kết quả 3 đạt 4 sai, hai nguyên nhân | 6–13 |
-| 12–15 | Kết quả mô hình và CPI; tổng kết | 14–18 |
-| 15–18 | Hỏi đáp | — |
+| Phút | Người | Nội dung | Frame |
+|---:|---|---|---|
+| 0–2 | Minh | Title và lộ trình | 1–2 |
+| 2–5 | Minh | Ch1: bối cảnh, mục tiêu, phạm vi | 3–5 |
+| 5–13 | Đăng | Ch2: pipeline và ba nhóm hazard | 6–13 |
+| 13–20 | Vũ Anh | Ch2: chuyển tiếp, lập lịch, cache, MSHR | 14–20 |
+| 20–29 | Huy | Ch3 xung đột và Ch4 hướng giải quyết | 21–29 |
+| 29–33 | Minh | Ch5 kiến trúc | 30–33 |
+| 33–50 | Thái | Ch6 cài đặt và đối chiếu, Ch7 hiệu năng | 34–50 |
+| 50–56 | Minh | Ch8 bàn luận, Ch9 kết luận | 51–56 |
+| 56–57 | Minh | Tài liệu tham khảo | 57 |
+| 57–60 | Minh | Dự phòng và hỏi đáp | 58–60 |
 
-Demo trực tiếp đặt sau slide 13, khi đã nói xong vì sao bốn chuỗi sai. Chạy `run_demo.ps1` chứ
-không chạy lại chuỗi `exp002`: demo mất khoảng 10 giây, chuỗi `exp002` cần biên dịch lại.
+Demo trực tiếp đặt sau frame 41, khi đã nói xong hai khác biệt nguyên nhân. Chạy `run_demo.ps1`
+chứ không chạy lại chuỗi `exp002`: demo mất khoảng 10 giây, chuỗi `exp002` cần biên dịch lại.
 
 ## 3. Nếu demo hỏng tại chỗ
 
@@ -48,7 +52,7 @@ Không sửa tại chỗ trước lớp. Chuyển sang phương án dự phòng 
 
 1. Mở `results\compare\exp002a\verdict.json` và đọc phần `functional` — đây là bằng chứng đã lưu,
    không phụ thuộc máy trình bày.
-2. Mở ba slide dự phòng ở cuối deck: bảy checkpoint, độ lệch theo checkpoint, hai đại lượng thời gian.
+2. Mở ba frame dự phòng ở cuối deck: bảy khiếm khuyết, bảy checkpoint, độ lệch theo checkpoint.
 3. Nói rõ phần nào chưa chạy được và vì sao. Không đọc một con số không hiện trên màn hình.
 
 Đã có sẵn kết quả trong `results\`, nên không cần mạng và không cần cài lại công cụ.

@@ -3,74 +3,64 @@
 The rules every frame in `talk.tex` follows. All of them live in the preamble of that file, so this
 page describes what is there rather than adding a second set of instructions.
 
+The direction is **ink on paper**: one colour, one hairline, one type pairing. Every element that
+does not carry information has been removed.
+
 ## Ground
 
-Every frame paints its own background before any content. Two grounds exist:
-
-- `paper`, `#F7F5F0`, for content frames. It is warm off-white, not pure white, so a single dark mark
-  reads at the back of a room.
-- `ink`, `#16181D`, for the title frame and the closing frame. Those two frames invert the deck on
-  purpose: they mark the start and the end, and they never carry a table.
+Every frame paints its own background before content. There is one ground, `paper` `#FBFAF7`, a warm
+off-white. The title frame is the single inversion: an `ink` `#141414` ground with paper text. It
+marks the start of the deck and carries no table.
 
 ## Colour
 
-Four colours carry meaning and one carries structure. A colour that appears on a frame always means
-the same thing on every other frame.
+Three tints and one hairline. A colour is never decoration.
 
 | Name | Value | Meaning |
 |---|---|---|
-| `ink` | `#16181D` | Body text and headings on the paper ground |
-| `muted` | `#6E6A62` | Labels, eyebrows, footline, secondary text |
-| `agree` | `#0F6B5C` | Agreement, a pass, a value that held |
-| `differ` | `#A8481F` | Disagreement, a fail, a value that moved |
-| `hairline` | `#CFC9BE` | Rules and the outlined fail mark |
+| `ink` | `#141414` | Body, headings, the filled verdict mark |
+| `muted` | `#6B665C` | Chapter label, page number, captions, the hollow mark |
+| `hairline` | `#DAD5CB` | The single rule under each title |
 
-The palette does not grow. A fifth colour would either duplicate one of these meanings or introduce
-a judgement the deck has no scale for.
-
-## Marks
-
-Two 2.3 mm squares stand in for text wherever a verdict appears. `agree` is a filled square. `differ`
-is an outlined square in `differ` at 0.6 pt. A reader who has seen one frame recognises a verdict on
-the next without reading the label.
+There is no colour pair for pass and fail. A verdict is carried by shape: a filled `ink` square means
+agreement, an outlined `muted` square means disagreement. Shape survives printing and colour-blind
+viewing, and it keeps the palette to one hue.
 
 ## Type
 
-Three faces, one job each.
+Two faces, one job each, at a fixed floor: content is 12 pt or more.
 
 | Face | Used for | Sizes |
 |---|---|---|
-| Cambria (`\displayfont`) | Headlines and display numerals | 18.5 pt headline, 56 pt and 62 pt numerals |
-| Segoe UI (`\bodyfont`, main font) | Body text, tables, labels | 10 pt base, 6.4 to 12.5 pt for labels and notes |
-| Consolas (`\datafont`, 0.94 scale) | Frame numbers, addresses, signal names | 7 pt footline |
+| Cambria (`\displayfont`) | Headlines and title | 18 pt headline, 28 pt title |
+| Segoe UI (main font) | Body prose, tables, data labels | at least 12 pt |
+| Consolas (`\setmonofont`) | Inline code and signal names | inherited body size |
 
-Small labels are set in uppercase with `LetterSpace` (11 on the title eyebrow, a smaller value
-elsewhere). That letter spacing is what
-keeps a 6.4 pt label legible. Without it the label reads as noise.
+The chapter label is 9 pt `muted` in sentence case, with no letter spacing. The page number is 9 pt
+`muted` in the bottom-right margin. Both are chrome, not content.
 
-The smallest type in the deck is 6.4 pt, in the eyebrows and the footline. Nothing a reader has to
-read off a projector is set that small. If a body sentence needs to shrink below 8 pt to fit, cut the
-sentence instead.
+Each frame is a talk-essay: 2--3 sentences, at most 40 words, plus one functional figure where the
+point is a relation. If the prose does not fit at 12 pt, cut a sentence or move the detail to the
+speaker notes. Do not shrink the type.
 
-## Rules
+## Chrome
 
-Booktabs rules carry the table structure: 0.9 pt above and below, 0.4 pt between the header and the
-body. A 0.5 pt hairline sits under every frame title. No other line is drawn, and no rule is used as
-decoration.
+A content frame carries three things and nothing else: a chapter label, a headline, and one hairline.
+There is no running title, no navigation, no rule above the footline, no frame ornament. The footer
+is a single page number.
+
+## Tables
+
+Booktabs rules only: 0.9 pt above and below, 0.4 pt under the header. No vertical rules. A table
+appears only where the numbers are the point; a comparison that reads as a sentence stays prose.
 
 ## Grid
 
-Text margins are 15 mm on each side, set by `\setbeamersize`. The footline repeats those margins, so
-the frame number lands on the same vertical line on every frame. Frame titles are built by
-`\framehead`, which fixes the order: eyebrow, headline, hairline. Every frame uses it. No frame sets
-its own title.
-
-Beamer's own furniture is off: no navigation symbols, no headline, no frame title template.
+Text margins are 15 mm on each side. Frame titles are built by `\framehead`, which fixes the order:
+chapter label, headline, hairline. Every frame uses it, and no frame sets its own title.
 
 ## What earns a diagram
 
-A frame gets a TikZ figure only when the point is a relation that a sentence states badly. This deck
-uses TikZ for the correspondence method (a flowchart), the refill spacing (a timeline), and the two
-hypothesis callouts; the four-instruction timeline and the correspondence offset per checkpoint are
-tables, and the two time quantities are side-by-side text columns. A frame whose point is a number or
-a comparison gets a table or a display numeral instead.
+A frame gets a figure only when the point is a relation that a sentence states badly. The four report
+figures and the three result charts are the only artwork. A frame whose point is a number or a
+comparison gets a table instead. The charts are drawn in the same two tints, with no accent colour.

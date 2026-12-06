@@ -60,9 +60,11 @@ Open:
 - EXP-005 RTL properties and the accounting invariant not written. The invariant itself is now
   checked every cycle on both sides by the EXP-002 comparator, which is the check and not the
   property suite.
-- No figures. An interim evidence-based report is in `REPORT.md`. It now carries the correspondence
-  result (Section 3.5) and the Vietnamese edition carries the same result (Section 6.4). The complete
-  report remains unfinished while the refusal path, EXP-003 and EXP-005 are open.
+- The submitted report is `REPORT-VI.md`: nine chapters, three appendices, nineteen references and
+  four figures. It carries the correspondence result in `sec-model-rtl` and builds in both styles
+  (`report-final/build_report.ps1`, 56 pages APA and 34 arxiv). The eighteen-figure catalogue in
+  `ARCHITECTURE.md` is the full-document plan; four figures are drawn. The report is complete as a
+  document, while it discloses that the refusal path, EXP-003 and EXP-005 remain open in the product.
 
 ## Experiment protocol
 
@@ -225,7 +227,7 @@ catalogue ID.
 **M3, prose.** Parts 1 to 7. Criteria: every measured number is a `CL-nnn` with status SUPPORTED,
 three gates pass, and Part 6 is written before Part 5.
 
-**M4, build and budget.** Criteria: PDF builds in both styles (APA near 57 pages, arxiv near 34),
+**M4, build and budget.** Criteria: PDF builds in both styles (APA near 56 pages, arxiv near 34),
 overfull boxes zero, no table that restates a number already in the text.
 
 **M5, review.** Three independent seats with distinct briefs: computer architecture (is the design

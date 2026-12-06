@@ -49,7 +49,7 @@ The format lives in the YAML block of `REPORT-VI.md`, not in this folder, so a r
 | `geometry` | `margin=1in` | One-inch margins |
 | `fontsize` | `12pt` | Body size the course guide expects |
 | `mainfont` | `Times New Roman` | Serif body face |
-| `linestretch` | `2` | Double spacing, which gives 57 pages instead of 34 |
+| `linestretch` | `2` | Double spacing, which gives 56 pages instead of 34 |
 | `colorlinks` | `false` | Black links, per APA. `-Style arxiv` turns colour back on. |
 | `papersize` | default | US Letter. A4 was tried and reverted, because the narrower measure pushes one reference line 7 pt past the margin. |
 | `toc` | `true`, depth 2 | Table of contents for chapters and sections |
@@ -64,7 +64,7 @@ Both builds deviate from strict APA in two visible ways. Sections are numbered s
 
 ## Current output
 
-The default build gives 57 pages and `-Style arxiv` gives 34, with no LaTeX error, no undefined
+The default build gives 56 pages and `-Style arxiv` gives 34, with no LaTeX error, no undefined
 reference, no missing glyph, and no overfull line above 3 pt. A build on 5 December 2026 with pandoc
 3.11 and TeX Live 2025 produced both.
 

@@ -174,11 +174,7 @@ Offset 6 bit chia thành hai phần khi cần đánh địa chỉ từng word: b
 
 ## Chính sách ghi, refill và thay line {#sec-writepolicy}
 
-Ba quyết định phải được công bố cùng nhau, vì thiếu một cái là mất dữ liệu im lặng:
-
-- **Write-through hay write-back.** Write-through ghi xuống bộ nhớ ở mọi store; write-back chỉ ghi khi line bẩn bị thay. Write-back cần một bit dirty, địa chỉ nạn nhân, dữ liệu line cũ và một giao dịch ghi trả. Một bit dirty đơn lẻ không tạo thành cơ chế write-back.
-- **Write-allocate hay no-write-allocate.** Write-allocate nạp line trước khi ghi. Nếu chọn cách này, store miss phải đi qua MSHR như load miss, kèm dữ liệu và byte-enable.
-- **Thay line theo chính sách nào.** Round-robin, LRU xấp xỉ hoặc ngẫu nhiên đều dùng được, nhưng phải bảo vệ line đang nạp và line còn được hàng đợi phản hồi tham chiếu.
+Ba quyết định phải được công bố cùng nhau, vì thiếu một cái là mất dữ liệu im lặng. Trước hết là chọn write-through hay write-back: write-through ghi xuống bộ nhớ ở mọi store, còn write-back chỉ ghi khi line bẩn bị thay, và để làm được điều đó nó cần một bit dirty, địa chỉ nạn nhân, dữ liệu line cũ cùng một giao dịch ghi trả, bởi một bit dirty đơn lẻ không tạo thành cơ chế write-back. Kế đến là chọn write-allocate hay no-write-allocate: write-allocate nạp line trước khi ghi, nên nếu chọn cách này thì store miss phải đi qua MSHR như load miss, kèm dữ liệu và byte-enable. Cuối cùng là chọn chính sách thay line; round-robin, LRU xấp xỉ hoặc ngẫu nhiên đều dùng được, nhưng phải bảo vệ line đang nạp và line còn được hàng đợi phản hồi tham chiếu.
 
 Refill phải gắn với đúng giao dịch miss. Với truyền nhiều beat, bộ điều khiển cần biết offset của beat, way đích và beat cuối. Nếu hỗ trợ trả lời trước khi toàn line về, phải phân biệt "tag đã được cấp cho line mới" với "từ được yêu cầu đã có dữ liệu hợp lệ". Trong RTL của nhóm, sự phân biệt này được cài bằng một bitmap valid theo từng word.
 
@@ -256,10 +252,7 @@ Các hướng mở rộng khả năng theo dõi miss được điểm lại ở 
 
 Với ánh xạ line-interleaved, `bank(a) = $\lfloor a/64 \rfloor \bmod N_{bank}$`. Hai truy cập cùng bank một cổng phải được tuần tự hóa, kể cả khi một truy cập là lookup và truy cập kia là refill. Bước nhảy 256 byte trên line 64 byte tương ứng bước nhảy bốn line: với bốn bank, các truy cập giữ nguyên bank; với tám bank, chúng luân phiên giữa hai bank. Điều này giải thích khả năng giảm tranh chấp, nhưng không bảo đảm mọi trace hết xung đột khi tăng lên tám bank.
 
-Hai kỹ thuật thường bị gộp chung nhưng khác nhau:
-
-- **Critical-word-first (CWF)** đổi thứ tự truyền để từ cần trước được trả trước.
-- **Early restart** cho phép hoàn tất yêu cầu khi phần dữ liệu cần đã sẵn sàng, dù line chưa nhận đủ.
+Hai kỹ thuật thường bị gộp chung nhưng khác nhau. Critical-word-first đổi thứ tự truyền để từ cần trước được trả trước, còn early restart cho phép hoàn tất yêu cầu khi phần dữ liệu cần đã sẵn sàng, dù line chưa nhận đủ.
 
 Early restart có ích cả với thứ tự burst thông thường; không bắt buộc phải đi kèm CWF. Ngược lại, nhận từ tới hạn sớm chỉ giúp CPU nếu đường phản hồi cho phép dùng nó sớm. Trong RTL của nhóm, early restart được cài bằng bitmap valid theo từng word; CWF chỉ được khảo sát trong mô hình.
 
@@ -763,15 +756,9 @@ Ba giới hạn phải đọc cùng bảng: thành phần lệnh là giả đị
 
 ## Giới hạn thực nghiệm {#sec-exp-limits}
 
-- **Tính đại diện của workload:** trace tổng hợp ngắn và phần lớn chỉ đọc không đại diện cho chương trình thực, workload đa chương trình hay phân phối MLP của một CPU.
-- **Độ trung thực của mô hình:** phép đối chiếu ở Mục \ref{sec-model-rtl} khớp mọi kiểm tra chức năng ở ba trong bảy chuỗi; bốn chuỗi có sai khác trạng thái. Khác biệt về băng thông refill, lịch tra cứu và biểu diễn trạng thái từng word là giả thuyết từ đọc mã, chưa xác minh bằng can thiệp. Mô hình cũng lệch thời gian so với RTL nên không dùng để dự đoán số chu kỳ phần cứng.
-- **Một lần chạy cho mỗi cấu hình:** không có phép lặp nên không có ước lượng phương sai; các so sánh dựa trên trace tất định với seed cố định.
-- **Thiếu thiết kế tích hợp:** chưa có SystemVerilog end-to-end cho cache pipeline, MSHR, bank, hàng đợi load–store và lõi phát lệnh, nên chưa có CPI hay IPC đo được.
-- **Thiếu kiểm chứng chức năng đầy đủ:** log smoke test hoặc dấu thành công không thay thế kiểm tra kết quả kiến trúc, thứ tự phản hồi và tính đúng một lần.
-- **Nhiều tham số chưa cố định:** độ trễ hit, độ trễ bộ nhớ, chính sách ghi, số cổng bank, kích thước hàng đợi và cơ chế phát lệnh đều ảnh hưởng kết quả.
-- **Khả năng quy kết:** một cấu hình thay đồng thời nhiều trường không cho phép quy kết thay đổi cho một cơ chế duy nhất.
-- **Phạm vi đơn lõi:** kết quả không chứng minh tính đúng đắn coherence hoặc thứ tự bộ nhớ giữa nhiều lõi.
-- **Chưa tổng hợp phần cứng:** mô phỏng chu kỳ không cho biết timing closure, diện tích hay năng lượng.
+Tính đại diện của workload còn hạn chế, vì trace tổng hợp ngắn và phần lớn chỉ đọc, không đại diện cho chương trình thực, workload đa chương trình hay phân phối MLP của một CPU. Độ trung thực của mô hình cũng bị giới hạn: phép đối chiếu ở Mục \ref{sec-model-rtl} chỉ khớp mọi kiểm tra chức năng ở ba trong bảy chuỗi, còn bốn chuỗi có sai khác trạng thái; khác biệt về băng thông refill, lịch tra cứu và biểu diễn trạng thái từng word là giả thuyết từ đọc mã, chưa xác minh bằng can thiệp, và mô hình lệch thời gian so với RTL nên không dùng để dự đoán số chu kỳ phần cứng. Mỗi cấu hình chỉ chạy một lần, nên không có ước lượng phương sai, và các so sánh dựa trên trace tất định với seed cố định.
+
+Thiết kế tích hợp còn thiếu: chưa có SystemVerilog end-to-end cho cache pipeline, MSHR, bank, hàng đợi load–store và lõi phát lệnh, nên chưa có CPI hay IPC đo được. Kiểm chứng chức năng cũng chưa đầy đủ, vì log smoke test hoặc dấu thành công không thay thế kiểm tra kết quả kiến trúc, thứ tự phản hồi và tính đúng một lần. Nhiều tham số chưa cố định, gồm độ trễ hit, độ trễ bộ nhớ, chính sách ghi, số cổng bank, kích thước hàng đợi và cơ chế phát lệnh; vì thế một cấu hình thay đồng thời nhiều trường không cho phép quy kết thay đổi cho một cơ chế duy nhất. Kết quả cũng thuộc phạm vi đơn lõi nên không chứng minh tính đúng đắn coherence hoặc thứ tự bộ nhớ giữa nhiều lõi, và vì chưa tổng hợp phần cứng, mô phỏng chu kỳ không cho biết timing closure, diện tích hay năng lượng.
 
 # Bàn luận và đánh đổi thiết kế {#sec-discussion}
 
@@ -829,12 +816,9 @@ Bảy khiếm khuyết RTL và bảy khiếm khuyết phép đo ở Phụ lục 
 
 ## Hướng phát triển theo thứ tự ưu tiên {#sec-conclusion-next}
 
-1. Đóng các khiếm khuyết bảo toàn giao dịch trước: mất phản hồi khi `cpu_rsp_ready` thấp, mất yêu cầu bộ nhớ khi `mem_req_ready` thấp, payload của replay, và payload `post_*` sau refill. Mỗi lần sửa phải có test tái hiện thất bại trước khi sửa.
-2. Chốt trạng thái của `store_buffer` trong báo cáo, không để phần tử này tiếp tục là nửa vời giống như một bảng chuyển tiếp vô hạn: hoặc thêm capacity, thời gian sống và commit, hoặc ép nó ở trạng thái mô tả chưa cài đặt.
-3. Chốt chính sách ghi và dirty eviction; bảo vệ way đang nạp hoặc đang được hàng đợi phản hồi tham chiếu.
-4. Thử backpressure ngẫu nhiên, thời gian bộ nhớ biến thiên, burst xen kẽ nếu được hỗ trợ, hàng đợi đầy, và các sự kiện cấp/free đồng thời. Đây là những đường mà testbench hiện tại không chạm tới.
-5. Đo riêng thời gian giữ MSHR, băng thông refill, độ trễ phục vụ và số lần thử lại; dùng cùng quy ước để đối chiếu Python với RTL, rồi thiết kế can thiệp cho các giả thuyết từ `exp002b` đến `exp002g`.
-6. Sau khi chức năng ổn định, tổng hợp trên một đích cụ thể rồi tích hợp với lõi thực thi lệnh để đo CPI/IPC. Coherence và QoS đa lõi là bước mở rộng sau đó.
+Hướng phát triển theo thứ tự ưu tiên bắt đầu bằng việc đóng các khiếm khuyết bảo toàn giao dịch: mất phản hồi khi `cpu_rsp_ready` thấp, mất yêu cầu bộ nhớ khi `mem_req_ready` thấp, payload của replay, và payload `post_*` sau refill; mỗi lần sửa phải có test tái hiện thất bại trước khi sửa. Tiếp theo là chốt trạng thái của `store_buffer` trong báo cáo, không để phần tử này tiếp tục là nửa vời giống như một bảng chuyển tiếp vô hạn: hoặc thêm capacity, thời gian sống và commit, hoặc ép nó ở trạng thái mô tả chưa cài đặt. Sau đó là chốt chính sách ghi và dirty eviction, đồng thời bảo vệ way đang nạp hoặc đang được hàng đợi phản hồi tham chiếu.
+
+Bước kế tiếp là thử backpressure ngẫu nhiên, thời gian bộ nhớ biến thiên, burst xen kẽ nếu được hỗ trợ, hàng đợi đầy, và các sự kiện cấp/free đồng thời, vì đây là những đường mà testbench hiện tại không chạm tới. Song song, cần đo riêng thời gian giữ MSHR, băng thông refill, độ trễ phục vụ và số lần thử lại; dùng cùng quy ước để đối chiếu Python với RTL, rồi thiết kế can thiệp cho các giả thuyết từ `exp002b` đến `exp002g`. Sau khi chức năng ổn định, tổng hợp trên một đích cụ thể rồi tích hợp với lõi thực thi lệnh để đo CPI/IPC; coherence và QoS đa lõi là bước mở rộng sau đó.
 
 # Tài liệu tham khảo {.unnumbered #references}
 
