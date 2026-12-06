@@ -52,7 +52,9 @@ def main():
         "<", "\\u003c"
     )
     target = ROOT / "demo" / "index.html"
-    target.write_text(template.replace("__VERIFIED_DATA__", payload), encoding="utf-8")
+    target.write_text(
+        template.replace("__VERIFIED_DATA__", payload), encoding="utf-8", newline="\n"
+    )
     print(
         "Built demo/index.html from verified RTL traces. Open it directly in a browser."
     )

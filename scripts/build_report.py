@@ -122,11 +122,14 @@ s += """- Bằng chứng máy đọc: `results/verified/validation.json`, `test-
 
 Nhóm cần xác nhận đóng góp, hiểu các thay đổi và đồng bộ báo cáo/slide trước khi nộp. Nhật ký hỗ trợ AI được ghi riêng trong `AI_USAGE.md`.
 """
-(root / "REPORT-VI.md").write_text(s, encoding="utf-8")
+(root / "REPORT-VI.md").write_text(s, encoding="utf-8", newline="\n")
 (root / "REPORT.md").write_text(
-    "# Current implementation report\n\nSee [REPORT-VI.md](REPORT-VI.md) for the measured, verified implementation. Previous reports are preserved in `archive/v1/`.\n"
+    "# Current implementation report\n\nSee [REPORT-VI.md](REPORT-VI.md) for the measured, verified implementation. Previous reports are preserved in `archive/v1/`.\n",
+    encoding="utf-8",
+    newline="\n",
 )
 (root / "results.md").write_text(
     "# Kết quả hiện hành\n\nXem bảng kết quả CPU/cache trong [REPORT-VI.md](REPORT-VI.md), dữ liệu gốc trong `results/verified/`, và giao diện `demo/index.html`. Chạy lại bằng `python run.py all`.\n\nSố liệu Python và EXP-002 cũ đã chuyển sang `archive/v1/results/`.\n",
     encoding="utf-8",
+    newline="\n",
 )

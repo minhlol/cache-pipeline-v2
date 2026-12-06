@@ -1,6 +1,6 @@
 {
   "all_passed": true,
-  "simulator": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "simulator": "Icarus Verilog version 14.0 (devel) ()",
   "tests": [
     {
       "halt_cause": 0,

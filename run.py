@@ -12,7 +12,7 @@ import webbrowser
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from provenance import source_fingerprint
+from provenance import normalize_outputs, source_fingerprint
 from verify import Simulator, OUT
 
 
@@ -92,6 +92,8 @@ def main():
         run_script("build_demo.py")
         if args.open:
             webbrowser.open((ROOT / "demo" / "index.html").as_uri())
+    if args.command in ("test", "bench", "demo", "all"):
+        normalize_outputs()
     if args.command == "program":
         if not args.assembly:
             parser.error("program requires a .s assembly file")

@@ -14,7 +14,9 @@ def run_program(sim, image, name, source, timeline=False):
         raise ValueError("CPU instruction ROM supports 1..4096 instructions")
     oracle = execute(code)
     hexfile = BUILD / (name + ".hex")
-    hexfile.write_text("".join(f"{ins:08x}\n" for ins in code))
+    hexfile.write_text(
+        "".join(f"{ins:08x}\n" for ins in code), encoding="utf-8", newline="\n"
+    )
     trace = OUT / (name + ".commits.jsonl")
     summary = OUT / (name + ".cpu.json")
     args = dict(PROGRAM=hexfile, COMMITS=trace, SUMMARY=summary)
@@ -47,7 +49,9 @@ def run_program(sim, image, name, source, timeline=False):
         cpi=measurement_cycles / len(commits) if commits else None,
         listing=listing,
     )
-    summary.write_text(json.dumps(actual, indent=2) + "\n")
+    summary.write_text(
+        json.dumps(actual, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return actual
 
 
@@ -134,7 +138,9 @@ def main():
     assert by["chuoi-hazard-fwd-1"]["cycles"] < by["chuoi-hazard-fwd-0"]["cycles"]
     (OUT / "cpu-test-summary.json").write_text(
         json.dumps(dict(all_passed=True, simulator=sim.version, tests=rows), indent=2)
-        + "\n"
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     print(f"PASS {len(rows)} CPU program runs")
 

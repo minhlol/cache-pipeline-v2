@@ -65,7 +65,8 @@ def main():
             ),
             indent=2,
         )
-        + "\n"
+        + "\n",
+        newline="\n",
     )
 
 

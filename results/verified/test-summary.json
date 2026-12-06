@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "base_commit": "640c397dc81ccb725ddf8713e56c21737a780f5b",
-  "simulator": "Icarus Verilog version 13.0 (stable) (v13_0)",
-  "python": "3.12.16",
+  "simulator": "Icarus Verilog version 14.0 (devel) ()",
+  "python": "3.14.0",
   "all_passed": true,
   "tests": [
     {

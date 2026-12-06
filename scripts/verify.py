@@ -35,7 +35,9 @@ class Simulator:
             text=True,
             timeout=120,
         )
-        (BUILD / (name + ".log")).write_text(r.stdout + r.stderr, encoding="utf-8")
+        (BUILD / (name + ".log")).write_text(
+            r.stdout + r.stderr, encoding="utf-8", newline="\n"
+        )
         if r.returncode:
             raise RuntimeError(
                 f"{name} failed (exit {r.returncode}):\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}"
@@ -138,7 +140,11 @@ def check_transactions(trace, transactions):
         mean_wait=mean(wait),
         mean_service=mean(svc),
         mean_response=mean(resp),
-        transactions_sha256=hashlib.sha256(Path(transactions).read_bytes()).hexdigest(),
+        # Hash the normalized bytes: the simulator writes CRLF on Windows, and the
+        # stored record must not depend on the host that produced it.
+        transactions_sha256=hashlib.sha256(
+            Path(transactions).read_bytes().replace(b"\r\n", b"\n")
+        ).hexdigest(),
     )
 
 
@@ -151,6 +157,7 @@ def write_trace(path, rows):
             for i, (a, w, d, t, be) in enumerate(rows)
         ),
         encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -213,7 +220,7 @@ def cache_trace(sim, image, name, trace, waves=False):
     result = json.loads(summary.read_text(encoding="utf-8"))
     result.update(check_transactions(trace, txn))
     result["name"] = name
-    summary.write_text(json.dumps(result, indent=2) + "\n")
+    summary.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     return result
 
 
@@ -282,7 +289,9 @@ def main():
         all_passed=all(r["passed"] for r in rows),
         tests=rows,
     )
-    (OUT / "test-summary.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (OUT / "test-summary.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"PASS {len(rows)} cache test runs. Results: {OUT}")
     return 0
 

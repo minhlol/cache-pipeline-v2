@@ -106,9 +106,9 @@ Chưa chạy FPGA, synthesis/place-and-route, đo Fmax/diện tích/năng lượ
 
 ## 8. Bằng chứng và tài liệu
 
-- Simulator: `Icarus Verilog version 13.0 (stable) (v13_0)`. Python `3.12.16`.
-- Thời điểm kiểm chứng (UTC): `2026-12-06T04:32:32.129122+00:00`.
-- SHA-256 tập nguồn: `7410f9ee54aab19ccb1694dfaec97f75e6bda428a8b5cf03b5c62645b8dd1507`.
+- Simulator: `Icarus Verilog version 14.0 (devel) ()`. Python `3.14.0`.
+- Thời điểm kiểm chứng (UTC): `2026-12-06T10:52:38.311254+00:00`.
+- SHA-256 tập nguồn: `2f260f2f8d7b3b7aa9971f78da4808df8bf1de6cc5bf70158270de480dd60c29`.
 - Bằng chứng máy đọc: `results/verified/validation.json`, `test-summary.json`, `cpu-test-summary.json`, `benchmarks.json` và các transaction/commit/timeline đi kèm.
 - Kiến trúc và giao thức: `docs/GIAO_THUC_VA_KIEN_TRUC.md`.
 - Đối chiếu báo cáo cũ: `docs/DOI_CHIEU_BAO_CAO.md`.
