@@ -25,6 +25,10 @@ Lõi CPU in-order năm tầng giải quyết bài toán thứ nhất. Nguồn tr
 
 Cache của demo CPU có 256 B dữ liệu, line 16 B, 2 way, 4 MSHR. Cache benchmark có 32 KiB, line 64 B, 4 way. Bộ nhớ demo trễ 20 chu kỳ trước khi được phép phát refill. Các số đo không phải thời gian ns hoặc Fmax.
 
+![Hai đường đo: đường CPU kiểm tra từng lệnh với oracle tuần tự; đường cache đo nhiều miss đồng thời từ nguồn trace độc lập.](figures/current/fig-arch.pdf){#fig-arch width=86%}
+
+Sơ đồ hai đường đo cho thấy vì sao phải tách hai đường. Đường CPU chỉ có một giao dịch bộ nhớ tại MEM, nên nó kiểm chứng kiến trúc chứ không tạo được nhiều load outstanding. Đường cache dùng nguồn trace phát liên tiếp khi `ready`, nên quan sát được nhiều MSHR, gộp miss và tranh bank. Hai đường dùng chung cache và bộ nhớ mô phỏng.
+
 ## 3. Phương pháp kiểm chứng
 
 Cache được đối chiếu với byte-memory tuần tự độc lập: số request/response chính xác, ID duy nhất, thứ tự, địa chỉ, thao tác, byte enable, dữ liệu, error và backing memory cuối. Testbench kiểm tra payload không đổi khi valid đang chờ ready; không được kết thúc trước khi refill và outstanding request đã hết.
@@ -32,6 +36,8 @@ Cache được đối chiếu với byte-memory tuần tự độc lập: số r
 CPU được đối chiếu từng commit với bộ thực thi tuần tự Python: PC, encoding, hành vi ghi thanh ghi và giá trị. Sau khi dừng, kiểm tra 32 thanh ghi, mọi word bộ nhớ thay đổi, số lệnh retired và nguyên nhân dừng. Có thêm chữ ký tính bằng tay và hằng mã máy biết trước. Oracle không mô phỏng timing.
 
 Bộ kiểm tra cũng được thử bằng dữ liệu cố ý sai: mất response, lặp response, đổi thứ tự, sai dữ liệu và timing bất khả thi phải bị từ chối. Kết quả PASS được gắn hash các nguồn RTL/test/oracle/script/program/trace.
+
+Ba lớp kiểm chứng bổ sung nằm ngoài 64 ca mặc định. Thứ nhất, kiểm thử đột biến gieo lỗi vào bản sao RTL và xác nhận testbench bắt được: bỏ qua byte enable, hỏng early restart, bỏ backpressure của queue, cấp lại way đang refill, và hai MSHR cùng một line đều bị phát hiện. Hai lỗi cuối trước đây không có assertion nên chỉ một trong mười ba trace bắt được; nay chúng được khẳng định trực tiếp trong RTL. Thứ hai, kiểm thử vi sai chạy 117 lượt cache với dữ liệu ngẫu nhiên (có store, byte enable ngẫu nhiên, địa chỉ cụm và rải) trên sáu cấu hình hình học, tất cả khớp oracle. Thứ ba, 20 chương trình CPU sinh ngẫu nhiên có vòng lặp, đủ sáu điều kiện nhánh, JAL/JALR và truy cập byte/halfword, ở cả hai chế độ forwarding, đều khớp từng commit với oracle. Đây là bằng chứng độ mạnh của bộ kiểm tra, không phải chứng nhận coverage đầy đủ.
 
 | Nhóm | Số ca/lượt | Nội dung |
 |---|---:|---|
@@ -79,6 +85,8 @@ MSHR/bank dùng 128 load tới các line độc lập. Early restart/nguồn tu�
 | source_serial | 0 | 155 | 155 | 1 | 1.00 | 26.00 | 27.00 |
 | source_serial | 1 | 674 | 674 | 1 | 287.66 | 4.26 | 291.91 |
 
+![Chu kỳ tới phản hồi cuối theo số MSHR và số bank, đọc từ kết quả RTL đã kiểm chứng.](figures/current/fig-results.pdf){#fig-results width=92%}
+
 Trong trace độc lập, 1→4 MSHR giảm thời gian từ 4.858 xuống 2.060 chu kỳ, tỷ số 2,358 lần. 8 MSHR không giảm thêm trong trường hợp này, dù quan sát được 8 MSHR đồng thời. Kết quả phù hợp với việc lợi ích bị giới hạn bởi tài nguyên khác như refill; bộ thí nghiệm này chưa cô lập từng nguyên nhân để kết luận tỷ trọng nút thắt.
 
 Tăng từ 1 lên 2 bank giảm chu kỳ trong cùng trace; tăng lên 4 không giảm thêm. Early restart giúp workload cùng word nhận kết quả sớm, nhưng không giải phóng MSHR trước khi nhận đủ line. Nguồn chồng lấp hoàn tất nhanh hơn nguồn chỉ có một request đang chờ. Không gọi lượt nguồn tuần tự là một kiến trúc cache không pipeline riêng.
@@ -104,10 +112,30 @@ Giới hạn cần trình bày: CPU đơn phát in-order; store tuần tự; cac
 
 Chưa chạy FPGA, synthesis/place-and-route, đo Fmax/diện tích/năng lượng. Bộ kiểm chứng đã chạy lại trên Windows native (Python 3.14.0, Icarus Verilog 14.0) và cho cùng fingerprint nguồn cùng 64/64 ca đạt như lần chạy Linux; kết quả sinh ra giống từng byte sau khi chuẩn hóa xuống dòng. Kết quả mô phỏng đạt không thay thế các bước xác minh phần cứng.
 
-## 8. Bằng chứng và tài liệu
+## 8. Khác biệt so với bản lưu trữ và xử lý khuyết điểm cũ
+
+Bản hiện hành thay kiến trúc cache và bộ kiểm chứng, không vá từng module cũ. Bảng dưới nối mỗi khuyết điểm đã nêu ở bản lưu trữ với cơ chế thay thế và phép kiểm chứng tương ứng. Danh sách đầy đủ nằm trong `KNOWN-DEFECTS.md`.
+
+| Khuyết điểm bản cũ | Cách xử lý hiện hành | Phép kiểm |
+|---|---|---|
+| R1 mất response khi CPU chưa ready | Chốt DONE trong queue đến handshake | regression-1, backpressure ngẫu nhiên |
+| R2 mất memory request khi memory chưa ready | Output memory đăng ký, giữ payload | regression-2, assertion |
+| R3 store gộp miss không được áp đúng | Store barrier đợi refill, không gộp store vào read miss | regression-3, byte-order |
+| R4 replay store thành load | Queue giữ nguyên we/wdata/be/id suốt vòng đời | regression-4, saturation |
+| R5 load sau store nhận dữ liệu cũ | Store tuần tự, write-through xong trước response | regression-5 và -9, chương trình CPU byte |
+| R6 store payload sai ở entry khác 0 | Không còn đường store phụ thuộc entry 0; payload chốt tại queue | regression-6 |
+| R7 mất dữ liệu sau eviction | Write-through, đối chiếu toàn bộ backing memory | regression-7, random/geometry |
+| Kết thúc đo ở phản hồi đầu khi line còn refill | Tách `response_cycles` và `drain_cycles`; MSHR giữ đến đủ line | early_restart, geometry-full-line |
+| Bộ so khớp bỏ sót mất/lặp giao dịch | Kiểm số lượng chính xác, ID duy nhất, thứ tự, dữ liệu | `tests/test_oracles.py` |
+| Nhầm queue wait với service latency | Ghi arrival/accept/complete riêng, kiểm tra quan hệ cộng | `test_metric_decomposition` |
+| Số liệu mô hình Python không mô tả RTL | Bỏ mô hình chu kỳ khỏi đường đo; benchmark chạy RTL | `benchmark.py` và fingerprint |
+
+Bốn lỗi riêng của quá trình kiểm chứng cũng đã sửa và ghi lại. Một, kết quả sinh ra trên Windows khác bản đã commit vì C stdio và Python ghi xuống dòng CRLF; nay mọi đầu ra văn bản được ghi LF, hash giao dịch tính trên byte đã chuẩn hóa, nên một lần chạy lại không còn làm lệch bản ghi. Hai, oracle CPU báo `halt_cause=1` khi chương trình không có EBREAK trong khi RTL báo 0 vì ROM được đổ đầy EBREAK; oracle nay mô hình đúng ROM đó. Ba và bốn, hai bất biến thiết kế (không cấp lại way đang refill, không có hai MSHR cùng line) trước đây không được khẳng định; nay chúng là assertion trong `rtl/cache_top.sv`.
+
+## 9. Bằng chứng và tài liệu
 
 - Simulator: `Icarus Verilog version 14.0 (devel) ()`. Python `3.14.0`.
-- Thời điểm kiểm chứng (UTC): `2026-12-06T12:06:09.381679+00:00`.
+- Thời điểm kiểm chứng (UTC): `2026-12-06T16:59:38.213186+00:00`.
 - SHA-256 tập nguồn: `8c24f78d48a4ba6db5114ac019cdb4595c7bcfaf8126ed2cdeee6263bddf97bb`.
 - Bằng chứng máy đọc: `results/verified/validation.json`, `test-summary.json`, `cpu-test-summary.json`, `benchmarks.json` và các transaction/commit/timeline đi kèm.
 - Kiến trúc và giao thức: `docs/GIAO_THUC_VA_KIEN_TRUC.md`.

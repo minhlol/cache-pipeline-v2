@@ -53,7 +53,7 @@ python3 run.py doctor
 python3 run.py all
 ```
 
-Đã kiểm chứng thực tế trên Linux/Icarus 13.0. Script dùng đường dẫn tương đối theo vị trí `run.py`, không phụ thuộc thư mục người dùng. Bản Windows/macOS chưa được chạy trực tiếp trong đợt bàn giao này.
+Đã kiểm chứng thực tế trên Linux (Python 3.12.16, Icarus 13.0) và trên Windows native (Python 3.14.0, Icarus 14.0): cùng fingerprint nguồn, cùng 64/64 ca. Script dùng đường dẫn tương đối theo vị trí `run.py`, không phụ thuộc thư mục người dùng. macOS chưa được chạy trực tiếp.
 
 ## 4. Đọc đầu ra
 

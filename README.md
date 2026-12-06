@@ -1,5 +1,9 @@
 # Cache Pipeline Lab — sản phẩm trình diễn Nhóm 05
 
+> **Trạng thái: đóng băng (06/12/2026).** Tag `v2.0-final`, 64/64 ca đạt, kết quả ghim theo
+> fingerprint nguồn trong `results/verified/validation.json`. Báo cáo nộp: `REPORT-VI.md` và
+> bản PDF `report-final/REPORT-FINAL-VI.pdf`. Mọi số liệu trong báo cáo sinh từ `python run.py all`.
+
 Bản triển khai phục vụ đề tài **Cache pipeline và phòng ngừa xung đột trong vi xử lý hiện đại**. Sản phẩm gồm lõi RISC-V năm tầng, cache không chặn, bộ kiểm chứng độc lập và giao diện xem lại từng chu kỳ RTL.
 
 **Mở nhanh:** giải nén toàn bộ thư mục, mở `MO_DEMO.bat` trên Windows hoặc `demo/index.html` trên trình duyệt. Giao diện hoạt động ngoại tuyến, không cần cài Python để xem dữ liệu đi kèm. Đây là bản phát lại dữ liệu RTL; muốn đổi mã lệnh hoặc đo lại phải chạy simulator.
