@@ -28,6 +28,6 @@ Các ca R3/R4/R6 là bằng chứng chức năng của kiến trúc thay thế, 
 - Reset phải hủy pending cả hai phía; không hỗ trợ reset cache độc lập rồi nhận refill cũ.
 - MSHR/bank là mô hình RTL chức năng, chưa xác nhận mapping SRAM, timing, area hay FPGA.
 - Kiểm thử có seed cố định và ca directed; chưa có functional coverage closure/formal/ISA compliance suite. Đạt 64 ca không có nghĩa mọi trạng thái đều được chứng minh.
-- Đã chạy Linux/Icarus 13.0; launcher Windows được thiết kế portable nhưng chưa chạy trực tiếp trên Windows trong đợt bàn giao.
+- Đã chạy Linux (Python 3.12.16, Icarus 13.0) và Windows native (Python 3.14.0, Icarus 14.0); cả hai cho cùng fingerprint nguồn và 64/64 ca. Kết quả sinh ra được chuẩn hóa xuống LF nên một lần chạy trên Windows không làm lệch bản ghi đã commit.
 
 Không có lỗi dữ liệu/giao dịch chưa giải quyết được quan sát trong bộ kiểm chứng đã bàn giao. Nếu đổi nguồn, chạy `python run.py all` trước khi dùng kết quả.

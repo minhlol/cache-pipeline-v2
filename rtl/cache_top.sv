@@ -249,6 +249,13 @@ module cache_top #(
         if(stat_accepted-stat_completed!=count)$fatal(1,"Outstanding accounting mismatch");
         if(refill&&refill_m<0)$fatal(1,"Unsolicited refill address %h",mem_rsp_addr);
         if(refill&&refill_m>=0&&mbeats[refill_m][refill_word])$fatal(1,"Duplicate refill word");
+        // Two invariants the design relies on: a way being filled is never re-allocated,
+        // and two MSHR entries never track the same line.
+        if(s2_valid&&match_m<0&&hit_slot<0&&free_m>=0&&free_slot>=0&&locked[free_slot])
+            $fatal(1,"Allocating a locked way %0d",free_slot);
+        for(integer i=0;i<MSHR_N;i=i+1)
+            for(integer j=i+1;j<MSHR_N;j=j+1)
+                if(mv[i]&&mv[j]&&ml[i]==ml[j])$fatal(1,"Two MSHRs on one line %h",ml[i]);
     end
 `endif
 endmodule

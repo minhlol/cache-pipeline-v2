@@ -1,5 +1,5 @@
 {
-  // XeLaTeX is this project's engine: report-final/build_report.ps1 requires it, the sources
+  // XeLaTeX is this project's engine: archive/v1/report-final/build_report.ps1 requires it, the sources
   // contain Unicode minus, lambda and <=, and \graphicspath needs the xetex driver.
   // LaTeX Workshop's default recipe is latexmk, which runs pdfLaTeX on Windows. That produces
   // "Unicode character ...", "pdftex.def: File ... not found" and unresolved \ref warnings,
