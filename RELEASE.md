@@ -5,7 +5,7 @@ Sản phẩm và báo cáo được đóng băng tại commit tạo tag `v2.0-fi
 
 | Hạng mục | Giá trị |
 |---|---|
-| Commit | `eacc530` (tag `v2.0-final`) |
+| Commit | tag `v2.0-final` (lấy hash bằng `git rev-parse v2.0-final^{}`) |
 | Fingerprint nguồn | `8c24f78d48a4ba6db5114ac019cdb4595c7bcfaf8126ed2cdeee6263bddf97bb` |
 | Thời điểm kiểm chứng (UTC) | `2026-12-06T16:59:38.213186+00:00` |
 | Kết quả kiểm thử | 64/64 ca (30 cache, 26 CPU, 8 oracle) |
