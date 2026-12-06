@@ -6,7 +6,7 @@ Bản triển khai phục vụ đề tài **Cache pipeline và phòng ngừa xun
 
 ## Chạy lại từ mã nguồn
 
-Cần Python 3.10+ và Icarus Verilog (`iverilog`, `vvp`) trên PATH. Phiên bản đã kiểm chứng: Python 3.12.16, Icarus Verilog 13.0 trên Linux. Không cần thư viện Python bên ngoài. Xem [hướng dẫn Windows và cài đặt](docs/CAI_DAT_VA_CHAY.md).
+Cần Python 3.10+ và Icarus Verilog (`iverilog`, `vvp`) trên PATH. Không cần thư viện Python bên ngoài. Bộ kiểm chứng đã chạy đủ trên Linux (Python 3.12.16, Icarus 13.0) và trên Windows native (Python 3.14.0, Icarus 14.0), cùng 64/64 ca và cùng fingerprint nguồn. Xem [hướng dẫn Windows và cài đặt](docs/CAI_DAT_VA_CHAY.md).
 
 ```console
 python run.py doctor

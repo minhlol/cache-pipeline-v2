@@ -102,12 +102,12 @@ Sản phẩm hiện đủ thành phần cho một buổi minh họa môn học: 
 
 Giới hạn cần trình bày: CPU đơn phát in-order; store tuần tự; cache response in-order có thể bị head-of-line blocking; không có OoO, LSQ suy đoán, prefetcher, coherence, MMU hoặc trap đầy đủ. Memory write commit tại handshake là contract môi trường demo, muốn nối bus thực cần adapter. Reset phải hủy pending ở cả hai phía.
 
-Chưa chạy FPGA, synthesis/place-and-route, đo Fmax/diện tích/năng lượng. Chưa kiểm chứng native Windows trong lần bàn giao; Python và launcher không phụ thuộc PowerShell-specific build, nhưng nhóm phải chạy lại trên máy thuyết trình. Kết quả mô phỏng đạt không thay thế các bước xác minh phần cứng đó.
+Chưa chạy FPGA, synthesis/place-and-route, đo Fmax/diện tích/năng lượng. Bộ kiểm chứng đã chạy lại trên Windows native (Python 3.14.0, Icarus Verilog 14.0) và cho cùng fingerprint nguồn cùng 64/64 ca đạt như lần chạy Linux; kết quả sinh ra giống từng byte sau khi chuẩn hóa xuống dòng. Kết quả mô phỏng đạt không thay thế các bước xác minh phần cứng.
 
 ## 8. Bằng chứng và tài liệu
 
 - Simulator: `Icarus Verilog version 14.0 (devel) ()`. Python `3.14.0`.
-- Thời điểm kiểm chứng (UTC): `2026-12-06T10:56:11.483906+00:00`.
+- Thời điểm kiểm chứng (UTC): `2026-12-06T10:57:46.536120+00:00`.
 - SHA-256 tập nguồn: `9b088272edb78722d55ecd14cf21fb89ab0d60ccead5eddc7ec25be1f46e32bc`.
 - Bằng chứng máy đọc: `results/verified/validation.json`, `test-summary.json`, `cpu-test-summary.json`, `benchmarks.json` và các transaction/commit/timeline đi kèm.
 - Kiến trúc và giao thức: `docs/GIAO_THUC_VA_KIEN_TRUC.md`.
