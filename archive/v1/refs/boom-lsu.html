@@ -1,0 +1,451 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>The Load/Store Unit (LSU) &mdash; RISCV-BOOM  documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+
+  
+    <link rel="stylesheet" href="https://assets.readthedocs.org/static/css/sphinx_rtd_theme.css" type="text/css" />
+  
+
+  
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="RISCV-BOOM  documentation" href="../index.html"/>
+        <link rel="next" title="The Memory System" href="memory-system.html"/>
+        <link rel="prev" title="The Execute Pipeline" href="execution-stages.html"/> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+
+<!-- RTD Extra Head -->
+
+    <!--
+    Always link to the latest version, as canonical.
+    http://docs.readthedocs.org/en/latest/canonical.html
+    -->
+    <link rel="canonical" href="https://docs.boom-core.org/en/latest/sections/load-store-unit.html" />
+
+
+
+<script type="application/json" id="READTHEDOCS_DATA">{"ad_free": false, "api_host": "https://readthedocs.org", "build_date": "2021-04-08T17:29:48Z", "builder": "sphinx", "canonical_url": "https://docs.boom-core.org/en/latest/", "commit": "add38dba", "docroot": "/docs/", "features": {"docsearch_disabled": false}, "global_analytics_code": "UA-17997319-1", "language": "en", "page": "sections/load-store-unit", "programming_language": "words", "project": "riscv-boom", "proxied_api_host": "/_", "source_suffix": ".rst", "subprojects": {}, "theme": "sphinx_rtd_theme", "user_analytics_code": "", "version": "latest"}</script>
+
+<!--
+Using this variable directly instead of using `JSON.parse` is deprecated.
+The READTHEDOCS_DATA global variable will be removed in the future.
+-->
+<script type="text/javascript">
+READTHEDOCS_DATA = JSON.parse(document.getElementById('READTHEDOCS_DATA').innerHTML);
+</script>
+
+
+
+<!-- end RTD <extrahead> -->
+<script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="riscv-boom" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/sections/load-store-unit.html" /><meta name="readthedocs-http-status" content="200" /></head>
+
+<body class="wy-body-for-nav" role="document">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> RISCV-BOOM
+          
+
+          
+          </a>
+
+          
+            
+            
+            
+              <div class="version">
+                latest
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Introduction:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="intro-overview/boom.html">The Berkeley Out-of-Order Machine (BOOM)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro-overview/boom-pipeline.html">The BOOM Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro-overview/chisel.html">The Chisel Hardware Construction Language</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro-overview/riscv-isa.html">The RISC-V ISA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro-overview/rocket-chip.html">Rocket Chip SoC Generator</a></li>
+</ul>
+<p class="caption"><span class="caption-text">Core Overview:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="instruction-fetch-stage.html">Instruction Fetch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="branch-prediction/index.html">Branch Prediction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decode-stage.html">The Decode Stage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rename-stage.html">The Rename Stage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reorder-buffer.html">The Reorder Buffer (ROB) and the Dispatch Stage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="issue-units.html">The Issue Unit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reg-file-bypass-network.html">The Register Files and Bypass Network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="execution-stages.html">The Execute Pipeline</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">The Load/Store Unit (LSU)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#store-instructions">Store Instructions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#store-micro-ops">Store Micro-Ops</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#load-instructions">Load Instructions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-boom-memory-model">The BOOM Memory Model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ordering-loads-to-the-same-address">Ordering Loads to the Same Address</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#memory-ordering-failures">Memory Ordering Failures</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="memory-system.html">The Memory System</a></li>
+</ul>
+<p class="caption"><span class="caption-text">Usage:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="parameterization.html">Parameterization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boom-ecosystem.html">The BOOM Development Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="debugging.html">Debugging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="uarch-counters.html">Micro-architectural Event Tracking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verification.html">Verification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physical-realization.html">Physical Realization</a></li>
+</ul>
+<p class="caption"><span class="caption-text">Other:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="future-work.html">Future Work</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Frequently Asked Questions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="terminology.html">Terminology</a></li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">RISCV-BOOM</a>
+        
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+      <li>The Load/Store Unit (LSU)</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            
+              <a href="https://github.com/riscv-boom/riscv-boom/blob/master/docs/sections/load-store-unit.rst" class="fa fa-github"> Edit on GitHub</a>
+            
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="the-load-store-unit-lsu">
+<h1>The Load/Store Unit (LSU)<a class="headerlink" href="#the-load-store-unit-lsu" title="Permalink to this headline">¶</a></h1>
+<div class="figure" id="id5">
+<span id="lsu"></span><img alt="Load Store Unit" src="../_images/lsu.png" />
+<p class="caption"><span class="caption-number">Fig. 24 </span><span class="caption-text">The Load/Store Unit</span></p>
+</div>
+<p>The <strong>Load/Store Unit (LSU)</strong> is responsible for deciding when to fire memory
+operations to the memory system. There are two queues: the <strong>Load
+Queue (LDQ)</strong>, and the <strong>Store Queue (STQ)</strong>. Load instructions generate a
+“uopLD” <a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">Micro-Op (UOP)</span></a>. When issued, “uopLD” calculates the load address and
+places its result in the LDQ. Store instructions (may) generate <em>two</em>
+<a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> s, “uopSTA” (Store Address Generation) and “uopSTD” (Store Data
+Generation). The STA <a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> calculates the store address and updates the
+address in the STQ entry. The STD <a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> moves the store data into the
+STQ entry. Each of these <a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> s will issue out of the
+<em>Issue Window</em> as soon their operands are ready. See <a class="reference internal" href="#store-micro-ops"><span class="std std-ref">Store Micro-Ops</span></a>
+for more details on the store <a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> specifics.</p>
+<div class="section" id="store-instructions">
+<h2>Store Instructions<a class="headerlink" href="#store-instructions" title="Permalink to this headline">¶</a></h2>
+<p>Entries in the Store Queue are allocated in the <em>Decode</em> stage (
+stq(i).valid is set). A “valid” bit denotes when an entry in the STQ holds
+a valid address and valid data (stq(i).bits.addr.valid and stq(i).bits.data.valid).
+Once a store instruction is committed, the corresponding entry in the Store
+Queue is marked as committed. The store is then free to be fired to the
+memory system at its convenience. Stores are fired to the memory in program
+order.</p>
+<div class="section" id="store-micro-ops">
+<h3>Store Micro-Ops<a class="headerlink" href="#store-micro-ops" title="Permalink to this headline">¶</a></h3>
+<p>Stores are inserted into the issue window as a single instruction (as
+opposed to being broken up into separate addr-gen and data-gen
+<a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> s). This prevents wasteful usage of the expensive issue window
+entries and extra contention on the issue ports to the LSU. A store in
+which both operands are ready can be issued to the LSU as a single
+<a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> which provides both the address and the data to the LSU. While
+this requires store instructions to have access to two register file
+read ports, this is motivated by a desire to not cut performance in half
+on store-heavy code. Sequences involving stores to the stack should
+operate at IPC=1!</p>
+<p>However, it is common for store addresses to be known well in advance of
+the store data. Store addresses should be moved to the STQ as soon as
+possible to allow later loads to avoid any memory ordering failures.
+Thus, the issue window will emit uopSTA or uopSTD <a class="reference internal" href="terminology.html#term-micro-op-uop"><span class="xref std std-term">UOP</span></a> s as required,
+but retain the remaining half of the store until the second operand is
+ready.</p>
+</div>
+</div>
+<div class="section" id="load-instructions">
+<h2>Load Instructions<a class="headerlink" href="#load-instructions" title="Permalink to this headline">¶</a></h2>
+<p>Entries in the Load Queue (LDQ) are allocated in the <em>Decode</em> stage
+(<code class="docutils literal notranslate"><span class="pre">ldq(i).valid</span></code>). In <strong>Decode</strong>, each load entry is also given a <em>store
+mask</em> (<code class="docutils literal notranslate"><span class="pre">ldq(i).bits.st\_dep\_mask</span></code>), which marks which stores in the Store
+Queue the given load depends on. When a store is fired to memory and
+leaves the Store Queue, the appropriate bit in the <em>store mask</em> is cleared.</p>
+<p>Once a load address has been computed and placed in the LDQ, the
+corresponding <em>valid</em> bit is set (<code class="docutils literal notranslate"><span class="pre">ldq(i).addr.valid</span></code>).</p>
+<p>Loads are optimistically fired to memory on arrival to the LSU (getting
+loads fired early is a huge benefit of out–of–order pipelines).
+Simultaneously, the load instruction compares its address with all of
+the store addresses that it depends on. If there is a match, the memory
+request is killed. If the corresponding store data is present, then the
+store data is <em>forwarded</em> to the load and the load marks itself as
+having <em>succeeded</em>. If the store data is not present, then the load goes
+to <em>sleep</em>. Loads that have been put to sleep are retried at a later
+time. <a class="footnote-reference" href="#id3" id="id1">[1]</a></p>
+</div>
+<div class="section" id="the-boom-memory-model">
+<h2>The BOOM Memory Model<a class="headerlink" href="#the-boom-memory-model" title="Permalink to this headline">¶</a></h2>
+<p>BOOM follows the RVWMO memory consistency model.</p>
+<p>BOOM currently exhibits the following behavior:</p>
+<ol class="arabic simple">
+<li>Write -&gt; Read constraint is relaxed (newer loads may execute before
+older stores).</li>
+<li>Read -&gt; Read constraint is maintained (loads to the same address
+appear in order).</li>
+<li>A thread can read its own writes early.</li>
+</ol>
+<div class="section" id="ordering-loads-to-the-same-address">
+<h3>Ordering Loads to the Same Address<a class="headerlink" href="#ordering-loads-to-the-same-address" title="Permalink to this headline">¶</a></h3>
+<p>The RISC-V WMO memory model requires that loads to the same address be ordered.
+<a class="footnote-reference" href="#id4" id="id2">[2]</a> This requires loads to search against other loads for potential address conflicts.
+If a younger load executes before an older load with a matching address, the
+younger load must be replayed and the instructions after it in the pipeline flushed.
+However, this scenario is only required if a cache coherence probe event
+snooped the core’s memory, exposing the reordering to the other threads.
+If no probe events occurred, the load re-ordering may safely occur.</p>
+</div>
+</div>
+<div class="section" id="memory-ordering-failures">
+<h2>Memory Ordering Failures<a class="headerlink" href="#memory-ordering-failures" title="Permalink to this headline">¶</a></h2>
+<p>The Load/Store Unit has to be careful regarding
+store -&gt; load dependences. For the best performance,
+loads need to be fired to memory as soon as possible.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sw x1 -&gt; <span class="m">0</span><span class="o">(</span>x2<span class="o">)</span>
+ld x3 &lt;- <span class="m">0</span><span class="o">(</span>x4<span class="o">)</span>
+</pre></div>
+</div>
+<p>However, if x2 and x4 reference the same memory address, then the load
+in our example <em>depends</em> on the earlier store. If the load issues to
+memory before the store has been issued, the load will read the wrong
+value from memory, and a <em>memory ordering failure</em> has occurred. On an
+ordering failure, the pipeline must be flushed and the Rename Map Tables
+reset. This is an incredibly expensive operation.</p>
+<p>To discover ordering failures, when a store commits, it checks the
+entire LDQ for any address matches. If there is a match, the store
+checks to see if the load has <em>executed</em>, and if it got its data from
+memory or if the data was forwarded from an older store. In either case,
+a memory ordering failure has occurred.</p>
+<p>See <a class="reference internal" href="#lsu"><span class="std std-numref">Fig. 24</span></a> for more information about the Load/Store Unit.</p>
+<table class="docutils footnote" frame="void" id="id3" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#id1">[1]</a></td><td>Higher-performance processors will track <em>why</em> a load was put to
+sleep and wake it up once the blocking cause has been alleviated.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="id4" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#id2">[2]</a></td><td>Technically, a <em>fence.r.r</em> could be used to provide the correct
+execution of software on machines that reorder dependent loads.
+However, there are two reasons for an ISA to disallow re-ordering of
+dependent loads: 1) no other popular ISA allows this relaxation, and
+thus porting software to RISC-V could face extra challenges, and 2)
+cautious software may be too liberal with the appropriate <em>fence</em>
+instructions causing a slow-down in software. Thankfully, enforcing
+ordered dependent loads may not actually be very expensive. For one,
+load addresses are likely to be known early - and are probably likely
+to execute in-order anyways. Second, misordered loads are only a
+problem in the cache of a cache coherence probe, so performance
+penalty is likely to be negligible. The hardware cost is also
+negligible - loads can use the same CAM search port on the LAQ that
+stores must already use. While this may become an issue when
+supporting one load and one store address calculation per cycle, the
+extra CAM search port can either be mitigated via banking or will be
+small compared to the other hardware costs required to support more
+cache bandwidth.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+
+           </div>
+           <div class="articleComments">
+            
+           </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="memory-system.html" class="btn btn-neutral float-right" title="The Memory System" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="execution-stages.html" class="btn btn-neutral" title="The Execute Pipeline" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2019, The Regents of the University of California.
+      
+        <span class="commit">
+          Revision <code>add38dba</code>.
+        </span>
+      
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+  
+
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'',
+            LANGUAGE:'en',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+      
+
+  
+
+  
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

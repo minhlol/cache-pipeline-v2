@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 16,
+  "responses": 16,
+  "response_cycles": 76,
+  "drain_cycles": 76,
+  "memory_reads": 3,
+  "memory_writes": 0,
+  "hits": 9,
+  "merges": 4,
+  "retries": 0,
+  "bank_stalls": 5,
+  "max_mshr": 2,
+  "mshr_occupied_cycles": 78,
+  "mean_wait": 0.25,
+  "mean_service": 16.1875,
+  "mean_response": 16.4375,
+  "transactions_sha256": "71f60112c2caafdab9d97bd08efbd7bb4c1ef087751fbf3d9ce9e40563be3ef0",
+  "name": "v2-exp002a"
+}

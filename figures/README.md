@@ -1,3 +1,5 @@
+> Các hình trong thư mục này thuộc báo cáo lý thuyết trước khi hoàn thiện code. Kiến trúc hiện hành được mô tả trong `docs/GIAO_THUC_VA_KIEN_TRUC.md`; không dùng hình cũ để khẳng định đường dữ liệu/store của bản mới.
+
 # figures
 
 The four figures in the report. All of them are drawn by [make_figures.py](make_figures.py).

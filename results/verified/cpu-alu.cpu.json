@@ -1,0 +1,157 @@
+{
+  "halt_cause": 0,
+  "cycles": 25,
+  "retired": 20,
+  "data_stalls": 0,
+  "memory_stalls": 0,
+  "flushes": 0,
+  "forwarded": 6,
+  "registers": [
+    0,
+    2147483648,
+    4294967295,
+    1,
+    1,
+    4294967295,
+    1,
+    2147483648,
+    2147483647,
+    17,
+    255,
+    1,
+    0,
+    3221225472,
+    1073741824,
+    2,
+    4294967295,
+    2147483648,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "memory": {},
+  "cache_reads": 0,
+  "cache_writes": 0,
+  "name": "cpu-alu",
+  "passed": true,
+  "measurement_cycles": 24,
+  "cpi": 1.2,
+  "listing": [
+    {
+      "pc": 0,
+      "instruction": 2147483831,
+      "assembly": "li x1,0x80000000"
+    },
+    {
+      "pc": 4,
+      "instruction": 32915,
+      "assembly": "li x1,0x80000000"
+    },
+    {
+      "pc": 8,
+      "instruction": 4293918995,
+      "assembly": "addi x2,x0,-1"
+    },
+    {
+      "pc": 12,
+      "instruction": 2138547,
+      "assembly": "slt x3,x1,x2"
+    },
+    {
+      "pc": 16,
+      "instruction": 2142771,
+      "assembly": "sltu x4,x1,x2"
+    },
+    {
+      "pc": 20,
+      "instruction": 1106301587,
+      "assembly": "srai x5,x1,31"
+    },
+    {
+      "pc": 24,
+      "instruction": 32559891,
+      "assembly": "srli x6,x1,31"
+    },
+    {
+      "pc": 28,
+      "instruction": 32707475,
+      "assembly": "slli x7,x6,31"
+    },
+    {
+      "pc": 32,
+      "instruction": 7521331,
+      "assembly": "xor x8,x5,x7"
+    },
+    {
+      "pc": 36,
+      "instruction": 17851539,
+      "assembly": "ori x9,x0,17"
+    },
+    {
+      "pc": 40,
+      "instruction": 267678995,
+      "assembly": "andi x10,x8,255"
+    },
+    {
+      "pc": 44,
+      "instruction": 75155,
+      "assembly": "slti x11,x2,0"
+    },
+    {
+      "pc": 48,
+      "instruction": 4293998099,
+      "assembly": "sltiu x12,x2,-1"
+    },
+    {
+      "pc": 52,
+      "instruction": 1080088243,
+      "assembly": "sra x13,x1,x6"
+    },
+    {
+      "pc": 56,
+      "instruction": 6346547,
+      "assembly": "srl x14,x1,x6"
+    },
+    {
+      "pc": 60,
+      "instruction": 6494131,
+      "assembly": "sll x15,x6,x6"
+    },
+    {
+      "pc": 64,
+      "instruction": 2156595,
+      "assembly": "or x16,x1,x2"
+    },
+    {
+      "pc": 68,
+      "instruction": 2160819,
+      "assembly": "and x17,x1,x2"
+    },
+    {
+      "pc": 72,
+      "instruction": 4294002963,
+      "assembly": "xori x18,x2,-1"
+    },
+    {
+      "pc": 76,
+      "instruction": 103841811,
+      "assembly": "addi x0,x1,99"
+    },
+    {
+      "pc": 80,
+      "instruction": 1048691,
+      "assembly": "ebreak"
+    }
+  ]
+}

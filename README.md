@@ -1,186 +1,59 @@
-# cache-pipeline-v2
+# Cache Pipeline Lab — sản phẩm trình diễn Nhóm 05
 
-A request-level cycle model and SystemVerilog RTL of a three-stage pipelined L1 data-cache
-controller with non-blocking miss handling. The repository also holds the experiment that compares
-the two implementations, the Vietnamese final report, and the class deck.
+Bản triển khai phục vụ đề tài **Cache pipeline và phòng ngừa xung đột trong vi xử lý hiện đại**. Sản phẩm gồm lõi RISC-V năm tầng, cache không chặn, bộ kiểm chứng độc lập và giao diện xem lại từng chu kỳ RTL.
 
-One question runs through it. When a controller accepts one request per cycle, what limits the
-misses it can keep in flight, and what does each added mechanism buy?
+**Mở nhanh:** giải nén toàn bộ thư mục, mở `MO_DEMO.bat` trên Windows hoặc `demo/index.html` trên trình duyệt. Giao diện hoạt động ngoại tuyến, không cần cài Python để xem dữ liệu đi kèm. Đây là bản phát lại dữ liệu RTL; muốn đổi mã lệnh hoặc đo lại phải chạy simulator.
 
-## Status
+## Chạy lại từ mã nguồn
 
-The project is at milestone M1 and is not finished. Read this before quoting a number.
+Cần Python 3.10+ và Icarus Verilog (`iverilog`, `vvp`) trên PATH. Phiên bản đã kiểm chứng: Python 3.12.16, Icarus Verilog 13.0 trên Linux. Không cần thư viện Python bên ngoài. Xem [hướng dẫn Windows và cài đặt](docs/CAI_DAT_VA_CHAY.md).
 
-- The model reproduces the C0 to C5 ladder on nine synthetic traces. It is deterministic: seed 2506,
-  256 requests per trace.
-- The model is **not** cycle equivalent to the RTL. Every checkpoint lands one cycle later in the
-  RTL, and the gap widens where the RTL serialises refills.
-- Four of the seven EXP-002 sequences fail the functional status test. The causes come from reading
-  both implementations. No intervention has confirmed them.
-- The RTL passes its self-checking testbench, but that testbench ties `cpu_rsp_ready` and
-  `mem_req_ready` to 1 for the whole run. Paths that depend on backpressure are untested.
-- [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md) lists every open defect with its location and root cause.
-  Seven are in the RTL, seven in the model and its measurement, five in the comparator, and one in
-  the documentation gate. None is fixed.
-- There is no integrated CPU, so the repository holds no measured CPI, IPC, frequency, area or
-  energy number.
-- The report builds in two styles. The APA build is the submission at 56 pages. The arxiv build is
-  34 pages. Both carry the four vector figures with no LaTeX error and no undefined reference. See
-  [report-final/README.md](report-final/README.md) for the checks each build makes.
+```console
+python run.py doctor
+python run.py all
+```
 
-The full open list is in [PLAN.md](PLAN.md) under "Open".
+Trên Windows có Python Launcher, thay `python` bằng `py -3`, hoặc mở `KIEM_TRA.bat`. Không nhập các dòng thông báo `PASS` vào terminal.
 
-## Layout
-
-| Path | Contents |
+| Lệnh | Công việc |
 |---|---|
-| `model/` | The cycle model and the trace exporter. Start at `cache_model.py`. |
-| `rtl/` | Six SystemVerilog modules: pipeline, MSHR, replay queue, store buffer, bank arbiter, top. |
-| `harness/` | Two testbenches and the EXP-002 RTL runner. |
-| `experiments/` | The scripts that produce every file under `results/`. |
-| `figures/` | The four report figures and the script that draws them. |
-| `trace/directed/` | The seven EXP-002 sequences, one file each. |
-| `results/` | Model output, sweeps, the manifest, and the EXP-002 record sets. |
-| `check/` | The cross-document consistency gate. |
-| `report-final/` | The LaTeX build of `REPORT-VI.md`. |
-| `slides/` | `talk.tex` and its build script. |
-| `KNOWN-DEFECTS.md` | Every open defect, with location and root cause. |
-| `cache-hazard-demo/` | A standalone Icarus demo with its own RTL and testbenches. |
-| `member-work/` | The four part drafts the team wrote. |
-| `mips-report/` | Another group's report on a five-stage MIPS core, kept as a reference. Not ours. |
-| `refs/` | Source PDFs and the notes on what may not be cited. |
-| `build/` | Compile output for EXP-002. Safe to delete, because the EXP-002 runner recreates it. |
+| `python run.py test` | Biên dịch và chạy 64 ca: 30 cache, 26 CPU, 8 oracle |
+| `python run.py bench` | Đo 11 cấu hình trên RTL và đối chiếu dữ liệu |
+| `python run.py demo --open` | Tạo/mở giao diện từ kết quả đã khớp hash mã nguồn |
+| `python run.py all` | Kiểm chứng → đo → tạo lại giao diện |
+| `python run.py program programs/chuoi-hazard.s --forwarding 1` | Chạy một chương trình và đối chiếu từng lệnh |
 
-Seven documents carry the reasoning. Read them in this order.
+## Những phần có thể trình diễn
 
-| File | Job |
-|---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Document tree, figure catalogue, table catalogue. Pick a section number here. |
-| [CLAIMS.md](CLAIMS.md) | 18 claims with status, evidence level and falsifier. |
-| [PLAN.md](PLAN.md) | Milestones, experiment protocols, and what is open. |
-| [PROTOCOL-EXP002.md](PROTOCOL-EXP002.md) | The model-to-RTL correspondence protocol. |
-| [REFERENCES.md](REFERENCES.md) | Each source, what it claims, and the scope it does not license. |
-| [results.md](results.md) | The model's own tables, regenerated by the model. |
-| [REPORT-VI.md](REPORT-VI.md) | The report: nine chapters, three appendices, nineteen references. `REPORT.md` is the shorter English draft. |
+- **CPU IF–ID–EX–MEM–WB:** forwarding EX/MEM và MEM/WB, interlock load-use, stall do bộ nhớ, nhánh ở EX và flush lệnh sai đường. Tắt forwarding để so sánh.
+- **Cache:** hàng đợi request, hai tầng chọn/lookup và vùng giữ response; MSHR, gộp load miss cùng line, retry khi hết tài nguyên, khóa victim đang refill, early restart, xử lý xung đột bank với refill.
+- **Tính đúng đắn:** backpressure không làm mất giao dịch; write-through/write-allocate và store tuần tự giữ đúng thứ tự bộ nhớ; byte enable được kiểm tra đến bộ nhớ nền.
+- **Dữ liệu thật:** mọi chu kỳ trên giao diện lấy từ simulator, đối chiếu bằng Python. CPU kiểm tra từng commit, 32 thanh ghi, bộ nhớ cuối và nguyên nhân dừng. Cache kiểm tra số lượng, ID, thứ tự, giá trị và bộ nhớ nền.
 
-## Requirements
+## Đường đọc tài liệu
 
-| Tool | Version used here | Needed for |
-|---|---|---|
-| Python | 3.14.0 | Model, sweeps, document gate |
-| Icarus Verilog | 14.0, at `C:\iverilog\bin` | RTL, EXP-002, the demo |
-| PowerShell | 5.1 | Every runner script |
-| pandoc | 3.11 | The report |
-| XeLaTeX, pdftoppm | TeX Live 2025 | The report and the deck |
+1. [Kịch bản trình diễn 8–10 phút](docs/KICH_BAN_BAO_VE.md).
+2. [Kiến trúc, giao thức và cách đọc RTL](docs/GIAO_THUC_VA_KIEN_TRUC.md).
+3. [Báo cáo kỹ thuật của bản sản phẩm này](REPORT-VI.md).
+4. [Đối chiếu với báo cáo đã có của nhóm](docs/DOI_CHIEU_BAO_CAO.md).
+5. [Các lỗi cũ, cách xử lý và giới hạn còn lại](KNOWN-DEFECTS.md).
+6. [Nhật ký hỗ trợ AI](AI_USAGE.md).
 
-`iverilog` is not on `PATH` on this machine. The EXP-002 runners check `C:\iverilog\bin` first, then
-fall back to `PATH`. The demo script uses `PATH` only, so add that folder to `PATH` before you run it.
+## Cấu trúc đang sử dụng
 
-## Quickstart
-
-Run every command from the repository root.
-
-### Model and statistics
-
-```powershell
-python model\cache_model.py
+```text
+rtl/            cache_top.sv, rv32_pipeline.sv
+programs/       Ba chương trình assembly minh họa
+model/          Oracle kiến trúc và assembler nhỏ; không mô hình chu kỳ
+scripts/        Chạy test, benchmark, kiểm tra hash và dựng giao diện
+tests/         Testbench, môi trường bộ nhớ, kiểm tra oracle
+trace/directed/ Bảy trace đầu vào kế thừa để kiểm tra hồi quy
+results/verified/  Kết quả, transaction, commit và timeline đã chạy
+demo/          template.html và index.html tự chứa dữ liệu
+docs/          Cài đặt, kiến trúc, đối chiếu báo cáo, kịch bản bảo vệ
+archive/v1/     Mã, báo cáo, slide và số liệu của phiên bản trước
 ```
 
-This prints the nine traces under each of the six configurations. A rerun gives identical output.
+`build/verified/` được sinh khi chạy: file mô phỏng, log, hex và waveform VCD. Không đưa thư mục này lên Git. Các PDF/slide trong `archive/v1/` là tài liệu lịch sử, chưa phản ánh kiến trúc mới. `member-work/`, `refs/` và `figures/` giữ tài liệu gốc của nhóm.
 
-```powershell
-python experiments\sweep.py          # writes results\sweep*.json
-python experiments\pairs.py          # writes results\pairs.json
-python experiments\manifest.py       # writes results\manifest.json
-python experiments\cpi.py            # writes results\cpi.json
-```
-
-`sweep.py` changes one field at a time and reports one axis: MSHR entries, then banks. The
-critical-word-first and early-restart comparisons are configurations C6 and C7 in the model, so they
-appear in `results.md`. `pairs.py` reports only the difference between two configurations on the same
-trace. `manifest.py` records the geometry, the configuration matrix, a hash per trace, the metric
-contract and the toolchain. `cpi.py` turns the measured cycles per request into a CPI estimate under
-three stated instruction mixes. That number is an estimate, not a measurement.
-
-```powershell
-python experiments\check_preload.py
-```
-
-This makes two assertions. With one line preloaded, TRACE-HOT is all hits at every MSHR capacity.
-With the default of zero lines preloaded, the stored golden table is reproduced cell for cell. The
-script rewrites `results.md`.
-
-### Model against RTL
-
-One sequence takes three commands. Run the first two before the third.
-
-```powershell
-python experiments\exp002_model.py trace\directed\exp002a.trace
-powershell -NoProfile -File harness\exp002_rtl.ps1 trace\directed\exp002a.trace
-python experiments\exp002_compare.py exp002a
-```
-
-The RTL runner prints `ok: exp002a, 16 transaction records`. The comparator writes
-`results\compare\exp002a\verdict.json` and prints the functional tests, the temporal matches, and the
-first divergence.
-
-Swap `exp002a` for `exp002b` through `exp002g` to cover the other six sequences.
-
-### The standalone demo
-
-```powershell
-$env:PATH = "C:\iverilog\bin;$env:PATH"
-powershell -NoProfile -File cache-hazard-demo\run_demo.ps1
-```
-
-This compiles and runs two self-checking testbenches. The cache must report `loi: 0`. The interlock
-must print `PASS: all load-use interlock cases`. [cache-hazard-demo/README.md](cache-hazard-demo/README.md)
-says what each one covers.
-
-### Documents
-
-```powershell
-python check\check_docs.py
-python figures\make_figures.py
-powershell -NoProfile -File slides\build.ps1
-powershell -NoProfile -File report-final\build_report.ps1
-```
-
-`check_docs.py` gates the five planning documents and exits non-zero on any broken reference.
-`make_figures.py` redraws the four report figures. The last two commands build the deck and the
-report. Each build checks its own output. The deck build checks for missing glyphs and overfull
-boxes. The report build checks for LaTeX errors, unloadable figures and undefined references.
-
-## Conventions
-
-One prefix per object type, and a prefix is never reused for another type.
-
-| Object | Form | Example |
-|---|---|---|
-| Claim | `CL-nnn` | CL-006 |
-| Configuration | `CFG-name` | CFG-M4 |
-| Trace | `TRACE-name` | TRACE-RANDOM |
-| Experiment | `EXP-nnn` | EXP-002 |
-| Figure | `FIG-nn` | FIG-07 |
-| Table | `TAB-nn` | TAB-03 |
-
-Three rules the scripts enforce or assume:
-
-1. A quantitative sentence states a difference between two configurations measured on the same
-   trace, and each pair differs in one field. `pairs.py` prints the field, so a two-field pair
-   cannot pass as a one-field result.
-2. A claim carries one status: `PROPOSED`, `TESTED`, `SUPPORTED`, `REJECTED` or `INCONCLUSIVE`.
-   A rejected claim stays in the ledger with its reason.
-3. A figure is listed once, in the catalogue in `ARCHITECTURE.md`, and that listing carries its
-   Part. No other document restates a per-part count.
-
-## Open work
-
-- Correct the model's early-restart accounting, then rerun EXP-002. The model reports a merge where
-  the RTL reports a hit. This is the same defect the correspondence slides describe, so one fix and
-  one rerun settle both.
-- Close the seven RTL defects in the order [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md) gives: backpressure
-  first, then replay and store payload, then the write policy.
-- Run EXP-003, the port intervention, and EXP-005, the RTL property suite.
-- Draw the remaining figures in the eighteen-item catalogue. The submitted report uses four
-  (`fig1_pipeline` to `fig4_mshr`).
+**Ranh giới:** lõi in-order đơn phát, dừng chờ một giao dịch bộ nhớ tại MEM. Cache nhiều MSHR được đo bằng nguồn request độc lập. Chưa có OoO/LSQ suy đoán, coherence, prefetcher, CSR, ngắt, MMU hay kiểm chứng FPGA/timing. EBREAK được dùng làm kết thúc demo, không phải triển khai trap đầy đủ.

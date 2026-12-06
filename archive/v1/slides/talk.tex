@@ -1,0 +1,840 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------------------------------------------------------------------------
+% Minimal ink-on-paper. One colour, one hairline, one type pairing.
+% 60-frame talk-essay build. See design-philosophy.md.
+% Content >= 12 pt; chapter label and page number are 9 pt chrome.
+% ---------------------------------------------------------------------------
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+\newfontfamily\displayfont{Cambria}
+\newfontfamily\bodyfont{Segoe UI}
+\setmainfont{Segoe UI}
+\setsansfont{Segoe UI}
+\setmonofont{Consolas}[Scale=0.94]
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{141414}
+\definecolor{paper}{HTML}{FBFAF7}
+\definecolor{muted}{HTML}{6B665C}
+\definecolor{agree}{HTML}{141414}
+\definecolor{differ}{HTML}{6B665C}
+\definecolor{hairline}{HTML}{DAD5CB}
+
+\graphicspath{{../figures/}{figures/}}
+
+\setbeamersize{text margin left=15mm, text margin right=15mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\papercanvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[paper] (current page.north west) rectangle (current page.south east);
+  \end{tikzpicture}}
+\newcommand{\inkcanvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ink] (current page.north west) rectangle (current page.south east);
+  \end{tikzpicture}}
+\setbeamertemplate{background canvas}{\papercanvas}
+
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hfill
+    {\fontsize{9}{9}\selectfont\color{muted}\insertframenumber}%
+    \hspace*{15mm}}\vspace*{4mm}}
+
+\newcommand{\chapterlabel}[1]{{\fontsize{9}{11}\selectfont\color{muted}#1}}
+\newcommand{\headline}[1]{{\fontsize{18}{22}\selectfont\displayfont\color{ink}#1}}
+\newcommand{\framehead}[2]{%
+  \chapterlabel{#1}\par\vspace{1mm}%
+  \headline{#2}\par\vspace{1.2mm}%
+  {\color{hairline}\rule{\textwidth}{0.4pt}}\par\vspace{1.4mm}}
+\newcommand{\lead}[1]{{\fontsize{12}{15}\selectfont\color{ink}#1\par}}
+\newcommand{\sub}[1]{{\fontsize{12}{15}\selectfont\color{muted}#1\par}}
+\newcommand{\figcap}[1]{{\fontsize{8}{9.5}\selectfont\color{muted}#1\par}}
+\newcommand{\datatable}{\fontsize{12}{14}\selectfont}
+\newcommand{\markyes}{\tikz[baseline=-0.55ex]\fill[ink] (0,0) rectangle (2.0mm,2.0mm);}
+\newcommand{\markno}{\tikz[baseline=-0.55ex]\draw[muted,line width=0.5pt]
+  (0,0) rectangle (2.0mm,2.0mm);}
+\newcommand{\topr}{\toprule[0.9pt]}
+\newcommand{\midr}{\midrule[0.4pt]}
+\newcommand{\botr}{\bottomrule[0.9pt]}
+\setlength{\parindent}{0pt}
+\newcommand{\vsp}{\vspace{1mm}}
+
+\title{Pipeline hóa cache và phòng tránh hazard}
+\author{Nhóm 05}
+\date{12/2026}
+
+\begin{document}
+
+% --------------------------------------------------------------- 01 title ---
+\setbeamertemplate{background canvas}{\inkcanvas}
+\begin{frame}[plain]
+  \vspace*{3mm}
+  {\fontsize{9}{11}\selectfont\color{paper!60}%
+   MI4344 · Kiến trúc máy tính · Viện Toán ứng dụng và Tin học}\par
+  \vspace{7mm}
+  {\fontsize{28}{33}\selectfont\displayfont\color{paper}%
+   Pipeline hóa cache\\[1mm]và phòng tránh hazard\\[1mm]trong bộ xử lý pipeline}\par
+  \vspace{4mm}
+  {\color{paper!28}\rule{58mm}{0.5pt}}\par
+  \vspace{4mm}
+  {\fontsize{12}{15}\selectfont\color{paper!85}Hai hiện thực được đối chiếu: mô hình chu kỳ và RTL}\par
+  \vspace{2mm}
+  {\fontsize{12}{15}\selectfont\color{paper!85}Ba đạt. Bốn sai. Hai khác biệt đọc từ mã, chưa can thiệp.}\par
+  \vfill
+  {\fontsize{9}{11}\selectfont\color{paper!55}Nhóm 05 · 12/2026}\par
+  \note{Ba đạt, bốn sai là kết quả của phép đối chiếu bảy chuỗi EXP-002. Hai khác biệt cơ chế là băng thông nạp lại và thứ tự giải quyết xung đột bank; cả hai đọc từ mã, chưa có can thiệp xác nhận. Nói rõ điều này ngay từ bìa để người nghe không hiểu nhầm là đã chứng minh nhân quả.}
+\end{frame}
+
+% --------------------------------------------------------------- 02 agenda ---
+\setbeamertemplate{background canvas}{\papercanvas}
+\begin{frame}
+  \framehead{Lộ trình}{Báo cáo gồm chín chương, ba phụ lục}
+  \datatable
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{tabular}{@{}p{0.16\textwidth}p{0.30\textwidth}@{}}
+        \topr
+        \multicolumn{2}{@{}l}{\color{muted}LÝ THUYẾT \& THIẾT KẾ}\\
+        \midr
+        Ch1 & Giới thiệu, phạm vi \\
+        Ch2 & Pipeline, hazard, cache \\
+        Ch3--4 & Xung đột, hướng giải quyết \\
+        Ch5 & Kiến trúc đề xuất \\
+        \botr
+      \end{tabular}
+    \column{0.48\textwidth}
+      \begin{tabular}{@{}p{0.16\textwidth}p{0.30\textwidth}@{}}
+        \topr
+        \multicolumn{2}{@{}l}{\color{muted}THỰC NGHIỆM}\\
+        \midr
+        Ch6 & Cài đặt, đối chiếu \\
+        Ch7 & Hiệu năng, số liệu \\
+        Ch8 & Bàn luận, đánh đổi \\
+        Ch9 & Kết luận, hướng \\
+        \botr
+      \end{tabular}
+  \end{columns}\par
+  \note{Lộ trình bám đúng cấu trúc báo cáo để người chấm đối chiếu được từng yêu cầu. Phần lý thuyết chiếm Ch1--Ch5, phần thực nghiệm Ch6--Ch7, bàn luận và kết luận Ch8--Ch9. Ba phụ lục nằm trong báo cáo, còn slide dự phòng ở cuối deck.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 1 ==
+% ---------------------------------------------------------------- 03 bối cảnh
+\begin{frame}
+  \framehead{Chương 1 · Bối cảnh}{Vì sao pipeline cần cache, và vì sao cache cần pipeline}
+  \lead{Pipeline cho phép nhiều lệnh cùng tiến, nhưng hiệu quả phụ thuộc khả năng cung cấp lệnh và dữ liệu. Một lõi 3\,GHz có chu kỳ khoảng 0{,}33\,ns, trong khi một lần truy cập DRAM mất 60--100\,ns, tức 180--300 chu kỳ; khoảng cách đó không lấp được bằng cách làm CPU nhanh hơn.}
+  \vsp
+  \lead{Ba nguồn cản trở được tách riêng: tranh chấp cổng đọc/ghi và bank; phụ thuộc giữa các truy cập; và giới hạn tài nguyên theo dõi miss.}
+  \note{Nguồn số liệu: Patterson và Hennessy; độ trễ DRAM 60--100 ns là ví dụ tiêu biểu, không phải số đo của nhóm. Điểm cần nhấn: ba nguồn cản trở này khác nhau và cần ba lớp cơ chế khác nhau, không có một cơ chế duy nhất giải quyết cả ba.}
+\end{frame}
+
+% ---------------------------------------------------------------- 04 câu hỏi
+\begin{frame}
+  \framehead{Chương 1 · Mục tiêu}{Bốn câu hỏi dẫn dắt phần phân tích}
+  \datatable
+  \begin{tabular}{@{}p{0.06\textwidth}p{0.84\textwidth}@{}}
+    \topr
+    Q1 & Pipeline cải thiện thông lượng trong điều kiện nào, và khác gì với giảm độ trễ của một yêu cầu? \\
+    \midr
+    Q2 & Số MSHR, khả năng gộp miss và băng thông refill cùng giới hạn mức song song như thế nào? \\
+    \midr
+    Q3 & Replay và chia bank giảm chờ trong trường hợp nào; khi nào chúng không làm giảm tổng thời gian? \\
+    \midr
+    Q4 & Những tính chất nào phải được kiểm tra để kết quả đúng về dữ liệu, số lượng phản hồi và thứ tự truy cập? \\
+    \botr
+  \end{tabular}\par
+  \vsp
+  \sub{Yêu cầu quan trọng nhất của phần cài đặt là bảo toàn giao dịch: mỗi yêu cầu đã nhận phải được theo dõi tới khi có phản hồi hợp lệ hoặc bị hủy theo một giao thức đã xác định.}
+  \note{Bốn câu hỏi này ứng với bốn phần của báo cáo. Q1 và Q2 dẫn tới Chương 7; Q3 dẫn tới phần bàn luận; Q4 là cơ sở của kế hoạch kiểm thử ở Chương 6. Nhấn mạnh rằng tăng thông lượng chỉ có ý nghĩa sau khi bảo toàn giao dịch được đáp ứng.}
+\end{frame}
+
+% ---------------------------------------------------------------- 05 phạm vi
+\begin{frame}
+  \framehead{Chương 1 · Phạm vi}{Một bộ điều khiển, không phải một CPU tích hợp}
+  \lead{Báo cáo chỉ làm bộ điều khiển cache dữ liệu phục vụ một nguồn yêu cầu, dùng ví dụ CPU RISC-V năm tầng để giải thích tác động của độ trễ bộ nhớ. Nhóm không hiện thực lõi CPU hoàn chỉnh, không đánh giá IPC của chương trình, không triển khai coherence đa lõi, prefetcher phần cứng, TLB hay ngoại lệ chính xác.}
+  \vsp
+  \lead{Bằng chứng được phân tầng: lý thuyết và công thức chỉ để giải thích; số liệu mô hình Python là số đo của mô hình, không phải CPI; hành vi RTL đã chạy bị giới hạn bởi những gì testbench chạm tới.}
+  \note{Ba loại bằng chứng không thay thế được nhau. Lý thuyết không phải số đo; kiến trúc đề xuất không phải RTL đã làm đủ; và số của mô hình không phải CPI của CPU. Câu chốt: một phép đo đúng trên bộ phận nhỏ có giá trị hơn một hệ tích hợp chưa kiểm chứng.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 2 ==
+% ---------------------------------------------------------------- 06 pipeline
+\begin{frame}
+  \framehead{Chương 2 · Pipeline}{Ba đại lượng phải tách rời}
+  \lead{Một pipeline cổ điển chia việc thực thi thành năm tầng: nạp lệnh, giải mã và đọc thanh ghi, thực thi, truy cập bộ nhớ, ghi kết quả. Pipeline không làm lệnh đơn lẻ nhanh hơn; nó tăng thông lượng. Vì thế phải tách ba đại lượng:}
+  \vsp
+  \datatable
+  \begin{tabular}{@{}p{0.26\textwidth}p{0.62\textwidth}@{}}
+    \topr
+    \textbf{Độ trễ} & số chu kỳ từ lúc vào IF tới lúc xong WB; với năm tầng là năm chu kỳ. \\
+    \midr
+    \textbf{Khoảng cách khởi phát} & số chu kỳ giữa hai lần nhận lệnh liên tiếp; lý tưởng bằng một. \\
+    \midr
+    \textbf{Thông lượng} & số lệnh hoàn tất mỗi chu kỳ, xấp xỉ nghịch đảo của khoảng cách khởi phát khi pipeline đầy. \\
+    \botr
+  \end{tabular}
+  \note{Ba đại lượng này bị nhầm lẫn thường xuyên. Một thay đổi làm giảm thông lượng của một tầng nhưng không đổi độ trễ có thể không hiện ra trong phép đo độ trễ trung bình, và ngược lại. Đây là lý do báo cáo tách hai đại lượng ở mọi chỗ so sánh.}
+\end{frame}
+
+% ---------------------------------------------------------------- 07 fig1 display
+\begin{frame}
+  \framehead{Chương 2 · Đường dữ liệu}{Năm tầng, hai đường chuyển tiếp, một khối hazard}
+  \begin{center}\includegraphics[width=0.76\textwidth]{fig1_pipeline.pdf}\end{center}
+  \figcap{Hình 2.1. Đường dữ liệu pipeline năm tầng với hai đường chuyển tiếp về EX và khối phát hiện hazard ở tầng ID.}
+  \note{Đây là hình 2.1 trong báo cáo. Hai đường chuyển tiếp EX/MEM và MEM/WB đưa kết quả về EX; khối hazard ở ID phát hiện load-use và điều khiển giữ PC, giữ IF/ID, chèn bubble. Hình vẽ cho thấy nơi ba nhóm hazard xuất hiện, không chỉ mô tả đường đi.}
+\end{frame}
+
+% ---------------------------------------------------------------- 08 fig1 analysis
+\begin{frame}
+  \framehead{Chương 2 · Đọc hình}{Chuyển tiếp ưu tiên kết quả gần nhất}
+  \lead{Bộ chọn chuyển tiếp phải kiểm tra RegWrite, thanh ghi đích khác x0 và giá trị thực sự đã sẵn sàng. Với producer ALU hợp lệ, EX/MEM được ưu tiên hơn MEM/WB vì chứa kết quả của lệnh gần nhất.}
+  \vsp
+  \lead{Không được chuyển tiếp địa chỉ hiệu dụng của load như thể đó là dữ liệu load; đây là lỗi thiết kế thường gặp và là lý do load có đường chờ riêng.}
+  \figcap{Đọc từ Hình 2.1: hai mũi tên chuyển tiếp quay về khối EX, nhưng chỉ một trong hai được chọn tại một thời điểm.}
+  \note{Câu hỏi dễ bị hỏi: vì sao ưu tiên EX/MEM? Vì nó chứa kết quả của lệnh trẻ hơn. Nếu hai lệnh cùng ghi một thanh ghi, EX/MEM mới là giá trị đúng. Kiểm tra khác x0 là bắt buộc vì x0 luôn bằng 0 và không được ghi.}
+\end{frame}
+
+% ---------------------------------------------------------------- 09 hazard
+\begin{frame}
+  \framehead{Chương 2 · Ba nhóm hazard}{Cấu trúc, dữ liệu, điều khiển}
+  \lead{\textbf{Hazard cấu trúc} xảy ra khi các lệnh chồng lấp cần cùng một tài nguyên vượt khả năng phục vụ. Tách đường lệnh và dữ liệu tránh tranh cổng giữa IF và MEM ở L1, nhưng không suy ra diện tích phải tăng gấp đôi nếu tổng dung lượng được giữ nguyên.}
+  \vsp
+  \lead{\textbf{Hazard dữ liệu} gồm RAW, WAR và WAW. Trong mô hình đơn phát hành, đi đúng thứ tự, đọc ở ID và ghi ở WB với đường đi cố định, chỉ RAW cần xử lý, vì WAR và WAW trên thanh ghi không xuất hiện.}
+  \vsp
+  \lead{\textbf{Hazard điều khiển} xuất hiện khi luồng lệnh đúng chưa được xác định. Dự đoán nhánh có thể giảm chờ nhưng phải flush các lệnh trẻ hơn bị lấy sai.}
+  \note{Ba nhóm hazard này là nền của Chương 3, nơi chúng được đối chiếu với hazard của bộ điều khiển cache. Điểm cần nhấn: kết luận "chỉ RAW cần xử lý" phụ thuộc vào giả định đơn phát hành, đúng thứ tự; nếu có hoàn tất ngoài thứ tự, kết luận phải xem lại.}
+\end{frame}
+
+% ---------------------------------------------------------------- 10 forwarding + table
+\begin{frame}
+  \framehead{Chương 2 · Load-use}{Một chu kỳ chờ, theo một quy ước rõ ràng}
+  \lead{Load là ngoại lệ không chuyển tiếp được: dữ liệu chỉ tồn tại sau MEM, nên lệnh ngay sau một load dùng kết quả đó phải chờ một chu kỳ và nhận một bubble. Lịch dưới đây giả định MEM một chu kỳ, có đường chuyển tiếp, giữ PC và IF/ID, đưa bubble vào EX.}
+  \vsp
+  {\datatable
+  \begin{tabular}{@{}l*{8}{c}@{}}
+    \topr
+    Lệnh & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+    \midr
+    \texttt{lw x1}   & IF & ID & EX & MEM & WB & -- & -- & -- \\
+    \texttt{add x3}  & -- & IF & ID & giữ & EX & MEM & WB & -- \\
+    \texttt{and x5}  & -- & -- & IF & giữ & ID & EX & MEM & WB \\
+    bubble          & -- & -- & -- & EX & -- & -- & -- & -- \\
+    \botr
+  \end{tabular}}\par
+  \vsp
+  {\fontsize{8}{9.5}\selectfont\color{muted}Một chu kỳ chờ chỉ đúng với độ trễ và đường bypass đã giả định.}
+  \note{Bảng này là lịch tính tay, không phải kết quả mô phỏng. Khi cache được pipeline nhiều tầng hoặc gặp miss, phải chờ tới khi dữ liệu load hợp lệ. Ở CPU chặn điển hình, load đang chờ tại MEM; lệnh phụ thuộc có thể nằm ở ID hoặc ranh giới khác tùy thiết kế, nên không khẳng định load miss "nằm ở ID".}
+\end{frame}
+
+% ---------------------------------------------------------------- 11 fig2 display
+\begin{frame}
+  \framehead{Chương 2 · Lịch load-use}{Chuỗi bốn lệnh với một bubble}
+  \begin{center}\includegraphics[width=0.76\textwidth]{fig2_load_use.pdf}\end{center}
+  \figcap{Hình 2.2. Lịch thực thi chuỗi bốn lệnh với chuyển tiếp: chu kỳ 4 giữ \texttt{add} ở ID và chèn bubble, sau đó dữ liệu load được chuyển tiếp.}
+  \note{Hình 2.2 mô tả đúng lịch ở bảng trước đó. Chu kỳ 4 là chỗ add bị giữ ở ID và bubble vào EX; chu kỳ 5 add chuyển sang EX và nhận dữ liệu load qua đường chuyển tiếp. Nếu không có chuyển tiếp, add phải chờ tới WB của load.}
+\end{frame}
+
+% ---------------------------------------------------------------- 12 fig2 analysis
+\begin{frame}
+  \framehead{Chương 2 · Đọc hình}{Chờ một chu kỳ, nhưng chờ đúng chỗ}
+  \lead{Bubble không làm mất lệnh; nó làm trống một khe EX để dữ liệu load kịp về. Giữ PC và giữ IF/ID là hai tín hiệu khác nhau: một cái ngăn nạp lệnh mới, một cái ngăn trôi lệnh đang giải mã.}
+  \vsp
+  \lead{Nếu bỏ qua một trong hai, hoặc mất lệnh, hoặc lệnh bị giải mã hai lần. Đây là lý do bộ interlock phải là một khối có trạng thái rõ ràng, không chỉ là một điều kiện combinational.}
+  \figcap{Đọc từ Hình 2.2: khe EX trống ở chu kỳ 4 chính là bubble; mọi tầng phía sau dịch một chu kỳ.}
+  \note{Câu hỏi dễ bị hỏi: vì sao vẫn tốn một chu kỳ dù có chuyển tiếp? Vì dữ liệu load chỉ có sau MEM, sớm hơn một chu kỳ so với đường chuyển tiếp thông thường. Interlock là cơ chế bắt buộc, không phải tối ưu.}
+\end{frame}
+
+% ---------------------------------------------------------------- 13 scheduling
+\begin{frame}
+  \framehead{Chương 2 · Sắp xếp lệnh}{Cách rẻ nhất để lấp khe load-use}
+  \lead{Sắp xếp lệnh tĩnh để compiler đưa một lệnh độc lập vào đúng khe load-use là cách rẻ nhất, vì không cần thêm phần cứng. Cách này phụ thuộc khả năng của compiler và giảm dần khi mã ít lệnh độc lập.}
+  \vsp
+  \lead{Dự đoán nhánh dùng lịch sử để chọn hướng đi trước khi điều kiện được tính. Trong RTL hiện có, nhánh được giải ở EX, chính sách là chờ kết quả, nên phạt nhánh là hai chu kỳ và chưa có bộ dự đoán nào được cài.}
+  \vsp
+  \lead{Lập lịch động trong phần cứng, như bảng lệnh chờ và thuật toán Tomasulo, cho phép phát lệnh không theo thứ tự chương trình; cái giá là logic theo dõi phụ thuộc, đổi tên thanh ghi và hoàn tất chính xác khi có ngoại lệ.}
+  \note{Không dùng một tỷ lệ nhánh taken cố định để suy ra mức phạt cho mọi chương trình. Mọi con số 14 hay 9 chu kỳ cho một chuỗi có nhánh phải đi kèm giả định về chính sách giải nhánh và tiêu chí tính hoàn tất. Báo cáo nhắc Tomasulo để xác định ranh giới, không cài đặt.}
+\end{frame}
+
+% ---------------------------------------------------------------- 14 cache org + address table
+\begin{frame}
+  \framehead{Chương 2 · Tổ chức cache}{Tách địa chỉ thành tag, index, offset}
+  \lead{Một cache liên kết tập \(N\) đường ánh xạ line theo index: địa chỉ được chia thành tag, index và offset trong line. Với cache 32\,KiB, bốn đường và dòng 64 byte, ví dụ trong báo cáo cho kết quả:}
+  \vsp
+  {\datatable
+  \begin{tabular}{@{}lrr@{}}
+    \topr
+    Thành phần & Số bit & Ví dụ \(0x12345678\) \\
+    \midr
+    Số set & 7 (128 set) & index = 89 \\
+    Offset trong line & 6 & offset = 56 \\
+    Tag & 19 & tag = \(0x91A2\) \\
+    \botr
+  \end{tabular}}\par
+  \vsp
+  \lead{Offset 6 bit chia thành ba bit chọn word trong 16 word của line và hai bit chọn byte trong word. Chỉ số bank dùng ánh xạ line-interleaved, phụ thuộc phần địa chỉ line chứ không phụ thuộc byte offset.}
+  \note{Cách tính: số set = 32768 / (4 × 64) = 128, nên index 7 bit. Offset 6 bit vì log2(64) = 6. Tag = 32 − 7 − 6 = 19 bit. Với 0x12345678, index = 89, offset = 56, tag = 0x91A2. Đây là ví dụ tính tay, không phải số đo.}
+\end{frame}
+
+% ---------------------------------------------------------------- 15 fig3 display
+\begin{frame}
+  \framehead{Chương 2 · Phân chia địa chỉ}{Một địa chỉ 32 bit, ba trường}
+  \begin{center}\includegraphics[width=0.76\textwidth]{fig3_address.pdf}\end{center}
+  \figcap{Hình 2.3. Tách địa chỉ 32 bit cho cache 32\,KiB, 4 đường, dòng 64 byte; ví dụ \(0x12345678\) cho tag \(0x91A2\), index 89 và offset 56.}
+  \note{Hình 2.3 vẽ cùng phép tính ở bảng trước trên một thước bit. Tag là phần so khớp khi tra cứu; index chọn set; offset chọn word và byte trong line. Sai một bit ở ranh giới index/tag là sai toàn bộ phép tra cứu, nên hình này đáng dành một frame.}
+\end{frame}
+
+% ---------------------------------------------------------------- 16 fig3 analysis
+\begin{frame}
+  \framehead{Chương 2 · Đọc hình}{Vì sao bank chỉ phụ thuộc phần line}
+  \lead{Bank chia theo line-interleaved: \texttt{bank(a) = floor(a/64) mod N}. Hai truy cập cùng bank một cổng phải tuần tự hóa, kể cả khi một truy cập là lookup và truy cập kia là refill.}
+  \vsp
+  \lead{Bước nhảy 256 byte trên line 64 byte tương ứng bước nhảy bốn line: với bốn bank, các truy cập giữ nguyên bank; với tám bank, chúng luân phiên giữa hai bank. Điều này giải thích khả năng giảm tranh chấp, nhưng không bảo đảm mọi trace hết xung đột khi tăng lên tám bank.}
+  \figcap{Đọc từ Hình 2.3: bank lấy từ các bit phía trên offset, nên hai địa chỉ khác byte trong cùng line luôn cùng bank.}
+  \note{Câu hỏi dễ bị hỏi: vì sao thêm bank không xóa xung đột? Vì hàm ánh xạ vẫn có thể đưa nhiều truy cập vào cùng bank, và số cổng mỗi bank không tăng theo số bank. Đây là nền của kết quả quét bank ở Chương 7.}
+\end{frame}
+
+% ---------------------------------------------------------------- 17 write policy
+\begin{frame}
+  \framehead{Chương 2 · Chính sách ghi}{Ba quyết định phải công bố cùng nhau}
+  \lead{Thiết kế phải công bố đồng thời ba quyết định, vì thiếu một cái là mất dữ liệu im lặng. Thứ nhất là chọn write-through hay write-back: write-through ghi xuống bộ nhớ ở mọi store, còn write-back chỉ ghi khi line bẩn bị thay và cần một bit dirty, địa chỉ nạn nhân, dữ liệu line cũ cùng một giao dịch ghi trả.}
+  \vsp
+  \lead{Thứ hai là chọn write-allocate hay no-write-allocate; nếu write-allocate, store miss phải đi qua MSHR như load miss, kèm dữ liệu và byte-enable. Thứ ba là chọn chính sách thay line, round-robin, LRU xấp xỉ hoặc ngẫu nhiên, nhưng phải bảo vệ line đang nạp và line còn được hàng đợi phản hồi tham chiếu.}
+  \note{Ở bản RTL hiện tại, dirty_arr có được đặt nhưng không có giao dịch ghi trả, nên write-back chưa khép kín; đây là khiếm khuyết R7. Một bit dirty đơn lẻ không tạo thành cơ chế write-back. Refill phải gắn với đúng giao dịch miss và phân biệt "tag đã cấp" với "từ đã có dữ liệu hợp lệ".}
+\end{frame}
+
+% ---------------------------------------------------------------- 18 AMAT/CPI
+\begin{frame}
+  \framehead{Chương 2 · AMAT và CPI}{Thời gian truy cập trung bình}
+  \lead{AMAT biểu diễn thời gian truy cập trung bình theo xác suất hit/miss. Với một cấp, miss penalty là phần thời gian bổ sung sau lần tra cứu thất bại:}
+  \vsp
+  {\fontsize{12}{15}\selectfont\texttt{AMAT = T\_hit + MR \(\times\) P\_miss}\par}
+  \vsp
+  \lead{Ví dụ \(T_{hit} = 1\), \(MR = 0{,}02\), \(P_{miss} = 20\) cho AMAT \(= 1{,}4\) chu kỳ. Với mô hình chặn đơn giản, \(\mathrm{CPI} \approx \mathrm{CPI}_{base} + f_{mem} \times MR \times P_{miss}\); với \(f_{mem} = 0{,}3\) phần tăng là \(0{,}12\).}
+  \vsp
+  \lead{Nhưng nhân số truy cập với AMAT để ước lượng thời gian chương trình thì không còn đủ khi có nhiều miss chồng lấp, vì phải xét độ trễ lộ ra, khả năng phát truy cập độc lập, hàng đợi và băng thông.}
+  \note{Đây là minh họa theo giả định, không phải CPI đo được của thiết kế. Với hai cấp, dùng miss rate cục bộ của L2: AMAT = T_L1 + MR_L1 × (T_L2 + MR_L2 × P_mem). Các độ trễ phải cùng đơn vị; nếu latency bộ nhớ đã bao gồm thời gian tra cache thì cộng lại là tính trùng.}
+\end{frame}
+
+% ---------------------------------------------------------------- 19 cache pipeline + hum table
+\begin{frame}
+  \framehead{Chương 2 · Cache pipeline}{Chặn, hit-under-miss, miss-under-miss}
+  \lead{Một pipeline cache chia truy cập thành ba việc: đọc mảng tag và dữ liệu theo index, so tag và chọn way, rồi chọn word và tạo phản hồi. Nếu mỗi công đoạn nhận một yêu cầu mới mỗi chu kỳ thì khoảng cách khởi phát bằng một, trong khi độ trễ hit vẫn là ba chu kỳ.}
+  \vsp
+  {\datatable
+  \begin{tabular}{@{}lrrr@{}}
+    \topr
+    Cơ chế & A xong & B xong & C xong \\
+    \midr
+    Chặn hoàn toàn & 20 & 21 & 41 \\
+    Hit-under-miss, một miss & 20 & 2 & 40 \\
+    Hit-under-miss và miss-under-miss & 20 & 2 & 22 \\
+    \botr
+  \end{tabular}}\par
+  \vsp
+  \lead{Đây là lịch tính tay với A, B, C đến ở \(t=0,1,2\), hit 1 chu kỳ, miss 20 chu kỳ. Nếu giao diện phải đợi thêm một cạnh clock để tái cấp MSHR, kết quả dịch một chu kỳ.}
+  \note{Quy ước phải nêu trước khi so lịch với log, vì chênh một chu kỳ là đủ để hai bên lệch nhau ở mọi checkpoint. Cache không chặn tạo khả năng chồng lấp, còn phía phát phải cung cấp truy cập độc lập; một CPU năm tầng chặn ở MEM có thể không khai thác hết khả năng này.}
+\end{frame}
+
+% ---------------------------------------------------------------- 20 MSHR/banking
+\begin{frame}
+  \framehead{Chương 2 · MSHR và banking}{Giới hạn theo dõi miss và hai kỹ thuật dễ bị gộp}
+  \lead{MSHR lưu trạng thái của primary miss đang được phục vụ. Secondary miss là yêu cầu tới line đã có giao dịch nạp đang chờ; thiết kế có thể gộp nó vào danh sách waiter hoặc giữ trong hàng đợi replay để đọc sau refill. Định luật Little cho \(N_{active} = \lambda_{miss} \times L_{hold}\), nên với \(M\) entry thì \(\lambda_{miss} \le M / L_{hold}\).}
+  \vsp
+  \lead{Critical-word-first đổi thứ tự truyền để từ cần trước được trả trước; early restart cho phép hoàn tất khi phần dữ liệu cần đã sẵn sàng, dù line chưa nhận đủ. Early restart có ích cả với thứ tự burst thông thường và không bắt buộc đi kèm critical-word-first.}
+  \note{Trong RTL của nhóm, early restart được cài bằng bitmap valid theo từng word; critical-word-first chỉ được khảo sát trong mô hình. Way prediction, victim cache và prefetch chưa được cài. Điểm cần nhấn: tăng MSHR không loại bỏ cận do băng thông refill; đây là nền của kết quả Chương 7.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 3 ==
+% ---------------------------------------------------------------- 21 xung đột
+\begin{frame}
+  \framehead{Chương 3 · Xung đột}{Bảy nguồn trong bộ điều khiển cache}
+  \lead{Pipeline và bộ điều khiển cache có cùng dạng hazard: hai tác nhân tranh một tài nguyên trong cùng chu kỳ. ``Xung đột điều khiển'' ở cache là xử lý một giao dịch đúng một lần khi nhiều điều kiện đổi cùng cạnh clock.}
+  \vsp
+  {\datatable
+  \begin{tabular}{@{}p{0.30\textwidth}p{0.56\textwidth}@{}}
+    \topr
+    Nguồn & Cách xử lý cần có \\
+    \midr
+    Cổng tag/dữ liệu & phân xử, bypass, read-during-write \\
+    Bank & giữ, replay, hoặc cấp cổng ưu tiên \\
+    MSHR \& waiter & backpressure, hết chỗ thì không nhận \\
+    Đường phản hồi & hàng đợi, giữ payload khi bị chặn \\
+    Trạng thái & khóa line/way, thứ tự cập nhật \\
+    \botr
+  \end{tabular}}\par
+  \note{Bảy nguồn này là khung của Chương 3. Điểm cần nhấn: nếu một yêu cầu vẫn valid trong nhiều chu kỳ chờ, logic gộp không được tăng waiter mỗi chu kỳ; chỉ cập nhật khi có sự kiện nhận thực sự. Đây là lỗi từng làm mất phản hồi trên trace tuần tự ở bản trước của RTL.}
+\end{frame}
+
+% ---------------------------------------------------------------- 22 gộp miss
+\begin{frame}
+  \framehead{Chương 3 · Gộp miss}{Vòng đời của một MSHR entry}
+  \lead{Tra MSHR bằng địa chỉ line đã bỏ offset. Khi có entry cùng line và còn chỗ waiter, lưu yêu cầu vào entry đó; khi chưa có entry, phải đồng thời bảo đảm có MSHR và có nơi giữ yêu cầu bộ nhớ. Nếu không đủ điều kiện, giữ nguyên yêu cầu hoặc chuyển vào hàng đợi replay bằng một giao dịch có xác nhận.}
+  \vsp
+  \lead{Không giải phóng entry chỉ vì đã thấy \texttt{refill\_valid}. Với burst, phải nhận beat cuối bằng handshake; đồng thời mọi thông tin còn cần cho phản hồi phải đã được chuyển sang nơi lưu an toàn.}
+  \note{Nếu hàng đợi phản hồi chỉ giữ địa chỉ rồi đọc lại mảng sau này, line phải được bảo vệ khỏi eviction cho tới lúc đọc, hoặc hàng đợi phải giữ dữ liệu để tránh đọc nhầm thế hệ line mới. Đây là khác biệt giữa "đã nhận beat cuối" và "đã chuyển xong trạng thái waiter".}
+\end{frame}
+
+% ---------------------------------------------------------------- 23 fig4 display
+\begin{frame}
+  \framehead{Chương 3 · Luồng miss}{Tra cứu, cấp hoặc gộp, nạp theo beat, trả lời}
+  \begin{center}\includegraphics[width=0.76\textwidth]{fig4_mshr.pdf}\end{center}
+  \figcap{Hình 3.1. Luồng xử lý miss: tra cứu, cấp hoặc gộp một mục MSHR, nạp theo beat, rồi trả lời; khi bảng đầy, yêu cầu đi vào hàng đợi replay.}
+  \note{Hình 3.1 là luồng quyết định của bộ điều khiển. Nhánh ``bảng đầy'' là chỗ đường từ chối phải có giao dịch xác nhận, nếu không yêu cầu bị mất. Đây cũng là chỗ hai hiện thực mô hình và RTL khác nhau nhiều nhất.}
+\end{frame}
+
+% ---------------------------------------------------------------- 24 fig4 analysis
+\begin{frame}
+  \framehead{Chương 3 · Đọc hình}{Mỗi waiter cần đủ thông tin để trả đúng}
+  \lead{Một waiter cần tối thiểu ID hoặc thông tin định tuyến phản hồi, offset, loại đọc/ghi và trạng thái hoàn tất; store còn cần dữ liệu và byte-enable. Chỉ đếm số waiter mà trả cùng một từ cho mọi waiter không đủ cho các truy cập khác offset.}
+  \vsp
+  \lead{Nếu hàng đợi phản hồi chỉ giữ địa chỉ rồi đọc lại mảng sau này, line phải được bảo vệ khỏi eviction cho tới lúc đọc, hoặc hàng đợi phải giữ dữ liệu. Đây là lỗi từng có trong bản trước của RTL và được sửa bằng cách giữ địa chỉ của chính yêu cầu.}
+  \note{Câu hỏi dễ bị hỏi: vì sao không thể trả cùng một từ cho mọi waiter? Vì các waiter có offset khác nhau trong cùng line. Cùng chờ một line không có nghĩa mọi waiter nhận kết quả trong cùng một chu kỳ; chúng được phục vụ theo khả năng của cổng phản hồi, thường một yêu cầu mỗi chu kỳ.}
+\end{frame}
+
+% ---------------------------------------------------------------- 25 store buffer
+\begin{frame}
+  \framehead{Chương 3 · Phụ thuộc dữ liệu}{Đọc sau ghi phải lấy giá trị mới nhất}
+  \lead{Đọc sau ghi phải lấy giá trị của store cũ gần nhất theo thứ tự mà giao diện cam kết. Với truy cập chồng lấp từng byte, mỗi byte của load có thể đến từ một store khác nhau hoặc từ cache; khi không đủ dữ liệu để ghép đúng, chặn hoặc replay là hợp lệ, còn trả dữ liệu cũ là sai.}
+  \vsp
+  \lead{Ví dụ little-endian: cache chứa từ \(0xAABBCCDD\) và một store ghi byte \(0x11\) tại offset 1, kết quả đúng là \(0xAABB11DD\). Để kiểm chuyển tiếp, load phải được phát khi store còn trong buffer và chưa ghi vào mảng.}
+  \note{Store buffer cần tuổi hoặc thứ tự logic của entry, không chỉ thứ tự chỉ số vật lý: khi vòng đệm quay vòng, entry có chỉ số lớn nhất không nhất thiết là store trẻ nhất. RVWMO ràng buộc thứ tự quan sát được của truy cập RISC-V; tuân thứ tự cùng line trong cache không tự chứng minh toàn hệ tuân RVWMO.}
+\end{frame}
+
+% ---------------------------------------------------------------- 26 replay
+\begin{frame}
+  \framehead{Chương 3 · Replay và tiến triển}{Giữ yêu cầu bị chặn, nhưng phải công bằng}
+  \lead{Replay giữ yêu cầu bị chặn để thử lại khi tài nguyên sẵn sàng; cần lưu lý do chờ, tránh phát lại vô ích và giữ thứ tự giữa các yêu cầu phụ thuộc. FIFO đơn giản có thể bị head-of-line blocking; bảng cho phép chọn entry sẵn sàng thì phức tạp hơn nhưng tránh bị kẹt sau một yêu cầu chưa đủ điều kiện.}
+  \vsp
+  \lead{Liveness phải được phát biểu cùng giả định môi trường: bộ nhớ cuối cùng trả lời, phía nhận cuối cùng nâng ready, reset không kéo dài vô hạn và arbiter công bằng. Ví dụ một cổng bank: A và B cùng muốn tra cứu ở chu kỳ 1, A được cấp, B có thể tra cứu ngay ở chu kỳ 2 nếu bank rảnh.}
+  \note{Mệnh đề "mọi valid đều có đường tới ready" không chứng minh cache không deadlock. Replay giảm stall tại một điểm không có nghĩa tổng thời gian chờ bằng không. Đây là câu trả lời cho câu hỏi vì sao thêm replay không phải lúc nào cũng giảm tổng chu kỳ.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 4 ==
+% ---------------------------------------------------------------- 27 HPDcache
+\begin{frame}
+  \framehead{Chương 4 · Thiết kế tham chiếu}{HPDcache}
+  \lead{HPDcache là cache L1 dữ liệu mã nguồn mở cho RISC-V, công bố tại Computing Frontiers 2023, với pipeline ba tầng: tầng đầu phân xử, tầng kế xử lý load hit và store, tầng cuối xử lý load miss. Thứ tự ưu tiên ở đầu vào là refill, replay rồi yêu cầu mới; yêu cầu bị chặn được giữ trong bảng replay nhiều entry.}
+  \vsp
+  \lead{Điểm đáng học là tách đường hit khỏi việc chờ miss, đồng thời tạo đường quay lại có kiểm soát cho yêu cầu chưa thể tiến. Nhưng không nên coi mọi replay ở HPDcache giống danh sách waiter gộp trực tiếp trong MSHR của kiến trúc đề xuất.}
+  \note{Khả năng của HPDcache không phải bằng chứng cho mức hoàn thiện RTL của nhóm. Đây là thiết kế tham chiếu để so sánh, không phải một mô hình đã kiểm chứng trong đồ án. Lưu ý rằng HPDcache đưa một số truy cập gặp pending miss vào bảng replay, khác với gộp trực tiếp.}
+\end{frame}
+
+% ---------------------------------------------------------------- 28 MSHR mở rộng
+\begin{frame}
+  \framehead{Chương 4 · Mở rộng theo dõi miss}{Bốn hướng sau MSHR cố định}
+  \lead{MiCache dùng chung không gian lưu trữ cho cache entry và MSHR entry, công bố tiết kiệm khoảng 17\% bộ nhớ trên chip ở cấu hình tương đương và tăng hiệu năng tới 1,56 lần trên FPGA. MORIA khai thác chính cache line để lưu trạng thái miss khi MSHR không đủ, với mức tăng trung bình 1,14 lần trên 86 workload.}
+  \vsp
+  \lead{NBCache đồng thiết kế directory controller và MSHR cho hệ nhiều chiplet, geometric mean tăng 1,30 lần so với thiết kế đối chiếu. S-MSHR tách khả năng theo dõi miss khỏi mảng trung tâm bằng bit data-ready trong tag và hàng đợi theo index, gần với cách RTL của nhóm dùng bitmap valid theo từ.}
+  \note{Các tỷ lệ 1,14 lần, 1,30 lần và 1,56 lần có baseline, workload và nền tảng khác nhau. Không xếp hạng các công trình chỉ bằng các tỷ lệ này và không nhân chúng với nhau để dự đoán hiệu năng tổng hợp. Đây là kết quả của các tác giả, không phải ước lượng tài nguyên của thiết kế trong báo cáo này.}
+\end{frame}
+
+% ---------------------------------------------------------------- 29 QoS + lựa chọn
+\begin{frame}
+  \framehead{Chương 4 · Banking và QoS}{Chia sẻ tài nguyên nào, và chọn cơ chế nào}
+  \lead{Valsan, Yun và Farshchi chỉ ra tranh chấp MSHR vẫn gây nhiễu dù dung lượng cache đã được phân vùng, với mức tăng WCET tới 21 lần trong thí nghiệm được khảo sát. Sullivan và cộng sự điều tiết băng thông theo từng bank trên nền RISC-V, cải thiện tới 3,66 lần cho các tác vụ best-effort lành tính đang bị throttling; MemGuard phân biệt băng thông được bảo đảm với phần best-effort.}
+  \vsp
+  \lead{Các kết quả này cho thấy phải xác định đúng loại tài nguyên chia sẻ: dung lượng, MSHR, bank và băng thông là những giới hạn khác nhau. Báo cáo chọn pipeline đường hit, MSHR hữu hạn, gộp secondary miss, replay và backpressure làm thành phần chính; chia bank là tham số khảo sát.}
+  \note{Báo cáo chưa mô phỏng nhiễu đa lõi nên chỉ dùng các kết quả QoS để định hướng mở rộng. Store buffer là thành phần cần hoàn thiện; early restart đã cài bằng bitmap valid theo từ; critical-word-first chỉ khảo sát trong mô hình; way prediction, victim cache và prefetch chưa tích hợp.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 5 ==
+% ---------------------------------------------------------------- 30 topology + dataflow
+\begin{frame}
+  \framehead{Chương 5 · Kiến trúc}{Từ giao diện tới đường hit, miss và refill}
+  \lead{Kiến trúc gồm đường tiếp nhận yêu cầu, pipeline tra cứu, bảng MSHR, hàng đợi replay, xử lý refill và đường phản hồi. CPU gửi yêu cầu ở tầng truy cập bộ nhớ; cache báo nhận bằng \texttt{ready} và trả kết quả bằng một giao dịch riêng. Sơ đồ không đồng nhất ``nhận store'' với ``store đã commit theo ISA''.}
+  \vsp
+  \lead{Đường hit nhận một yêu cầu khi tầng đầu có chỗ và đưa kết quả vào nơi giữ phản hồi. Đường primary miss chỉ chuyển yêu cầu ra khỏi pipeline khi MSHR đã tiếp nhận trách nhiệm và yêu cầu bộ nhớ đã có nơi lưu; nếu bộ nhớ chưa ready, phải giữ payload ở thanh ghi hoặc hàng đợi.}
+  \note{Giao thức tích hợp phải quy định CPU chỉ đưa store đã commit xuống cache, hoặc bổ sung commit/squash và theo dõi tuổi giao dịch. Báo cáo chọn cách tách rõ yêu cầu tích hợp này thay vì khẳng định RTL đã có ngoại lệ chính xác. Đường secondary miss giữ riêng offset và thông tin của yêu cầu mới.}
+\end{frame}
+
+% ---------------------------------------------------------------- 31 interface table
+\begin{frame}
+  \framehead{Chương 5 · Giao diện}{Mỗi giao dịch có đúng một chủ sở hữu}
+  \datatable
+  \begin{tabular}{@{}p{0.24\textwidth}p{0.62\textwidth}@{}}
+    \topr
+    Giao diện & Quy tắc \\
+    \midr
+    Yêu cầu từ CPU & \texttt{valid} và \texttt{ready} cùng 1 ở cạnh clock \\
+    Phản hồi về CPU & giữ khi \texttt{rsp\_valid=1}, \texttt{rsp\_ready=0} \\
+    Yêu cầu ra bộ nhớ & giữ tới khi cấp dưới chấp nhận \\
+    Phản hồi từ bộ nhớ & cập nhật khi \texttt{mem\_rsp\_valid} và ready \\
+    Nội bộ replay & chuyển quyền đúng một lần \\
+    \botr
+  \end{tabular}\par
+  \vsp
+  \lead{Khi \texttt{valid} giữ mức 1 qua nhiều chu kỳ, mỗi cạnh có \texttt{ready = 1} là một giao dịch mới. Bên phát có thể thay payload ngay sau giao dịch đó; nếu chưa handshake, payload phải được giữ nguyên.}
+  \note{Một cờ ``đã nhận một lần'' khóa đến khi valid xuống sẽ làm mất thông lượng hoặc chặn nhầm giao dịch hợp lệ. Đây là quy tắc dễ hiểu sai nhất trong giao diện ready/valid, và là nguồn của khiếm khuyết R1 và R2 khi đường ready không tham gia điều khiển.}
+\end{frame}
+
+% ---------------------------------------------------------------- 32 modules table
+\begin{frame}
+  \framehead{Chương 5 · Phân rã}{Tám khối logic, sáu tệp RTL}
+  \datatable
+  \begin{tabular}{@{}p{0.26\textwidth}p{0.60\textwidth}@{}}
+    \topr
+    Khối & Trách nhiệm \\
+    \midr
+    \texttt{cache\_top} & ghép giao diện, định tuyến, phân xử \\
+    \texttt{cache\_pipeline} & đọc tag/dữ liệu, hit/miss, cập nhật line \\
+    \texttt{mshr\_controller} & tra line, cấp entry, lưu waiter, refill \\
+    \texttt{bank\_arbiter} & chọn nguồn đủ điều kiện theo bank \\
+    \texttt{replay\_queue} & lưu yêu cầu chờ, có \texttt{full} và push/pop \\
+    \texttt{store\_buffer} & giữ store, drain, chuyển tiếp \\
+    \botr
+  \end{tabular}\par
+  \vsp
+  \lead{Tám khối logic không tương ứng tám tệp RTL: kho mã có sáu tệp, refill và hàng đợi phản hồi tích hợp trong các module còn lại, và arbiter cũng như \texttt{cache\_top} đều có trạng thái.}
+  \note{Bảng này là cầu nối giữa kiến trúc và mã. Khi trình bày, chỉ vào tên tệp để người nghe thấy mỗi khối có chỗ trong mã, không phải sơ đồ treo lơ lửng. Trách nhiệm trạng thái của từng khối được ghi trong báo cáo ở bảng 5.1.}
+\end{frame}
+
+% ---------------------------------------------------------------- 33 invariants
+\begin{frame}
+  \framehead{Chương 5 · Bất biến}{Sáu điều phải đúng ở mọi chu kỳ}
+  \lead{Sáu bất biến dưới đây là cơ sở cho phép kiểm ở Chương 6. Chúng là checklist độc lập, không phải một đoạn văn nối tiếp, nên được giữ dưới dạng danh sách.}
+  \vsp
+  {\datatable
+  \begin{tabular}{@{}p{0.90\textwidth}@{}}
+    \topr
+    Không có hai MSHR hoạt động cho cùng một line. \\
+    \midrule
+    Không cập nhật waiter khi chưa nhận yêu cầu. \\
+    \midrule
+    Không ghi đè một payload chưa được tiêu thụ. \\
+    \midrule
+    Không đọc từ chưa valid. \\
+    \midrule
+    Không thay way đang bị giữ. \\
+    \midrule
+    Mọi thao tác giải phóng chuyển hết thông tin sang chủ kế tiếp. \\
+    \botr
+  \end{tabular}}\par
+  \note{Sáu bất biến này ứng với các kiểm tra accounting, identity và thứ tự ở EXP-002. Một vi phạm là bug, không phải finding. Điểm cần nhấn: bất biến thứ sáu là chỗ khó nhất, vì nó buộc mọi thông tin cần cho phản hồi phải được chuyển trước khi giải phóng entry.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 6 ==
+% ---------------------------------------------------------------- 34 trạng thái
+\begin{frame}
+  \framehead{Chương 6 · Hiện thực}{Sáu module, ba mức hoàn thiện}
+  \lead{Kho mã có sáu module SystemVerilog: pipeline ba tầng, MSHR, replay queue, store buffer, bank arbiter và top. Bảng trạng thái phân biệt ba mức: đã cài và đã chạy, đã cài nhưng chưa kiểm đủ, và mới có mô tả.}
+  \vsp
+  \lead{Demo A--G và bảy chuỗi EXP-002 là phần đã chạy. Write-back, drain store buffer và kiểm tra backpressure vẫn mở, nên báo cáo không dùng tính đúng đắn của RTL làm tiền đề cho bất kỳ kết luận hiệu năng nào.}
+  \note{Hình học hai bản RTL khác nhau: demo dùng 8 set × 2 way × 4 từ, tức 256 byte; bản dùng cho EXP-002 là 128 set × 4 way × 16 từ, tức 32 KiB, khớp mô hình Python. Cùng một tham số phải truyền cho cả RTL lẫn testbench; không dùng kết quả bản nhỏ để khẳng định đã phủ bản lớn.}
+\end{frame}
+
+% ---------------------------------------------------------------- 35 pipeline concurrent
+\begin{frame}
+  \framehead{Chương 6 · Pipeline}{Đọc tổ hợp và cập nhật đồng thời}
+  \lead{Mảng đọc tổ hợp làm việc mô phỏng thuận tiện nhưng không bảo đảm suy ra được SRAM/BRAM như mong muốn; khi chuyển sang mảng đọc đồng bộ, độ trễ và đường \texttt{valid}/\texttt{ready} có thể phải thay đổi.}
+  \vsp
+  \lead{Một đoạn mã cũ cho refill ghi sau store để tạo ưu tiên, nhưng hai lệnh gán nonblocking liên tiếp không thay thế cho một bộ phân xử ghi. Tương tự, snapshot tag/dữ liệu phải gắn với chính địa chỉ của yêu cầu; nếu lookup và refill cùng cập nhật một line, phải định nghĩa đọc trước hay sau ghi, hoặc có bypass.}
+  \note{Kết luận về timing, diện tích hoặc ánh xạ FPGA cần một lần tổng hợp với đích công nghệ cụ thể; mô phỏng chu kỳ không cho biết timing closure. Việc bỏ thanh ghi tag rồi đọc trực tiếp ở tầng thứ hai là lựa chọn của mảng đọc tổ hợp, không phải cách sửa dùng được nguyên trạng cho mọi loại SRAM.}
+\end{frame}
+
+% ---------------------------------------------------------------- 36 MSHR events
+\begin{frame}
+  \framehead{Chương 6 · MSHR và hàng đợi}{Sự kiện handshake, không phải mức tín hiệu}
+  \lead{Cấp MSHR và phát yêu cầu bộ nhớ phải dùng cùng một quyết định phát; một entry vừa giải phóng có thể được tái cấp trong cùng chu kỳ nếu logic next-state xác định rõ thứ tự. Nếu danh sách waiter đã đầy, bão hòa bộ đếm chỉ ngăn tràn số, không ngăn mất yêu cầu.}
+  \vsp
+  {\fontsize{12}{15}\selectfont\texttt{request\_fire = request\_valid AND request\_ready\\
+  refill\_fire = refill\_valid AND refill\_ready\\
+  burst\_done = refill\_fire AND refill\_last\\
+  release\_ok = refill\_complete\_next AND waiter\_state\_transferred}}
+  \vsp
+  \lead{Phải hạ \texttt{ready} hoặc chuyển yêu cầu sang chỗ lưu khác trước khi nhận. Độ rộng bộ đếm chọn theo số waiter tối đa và phải biểu diễn được trạng thái đầy, không chọn chỉ theo số MSHR.}
+  \note{Đây là đặc tả logic, không phải trích mã. \texttt{refill\_complete} là trạng thái được giữ sau khi nhận beat cuối và được xóa khi cấp entry mới, nhờ đó entry vẫn giải phóng được ở chu kỳ sau nếu việc chuyển waiter chưa xong tại beat cuối. Đây chính là chỗ width bộ đếm từng làm mất phản hồi trên trace tuần tự ở bản trước.}
+\end{frame}
+
+% ---------------------------------------------------------------- 37 store buffer + tests
+\begin{frame}
+  \framehead{Chương 6 · Kiểm thử}{Bảy demo, mười hai nhóm, một giới hạn chung}
+  \lead{Demo F kiểm ghi từng byte vào line có sẵn, demo G kiểm store miss rồi đọc lại; hai phép thử này phù hợp với byte-enable và write-allocate ở \texttt{cache\_pipeline}, trong khi \texttt{store\_buffer} vẫn chưa nối vào đường drain và chuyển tiếp đầy đủ.}
+  \vsp
+  \lead{Mười hai nhóm TC1--TC12 là kế hoạch, không phải mười hai bài đã chạy đạt. Bộ demo gồm bảy kịch bản và bộ trace chính gồm chín trace, phạm vi khác nhau nên không cộng thành một tỷ lệ đạt duy nhất.}
+  \vsp
+  \lead{Cả hai testbench giữ \texttt{cpu\_rsp\_ready} và \texttt{mem\_req\_ready} bằng 1 suốt lần chạy, nên mọi con số ở Chương 7 không phải bằng chứng cho hành vi khi phía nhận chặn.}
+  \note{Toàn bộ demo chạy 849 chu kỳ với 24 phản hồi, 14 yêu cầu bộ nhớ và 0 lỗi được báo, trên hình học 256 byte. Phép kiểm âm bằng \texttt{-DBREAK\_DATA} lật một bit dữ liệu và scoreboard bắt được, nên phép kiểm dữ liệu không phải loại luôn báo đạt. Các phép còn cần: nhiều store cùng từ trước load, mask chồng nhau, wrap-around buffer, store bị chặn khi phía dưới chưa ready, load trong lúc store chưa drain.}
+\end{frame}
+
+% ---------------------------------------------------------------- 38 method
+\begin{frame}
+  \framehead{Chương 6 · Đối chiếu}{Hai lớp không trộn, bảy checkpoint}
+  \lead{Phép đối chiếu chạy trên bảy chuỗi có hướng, mỗi chuỗi 16 yêu cầu, tổng 112 yêu cầu: năm kịch bản đăng ký trước và hai chuỗi đối chứng, mỗi đối chứng mang dự đoán ghi trong tệp trace trước khi chạy. Hai bên đọc cùng một tệp trace và phát một bản ghi mỗi yêu cầu cùng một sự kiện mỗi checkpoint.}
+  \vsp
+  \lead{Tương đương chức năng phải không có sai khác nào, gồm accounting, identity, data, status, ordering và phantom. Tương đương thời gian báo cáo riêng và không bao giờ đổi thành kết luận chức năng. Bảy checkpoint là arrival, accept, lookup, mshr, mem\_issue, refill và complete.}
+  \note{RTL được chạy ở hình học của mô hình vì hai máy khác hình học thì cùng một địa chỉ là hai dòng khác nhau, và phép so vô nghĩa trước khi nói tới thời gian. Một sai khác chức năng kết thúc kịch bản với kết luận SAI; sai khác thời gian thì không. Chuỗi đối chứng thêm sau khi thấy sai khác, dự đoán ghi vào tệp trước khi chạy.}
+\end{frame}
+
+% ---------------------------------------------------------------- 39 result 3/7
+\begin{frame}
+  \framehead{Chương 6 · Kết quả}{Ba đạt, bốn sai, tất cả ở trạng thái}
+  {\datatable
+  \begin{tabular}{@{}lcrr@{}}
+    \topr
+    Chuỗi & Chức năng & Mô hình & RTL \\
+    \midr
+    \texttt{exp002a} & \markyes\; đạt & 67 & 71 \\
+    \texttt{exp002b} & \markno\; sai trạng thái & 52 & 86 \\
+    \texttt{exp002c} & \markno\; sai trạng thái & 68 & 80 \\
+    \texttt{exp002d} & \markyes\; đạt & 105 & 106 \\
+    \texttt{exp002e} & \markno\; sai trạng thái & 90 & 136 \\
+    \texttt{exp002f} & \markyes\; đạt & 62 & 63 \\
+    \texttt{exp002g} & \markno\; sai trạng thái & 60 & 61 \\
+    \botr
+  \end{tabular}}\par
+  \vsp
+  \lead{Bốn sai khác đều ở \texttt{status} và chạy theo hai chiều ngược nhau: có nơi RTL gộp trong khi mô hình hit, có nơi mô hình gộp trong khi RTL hit. Accounting, identity, thứ tự và phantom đạt ở cả hai phía.}
+  \note{Cột mô hình lấy trường cycles trong summary\_model.json; cột RTL lấy sự kiện cuối trong events\_rtl.jsonl cộng một vì chỉ số trong tệp là 0-based. exp002f và exp002g được thêm sau khi thấy sai khác, mỗi chuỗi có dự đoán ghi trong tệp trước khi chạy. exp002g dự đoán sai, và chính cái sai đó chỉ ra lỗi early restart.}
+\end{frame}
+
+% ---------------------------------------------------------------- 40 cause 1
+\begin{frame}
+  \framehead{Chương 6 · Nguyên nhân thứ nhất}{Băng thông nạp lại}
+  \lead{Mô hình hoàn tất mỗi fill ở 20 chu kỳ sau miss và có thể chạy nhiều fill cùng lúc; RTL và testbench phát refill qua một kênh phản hồi, mỗi beat một word. Trong \texttt{exp002b}, các beat cuối của bốn fill đầu xuất hiện ở chu kỳ 21, 22, 23, 24 trong mô hình nhưng ở chu kỳ 22, 39, 56, 73 trong RTL.}
+  \vsp
+  \lead{Khoảng cách đúng 17 chu kỳ trong log RTL, tức 16 beat cộng một chu kỳ quay lại, khớp với hình học 16 từ mỗi line. Khác biệt này phù hợp với giả thuyết rằng mô hình không phản ánh cùng băng thông refill như RTL; chưa có can thiệp riêng để xác nhận đây là nguyên nhân của sai khác trạng thái.}
+  \note{Đây là nguyên nhân đọc từ kết quả và mã, không phải từ can thiệp. Nếu bị hỏi mô hình có đúng không: mô hình không có số hạng băng thông refill, nên nó cho rằng nhiều fill có thể xong song song. RTL tuần tự hóa 16 beat trên một kênh. Đây là giả thuyết, cần một lần chạy có băng thông refill mới xác nhận.}
+\end{frame}
+
+% ---------------------------------------------------------------- 41 cause 2 + exp002g
+\begin{frame}
+  \framehead{Chương 6 · Nguyên nhân thứ hai}{Thứ tự xung đột bank, lộ ra qua dự đoán sai}
+  \lead{Khi refill và tra cứu cùng nhắm một bank, mô hình hoãn fill một chu kỳ; RTL giữ bank bận trong suốt burst và trì hoãn tra cứu. Trong \texttt{exp002g}, mô hình so tag ở chu kỳ 9 và 11, trước khi fill hoàn tất ở chu kỳ 21, nên ghi nhận gộp; RTL trì hoãn tới chu kỳ 25 và 26, khi word đã về nên ghi nhận hit.}
+  \vsp
+  \lead{Đọc mã cho thấy mô hình không biến một request đã có word thành hit như RTL, tức lỗi phân loại early restart. Đây là chuỗi bằng chứng, không phải khẳng định nhân quả: dự đoán trong \texttt{exp002g} đã sai trước khi giải thích được hình thành, và chưa có can thiệp nào xác nhận.}
+  \note{Chuỗi bằng chứng: dự đoán ghi trước khi chạy, dự đoán sai, đọc mã, giả thuyết, rồi mới giải thích. Tệp trace không được sửa sau đó. Nguyên nhân thứ hai này cũng là một lỗi của mô hình chứ không phải của RTL, nên sửa mô hình trước rồi mới kết luận về RTL.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 7 ==
+% ---------------------------------------------------------------- 42 method
+\begin{frame}
+  \framehead{Chương 7 · Phương pháp}{Ba mốc thời gian, hai đại lượng không lẫn}
+  \lead{Ba mốc thời gian phải tách cho mỗi yêu cầu: \(a_i\) lúc xuất hiện ở phía phát, \(b_i\) lúc cache chấp nhận, \(c_i\) lúc phản hồi được tiêu thụ. Thời gian chờ là \(W_i = b_i - a_i\); thời gian phục vụ là \(L_{service,i} = c_i - b_i\); tổng là \(L_{response,i} = c_i - a_i\).}
+  \vsp
+  \lead{Tổng chu kỳ \(C\) đo từ đầu cửa sổ tới khi yêu cầu cuối hoàn tất; chu kỳ mỗi yêu cầu là \(C/N\), thông lượng hữu ích là \(N/C\). Báo cáo không bao giờ viết riêng chữ ``latency''; nó gọi tên \texttt{svc} hay \texttt{resp}.}
+  \note{\texttt{svc} và \texttt{resp} là hai số khác nhau cho cùng một yêu cầu. Không gọi C/N là độ trễ phục vụ trung bình. Nếu đo tại lúc response\_valid được tạo thay vì lúc handshake phản hồi thì phải dùng tên khác, hoặc nêu rõ giả định response\_ready luôn bằng 1. Tốc độ cải thiện giữa hai cấu hình là C_trước / C_sau.}
+\end{frame}
+
+% ---------------------------------------------------------------- 43 configs + workload
+\begin{frame}
+  \framehead{Chương 7 · Cấu hình và workload}{Chín trace, sáu cấu hình, một seed}
+  \lead{Chín trace, mỗi trace 256 yêu cầu; tám trace chỉ đọc và một trace trộn store/load; trace ngẫu nhiên dùng seed cố định 2506. Mô hình dùng cache 128 set, 4 way, dòng 64 byte, độ trễ miss 20 chu kỳ và tốc độ phát tối đa một yêu cầu mỗi chu kỳ.}
+  \vsp
+  \lead{Thang cấu hình C0 đến C5: chặn hoàn toàn; pipeline ba tầng một MSHR; bốn MSHR; thêm gộp miss; thêm replay; và thêm bốn bank cùng store buffer. Bước C4 sang C5 thay hai yếu tố cùng lúc, nên kết quả của bước đó chỉ quy cho cặp yếu tố, không quy riêng cho chia bank.}
+  \note{MLP là số entry MSHR đang chiếm dụng trung bình trên toàn khoảng đo, kể cả chu kỳ không có miss đang chờ, nên bị pha loãng bởi chu kỳ trống đầu và cuối. dep-limited phát theo khoảng cố định và không được điều khiển bởi phản hồi trước, nên là proxy arrival thưa, không phải mô phỏng phụ thuộc động. Mỗi cấu hình chạy một lần, không có ước lượng phương sai.}
+\end{frame}
+
+% ---------------------------------------------------------------- 44 ladder table
+\begin{frame}
+  \framehead{Chương 7 · Kết quả C0--C5}{Bốn điều, và chỉ bốn điều}
+  {\datatable
+  \begin{tabular}{@{}lrrrr@{}}
+    \topr
+    Cấu hình & \texttt{hot-word} & ck/yc & \texttt{random} & ck/yc \\
+    \midr
+    C0 & 532 & 2,08 & 5612 & 21,92 \\
+    C1 & 279 & 1,09 & 5613 & 21,93 \\
+    C2 & 276 & 1,08 & 1413 & 5,52 \\
+    C3 & 258 & 1,01 & 1413 & 5,52 \\
+    C4 & 258 & 1,01 & 1414 & 5,52 \\
+    C5 & 258 & 1,01 & 1393 & 5,44 \\
+    \botr
+  \end{tabular}}\par
+  \vsp
+  \lead{Trên \texttt{hot-word} pipeline một mình đã giúp, 532 xuống 279 chu kỳ. Trên \texttt{random} pipeline một mình không giúp, 5612 so với 5613. Tăng từ một lên bốn MSHR là bước duy nhất đổi mạnh, 21,93 xuống 5,52, tức 3,97 lần; gộp, replay và bốn bank gần như không đổi trên trace này.}
+  \note{Đây là bảng kết quả cốt lõi, giữ trong mạch chính. Chu kỳ mỗi yêu cầu giảm trong khi độ trễ phục vụ tăng là điều có thể xảy ra khi nhiều yêu cầu chồng lấp: C/N đo thông lượng, không đo độ trễ. Với trace ngắn khởi động lạnh, độ trễ phục vụ trung bình còn chịu ảnh hưởng của miss đầu và các waiter.}
+\end{frame}
+
+% ---------------------------------------------------------------- 45 ladder chart
+\begin{frame}
+  \framehead{Chương 7 · Thang cấu hình}{Cú nhảy nằm ở MSHR, không ở pipeline}
+  \begin{center}\includegraphics[width=0.60\textwidth]{figures/chart_ladder.pdf}\end{center}
+  \vsp
+  \lead{Hai cột đầu cao gần bằng nhau, rồi rơi mạnh ở C2 và phẳng tới C5: cú nhảy nằm ở MSHR, không ở pipeline.}
+  \note{Biểu đồ đọc từ results/cpi.json, chuỗi random, đơn vị chu kỳ trên yêu cầu. Đây là cùng dữ liệu với bảng trước, vẽ ra để thấy hình dạng. C0 là baseline của mô hình, không phải CPU một chu kỳ mỗi lệnh. C5 thay hai yếu tố nên chênh lệch nhỏ ở cột cuối không quy riêng cho bank.}
+\end{frame}
+
+% ---------------------------------------------------------------- 46 MSHR chart
+\begin{frame}
+  \framehead{Chương 7 · Quét MSHR}{Lợi ích giảm dần, rồi chạm trần}
+  \begin{center}\includegraphics[width=0.60\textwidth]{figures/chart_mshr.pdf}\end{center}
+  \vsp
+  \lead{Chu kỳ mỗi yêu cầu giảm 21,93 xuống 1,09 khi MSHR tăng từ 1 đến 32; MLP tăng 0,91 đến 19,88. Mức 32 gần trần do tốc độ phát và độ trễ 20 chu kỳ, không phải do thiếu MSHR.}
+  \note{Đây là quét một trục, không phải phân tích thành phần: nó không tách được phần nào của mức tăng đến từ giảm xung đột tra cứu và phần nào từ giữ thêm yêu cầu chờ. Quét không thử trên 32 entry, nên không khẳng định gì ở trên mức đó. Báo cáo dùng chữ "quét" thay vì "ablation" vì lý do đó.}
+\end{frame}
+
+% ---------------------------------------------------------------- 47 bank chart
+\begin{frame}
+  \framehead{Chương 7 · Quét bank}{Xung đột giảm, chu kỳ gần như đứng yên}
+  \begin{center}\includegraphics[width=0.60\textwidth]{figures/chart_bank.pdf}\end{center}
+  \vsp
+  \lead{Xung đột giảm 294 xuống 25 khi bank tăng 1 đến 8, nhưng chu kỳ mỗi yêu cầu gần như đứng yên, 5,52 xuống 5,44. Trên trace này xung đột không phải nút thắt; thời gian chờ chủ yếu là miss latency.}
+  \note{Kết quả này không nói gì về trace có bước nhảy gây alias như same-bank, nơi mọi truy cập rơi vào cùng một bank. Hai bảng quét MSHR và bank là hai thiết lập khác nhau, không nên so trực tiếp như một phép thử cùng baseline. Đơn vị: chu kỳ/yêu cầu bên trái, số xung đột bên phải.}
+\end{frame}
+
+% ---------------------------------------------------------------- 48 CPI
+\begin{frame}
+  \framehead{Chương 7 · Ước lượng CPI}{Ba thành phần, chỉ một từ mô hình}
+  \lead{Báo cáo không có CPI đo được, vì chưa có mô phỏng tích hợp CPU-cache và chưa có workload lệnh. CPI được tách ba thành phần: \(1 + f_{branch}\times 2 + f_{mem}\times(\text{chu kỳ/yêu cầu} - 1)\). Số hạng thứ ba lấy từ mô hình; hai số hạng đầu là giả định về lõi và bộ điều khiển.}
+  \vsp
+  \lead{Với tổ hợp cân bằng, CPI ước lượng giảm từ 7,58 ở C0 và C1 xuống 2,66 ở C2 đến C4, rồi 2,63 ở C5. Với tổ hợp nhiều load, con số tương ứng là 10,61 xuống 3,23 và 3,20; với nhiều nhánh là 6,73 xuống 2,63 và 2,61.}
+  \note{Ba giới hạn phải đọc cùng bảng: thành phần lệnh là giả định, không đo từ chương trình thật; phạt nhánh 2 chu kỳ ứng với chính sách chờ kết quả ở EX, còn bộ dự đoán nhánh sẽ hạ số hạng này; và phần lộ ra lấy từ mô hình nên kế thừa mọi giới hạn ở phần giới hạn thực nghiệm. CPI ở đây là ước lượng có ghi giả định, không phải CPI của một bộ xử lý đã đo.}
+\end{frame}
+
+% ---------------------------------------------------------------- 49 limits
+\begin{frame}
+  \framehead{Chương 7 · Giới hạn thực nghiệm}{Điều kết quả không nói}
+  \lead{Trace tổng hợp ngắn và phần lớn chỉ đọc, không đại diện cho chương trình thực, workload đa chương trình hay phân phối MLP của một CPU. Phép đối chiếu chỉ khớp mọi kiểm tra chức năng ở ba trong bảy chuỗi, và mỗi cấu hình chạy một lần nên không có ước lượng phương sai.}
+  \vsp
+  \lead{Chưa có thiết kế tích hợp CPU-cache nên không có CPI hay IPC đo được; nhiều tham số như độ trễ hit, độ trễ bộ nhớ, chính sách ghi và số cổng bank chưa cố định. Một cấu hình thay đồng thời nhiều trường không cho phép quy kết thay đổi cho một cơ chế, phạm vi đơn lõi không chứng minh coherence, và chưa tổng hợp phần cứng nên không có timing, diện tích hay năng lượng.}
+  \note{Chín giới hạn đầy đủ nằm trong báo cáo. Điểm cần nhấn trước lớp: không có con số nào ở Chương 7 là CPI của một CPU; chúng là chu kỳ của mô hình cache. Câu hỏi dễ bị hỏi: vì sao không chạy nhiều lần? Vì mô hình tất định với seed cố định; muốn ước lượng phương sai phải thêm nhiều seed hoặc nhiều workload, đó là việc tiếp theo.}
+\end{frame}
+
+% ---------------------------------------------------------------- 50 summary
+\begin{frame}
+  \framehead{Chương 7 · Tổng hợp}{Bốn quan sát, một giới hạn}
+  \lead{Bảng kết quả nói bốn điều. Trên \texttt{hot-word}, pipeline một mình đã giúp, 532 xuống 279 chu kỳ. Trên \texttt{random}, pipeline một mình không giúp, 5612 so với 5613. Tăng từ một lên bốn MSHR là bước duy nhất đổi mạnh, 21,93 xuống 5,52. Gộp, replay và bốn bank gần như không đổi trên trace này.}
+  \vsp
+  \lead{Chu kỳ mỗi yêu cầu giảm trong khi độ trễ phục vụ tăng là điều có thể xảy ra khi nhiều yêu cầu chồng lấp: \(C/N\) đo thông lượng, không đo độ trễ. Điều kiện tiên quyết vẫn là bảo toàn yêu cầu và dữ liệu qua refill, store, eviction và backpressure, và đây chính là phần còn hở.}
+  \note{Cả bốn quan sát này là của mô hình, không đại diện cho IPC hay chi phí vật lý. Khi bị hỏi vì sao gộp và bank không cải thiện trên random: trace này gần như không lặp dòng và xung đột bank chỉ chiếm phần nhỏ, nên không có gì để gộp và không có gì để phân xử. Kết quả trên các trace khác như line-burst và same-bank nằm trong báo cáo.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 8 ==
+% ---------------------------------------------------------------- 51 MSHR + bandwidth
+\begin{frame}
+  \framehead{Chương 8 · Bàn luận}{MSHR và băng thông phải được xét cùng nhau}
+  \lead{Tăng MSHR chỉ hữu ích khi có primary miss độc lập để phát và có băng thông để trả dữ liệu. Khi refill đã bão hòa, entry bổ sung chủ yếu giữ nhiều yêu cầu chờ hơn. Vì vậy cần đo thời gian giữ entry, mức đầy và băng thông từng đường thay vì chọn số MSHR từ riêng tham số độ trễ bộ nhớ.}
+  \vsp
+  \lead{Gộp chuyển chi phí từ primary entry sang waiter, đường phản hồi và bảo đảm thứ tự. Một lượng lớn waiter có thể làm một refill hoàn tất dữ liệu mà chưa giải phóng được toàn bộ trạng thái liên quan.}
+  \note{Chi phí của MSHR gồm lưu trạng thái, so khớp line, chọn entry và danh sách waiter. Tăng số entry làm các cấu trúc này lớn hơn, nhưng không có căn cứ để khẳng định tăng từ 8 lên 32 bắt buộc thêm một tầng pipeline hoặc làm diện tích toàn cache tăng bốn lần; những kết luận đó cần tổng hợp và phân tích timing.}
+\end{frame}
+
+% ---------------------------------------------------------------- 52 banking replay
+\begin{frame}
+  \framehead{Chương 8 · Banking và replay}{Cấu hình phải đi cùng ánh xạ và workload}
+  \lead{Kết quả quét bank cho thấy cấu hình bank phải đi cùng hàm ánh xạ và workload; chỉ tăng số bank không xử lý được mọi bước nhảy có alias. Một hệ có một arbiter và một đường phản hồi vẫn bị giới hạn bởi các tài nguyên chung đó.}
+  \vsp
+  \lead{Replay giúp một yêu cầu bị chặn rời đường hit, nhưng hiệu quả phụ thuộc cách chọn yêu cầu thử lại và khả năng gộp. Vì chưa có phân bố đuôi độ trễ, báo cáo không kết luận replay tốt hơn stall về độ trễ trường hợp xấu nhất.}
+  \note{Chuyển tiếp chỉ được dùng khi đã có đúng dữ liệu cần thiết. Với refill, có thể chuyển tiếp beat vừa về nếu giao thức cho phép, nhưng không chuyển tiếp được từ chưa nhận. Với store, có thể lấy byte từ buffer nếu xác định được store cũ gần nhất và dữ liệu đã sẵn sàng; nếu không, chờ là phương án đúng. Tốc độ không được đánh đổi bằng việc trả giá trị chưa xác định.}
+\end{frame}
+
+% ---------------------------------------------------------------- 53 metrics + completeness
+\begin{frame}
+  \framehead{Chương 8 · Ý nghĩa và mức hoàn thiện}{Hai câu hỏi khác nhau}
+  \lead{Chu kỳ mỗi yêu cầu và độ trễ phục vụ trả lời hai câu hỏi khác nhau. Trên \texttt{hot-word}, chu kỳ mỗi yêu cầu giảm từ 2,08 xuống 1,09 trong khi độ trễ phục vụ tăng từ 2,1 lên 3,1: pipeline nhận được nhiều yêu cầu hơn mỗi chu kỳ, nhưng mỗi yêu cầu đi qua nhiều tầng hơn.}
+  \vsp
+  \lead{Đóng góp chắc chắn của hồ sơ là mô tả bài toán, kiến trúc mục tiêu, kế hoạch kiểm thử và các bộ kết quả được ghi lại. Thiết kế chưa đủ bằng chứng để gọi là cache sản xuất: chưa có hợp đồng ngoại lệ và commit, chưa có write-back cho dirty victim, chưa có nhiều nguồn yêu cầu, chưa có đặc tính SRAM đích và chưa có kiểm chứng thứ tự bộ nhớ.}
+  \note{Để đánh giá kỹ thuật trả từ sớm, nên đo độ trễ của load phụ thuộc, phân bố thời gian đáp ứng và thời điểm từ tới hạn về. Để đánh giá một hệ xử lý, cần số lệnh hoàn tất, số chu kỳ và workload thực thi. Giữ các giới hạn này giúp đánh giá đúng một đồ án ở mức bộ điều khiển, thay vì gán thêm khả năng của các cache công nghiệp được tham khảo.}
+\end{frame}
+
+% ================================================================ CHƯƠNG 9 ==
+% ---------------------------------------------------------------- 54 goals
+\begin{frame}
+  \framehead{Chương 9 · Đối chiếu mục tiêu}{Cái gì đạt, cái gì còn hở}
+  \lead{Làm rõ cache pipeline đạt ở mức phân biệt độ trễ, khoảng cách khởi phát và thông lượng, nhưng chưa có timing vật lý của RTL. Phân tích xung đột tách hazard CPU khỏi tranh tài nguyên và trạng thái cache, nhưng chưa mô hình hóa toàn bộ CPU.}
+  \vsp
+  \lead{Đề xuất kiến trúc gồm pipeline, MSHR, gộp, replay, chia bank và hàng đợi phản hồi, nhưng store buffer, commit và dirty eviction cần hoàn thiện. Đánh giá định lượng có bảng C0--C5, quét MSHR và bank cùng ước lượng CPI có giả định, nhưng một lần chạy mỗi cấu hình và chưa phải CPI của CPU.}
+  \note{Kiểm tính đúng có bộ TC1--TC12, bảy kịch bản A--G và bảy chuỗi EXP-002, nhưng thiếu scoreboard đầy đủ cho store và còn bảy khiếm khuyết RTL. Hazard của pipeline và giới hạn của cache có quan hệ với nhau nhưng không phải cùng một vấn đề: chuyển tiếp, interlock và dự đoán nhánh xử lý phụ thuộc hoặc quyết định luồng lệnh; phân xử bank, MSHR và hàng đợi xử lý tài nguyên cache, miss đang chờ và thứ tự truy cập.}
+\end{frame}
+
+% ---------------------------------------------------------------- 55 limits
+\begin{frame}
+  \framehead{Chương 9 · Hạn chế}{Phần hở lớn nhất}
+  \lead{Chưa có bộ trace ứng dụng, nên chưa xác nhận được các mốc độ trễ, thời gian giữ MSHR, cửa sổ MLP và waveform trên workload thật. Phép kiểm store--load còn thiếu ca chồng lấn byte và ca store còn chờ; Python và RTL chưa tương đương mô hình refill, và hai bên cũng không tương đương theo chu kỳ.}
+  \vsp
+  \lead{Bảy khiếm khuyết RTL và bảy khiếm khuyết phép đo ở phụ lục là phần hở lớn nhất. Chúng không làm sai các bảng số liệu đã công bố, vì các bảng đó sinh từ mô hình và từ những đường mà testbench có chạm tới, nhưng chúng chặn việc gọi sản phẩm là đúng chức năng.}
+  \note{Store buffer, dirty eviction và phạm vi early restart cần bằng chứng riêng. Chưa có kết quả tổng hợp trên đích công nghệ nên không đánh giá được tần số, diện tích hay CPI/IPC. Điểm cần nhấn: công khai khiếm khuyết là một phần của kết quả, không phải phần bị giấu.}
+\end{frame}
+
+% ---------------------------------------------------------------- 56 future work
+\begin{frame}
+  \framehead{Chương 9 · Hướng phát triển}{Thứ tự việc tiếp theo}
+  \lead{Hướng phát triển theo thứ tự ưu tiên bắt đầu bằng việc đóng các khiếm khuyết bảo toàn giao dịch: mất phản hồi khi \texttt{cpu\_rsp\_ready} thấp, mất yêu cầu bộ nhớ khi \texttt{mem\_req\_ready} thấp, payload của replay và payload \texttt{post\_*} sau refill. Mỗi lần sửa phải có test tái hiện thất bại trước khi sửa.}
+  \vsp
+  \lead{Tiếp theo là chốt trạng thái của \texttt{store\_buffer}: hoặc thêm capacity, thời gian sống và commit, hoặc ép nó ở trạng thái mô tả chưa cài đặt. Sau đó là chốt chính sách ghi và dirty eviction, thử backpressure ngẫu nhiên và thời gian bộ nhớ biến thiên, rồi mới tổng hợp trên một đích cụ thể và tích hợp với lõi để đo CPI/IPC.}
+  \note{Đo riêng thời gian giữ MSHR, băng thông refill, độ trễ phục vụ và số lần thử lại; dùng cùng quy ước để đối chiếu Python với RTL, rồi thiết kế can thiệp cho các giả thuyết từ exp002b đến exp002g. Coherence và QoS đa lõi là bước mở rộng sau đó.}
+\end{frame}
+
+% ---------------------------------------------------------------- 57 references
+\begin{frame}
+  \framehead{Tài liệu tham khảo}{Năm nguồn chính}
+  {\fontsize{12}{16}\selectfont
+  [1] D. Patterson, J. Hennessy. \emph{Computer Organization and Design, RISC-V Edition}. 2021.\par\vspace{1.6mm}
+  [6] J. Tuck, L. Ceze, J. Torrellas. \emph{Scalable Cache Miss Handling for High MLP}. MICRO 2006.\par\vspace{1.6mm}
+  [7] N. Jouppi. \emph{Improving Direct-Mapped Cache Performance}. ISCA 1990.\par\vspace{1.6mm}
+  [10] C. Fuguet. \emph{HPDcache}. CF 2023.\par\vspace{1.6mm}
+  [13] M. Vemmou, A. Daglis. \emph{MORIA: Mining the Cache for Miss Parallelism}. MICRO 2026.\par}
+  \note{Báo cáo có mười chín nguồn [1]--[19], gồm RISC-V memory model, MiCache, NBCache, S-MSHR và các công trình QoS như Valsan, Sullivan, MemGuard. Nguồn [19] là mã nguồn và bản ghi của chính dự án, không phải ấn phẩm độc lập. Danh sách đầy đủ nằm ở cuối báo cáo.}
+\end{frame}
+
+% ================================================================ DỰ PHÒNG ==
+% ---------------------------------------------------------------- 58 defects
+\begin{frame}
+  \framehead{Dự phòng · Khiếm khuyết}{Bảy khiếm khuyết RTL đã biết}
+  {\datatable
+  \begin{tabular}{@{}lll@{}}
+    \topr
+    Mã & Hiện tượng ngắn & Vị trí \\
+    \midr
+    R1 & mất phản hồi khi \texttt{cpu\_rsp\_ready} thấp & \texttt{cache\_top:287} \\
+    R2 & mất yêu cầu khi \texttt{mem\_req\_ready} thấp & \texttt{cache\_top:260} \\
+    R3 & store gộp mất dữ liệu & \texttt{mshr\_ctrl:160} \\
+    R4 & replay mất payload & \texttt{cache\_top:330} \\
+    R5 & store rồi load đọc giá trị cũ & \texttt{cache\_pipe:224} \\
+    R6 & \texttt{post\_*} dùng \texttt{refill\_idx} cấp lại & \texttt{cache\_top:255} \\
+    R7 & dirty không có ghi trả & \texttt{cache\_pipe:274} \\
+    \botr
+  \end{tabular}}\par
+  \note{Bảy khiếm khuyết phép đo M1--M7 và các khiếm khuyết comparator C1--C6 nằm trong phụ lục báo cáo. Mức P1 nghĩa là mất giao dịch hoặc trả sai dữ liệu trên một giao diện thiết kế đã công bố. Không khiếm khuyết nào đã được sửa; đây là lý do báo cáo không tuyên bố cache đúng chức năng.}
+\end{frame}
+
+% ---------------------------------------------------------------- 59 checkpoints
+\begin{frame}
+  \framehead{Dự phòng · Đối chiếu}{Bảy checkpoint}
+  {\datatable
+  \begin{tabular}{@{}p{0.26\textwidth}p{0.62\textwidth}@{}}
+    \topr
+    Checkpoint & Phát ra khi \\
+    \midr
+    \texttt{arrival} & khối workload đưa yêu cầu ra \\
+    \texttt{accept} & bộ điều khiển nhận vào tầng một \\
+    \texttt{lookup} & so tag xong, chọn bank \\
+    \texttt{mshr} & cấp phát, gộp, hoặc từ chối \\
+    \texttt{mem\_issue} & yêu cầu bộ nhớ rời bộ điều khiển \\
+    \texttt{refill} & ghi dữ liệu vào mảng \\
+    \texttt{complete} & phản hồi rời bộ điều khiển \\
+    \botr
+  \end{tabular}}\par
+  \note{Đây là bảy checkpoint dùng trong events\_model.jsonl và events\_rtl.jsonl. Mỗi sự kiện mang request\_id, cycle và trạng thái tại checkpoint. Bộ so sánh ghép hai phía theo request\_id và loại sự kiện, rồi báo sai khác đầu tiên.}
+\end{frame}
+
+% ---------------------------------------------------------------- 60 offsets
+\begin{frame}
+  \framehead{Dự phòng · Đối chiếu}{Lệch theo từng checkpoint}
+  {\datatable
+  \begin{tabular}{@{}lrrrr@{}}
+    \topr
+    Chuỗi & accept & lookup & refill & complete \\
+    \midr
+    \texttt{exp002a} & 9/16 & 0/16 & 0/3 & 0/16 \\
+    \texttt{exp002d} & 16/16 & 0/16 & 0/2 & 4/16 \\
+    \texttt{exp002f} & 16/16 & 0/16 & 0/1 & 0/16 \\
+    \texttt{exp002g} & 14/16 & 0/16 & 0/1 & 0/16 \\
+    \botr
+  \end{tabular}}\par
+  \vsp
+  \lead{Số dạng trùng trên tổng số sự kiện được so. Cột lookup luôn khác vì mô hình đọc mảng trong chu kỳ chấp nhận còn RTL đăng ký hai tầng, nên so tag chậm đúng một chu kỳ ở nơi không stall.}
+  \note{Đây là tương đương thời gian, báo cáo riêng và không đổi thành kết luận chức năng. Nơi có stall, toàn bộ phần sau dịch theo stall; độ lệch tra cứu muộn lên tới 10 chu kỳ ở exp002a, 29 ở exp002b, 12 ở exp002c, 30 ở exp002e và 16 ở exp002g. Hai đại lượng svc và resp khác nhau: svc tính từ lúc nhận, resp tính từ lúc yêu cầu sẵn sàng, gồm cả xếp hàng.}
+\end{frame}
+
+\end{document}

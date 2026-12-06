@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "requests": 900,
+  "responses": 900,
+  "response_cycles": 13996,
+  "drain_cycles": 13997,
+  "memory_reads": 649,
+  "memory_writes": 261,
+  "hits": 228,
+  "merges": 23,
+  "retries": 605,
+  "bank_stalls": 230,
+  "max_mshr": 4,
+  "mshr_occupied_cycles": 17867,
+  "mean_wait": 6171.787777777778,
+  "mean_service": 487.9244444444444,
+  "mean_response": 6659.712222222222,
+  "transactions_sha256": "38c7f1616678e6f4116a7cb324ef4e7fb5e70e17e4ddf995e8068672d35a005f",
+  "name": "mixed-7"
+}

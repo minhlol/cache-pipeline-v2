@@ -1,0 +1,20 @@
+{
+  "verified_at": "2026-12-06T04:35:35.865124+00:00",
+  "html_sha256": "1dee33102bc58440b1dc570029ea50a8343807ca16c221e916c06237201c486e",
+  "passed": true,
+  "browser": "150.0.7871.100",
+  "offline": true,
+  "checks": [
+    "chuoi-hazard: forwarding=0, step + final registers",
+    "chuoi-hazard: forwarding=1, step + final registers",
+    "tong-mang: forwarding=0, step + final registers",
+    "tong-mang: forwarding=1, step + final registers",
+    "ghi-tung-byte: forwarding=0, step + final registers",
+    "ghi-tung-byte: forwarding=1, step + final registers",
+    "load-use / flush event navigation + playback",
+    "four benchmark charts, eleven rows, CSV download",
+    "verification provenance + JSON download",
+    "390px mobile layout without page overflow"
+  ],
+  "console_errors": []
+}
