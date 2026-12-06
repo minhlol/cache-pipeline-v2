@@ -3,6 +3,9 @@
 *.log
 *.toc
 *.out
+*.nav
+*.snm
+*.vrb
 *.lof
 *.lot
 *.fls

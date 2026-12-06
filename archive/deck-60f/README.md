@@ -8,6 +8,8 @@ for traceability, not as a description of the current product.
 - `make_charts.py` — the three result charts in `figures/`, read from that generation's
   `results/*.json`.
 - `talk-page-01.png` … `talk-page-60.png` — rendered pages.
+- `figures/` — the three result charts plus the four report figures, so the deck builds
+  from this folder on its own: `powershell -NoProfile -File build.ps1`.
 - `archive/talk-v2-24f.tex` — the 24-frame deck this one replaced.
 - `DECK-README.md`, `design-philosophy.md`, `demo-runbook.md` — the notes that shipped with it.
 
