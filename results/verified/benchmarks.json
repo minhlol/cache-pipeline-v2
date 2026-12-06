@@ -2,9 +2,9 @@
   "simulator": "Icarus Verilog version 14.0 (devel) ()",
   "source": "measured RTL",
   "fingerprint": {
-    "sha256": "2f260f2f8d7b3b7aa9971f78da4808df8bf1de6cc5bf70158270de480dd60c29",
+    "sha256": "9b088272edb78722d55ecd14cf21fb89ab0d60ccead5eddc7ec25be1f46e32bc",
     "files": {
-      "model/rv32_reference.py": "19eae822f3154b7cba99b524677a44d5047f287c04d7cbeb879a9862d556287a",
+      "model/rv32_reference.py": "50b071510e4e62538c46a18d2f9df8824de502a25f012d11d498061f177794a3",
       "programs/chuoi-hazard.s": "18cfa585d5c89d00e8f699dc1136fdc3f53deeb5e726e9fc94c36b561a06baa4",
       "programs/ghi-tung-byte.s": "76c4bac5ac1ea2c59906ba42d52e07e09fcc49ef279aaa29b3aadeb48b62472c",
       "programs/tong-mang.s": "318298459c5381d6e5cef6e45f2f7104903b20ec628ad2c5148ae9bc0e72f65a",

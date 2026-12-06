@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 
 MASK = 0xFFFFFFFF
+EBREAK = 0x00100073
+ROM_WORDS = 4096
 
 
 def signed(x, bits=32):
@@ -189,11 +191,18 @@ def execute(code, max_steps=100000):
     commits = []
     cause = 0
     read = lambda a: mem.get(a, a ^ 0xA5A5A5E5)
+    # Mirror the instruction ROM the testbench builds: every word past the program is
+    # EBREAK, so a program without a terminator stops there instead of running off.
+    rom = code + [EBREAK] * max(0, ROM_WORDS - len(code))
     for step in range(max_steps):
-        if pc & 3 or not 0 <= pc // 4 < len(code):
+        if pc & 3:
             cause = 1
             break
-        ins = code[pc // 4]
+        if pc // 4 >= ROM_WORDS:
+            # Beyond the ROM the testbench presents 0xffffffff, an illegal instruction.
+            cause = 2
+            break
+        ins = rom[pc // 4]
         op = ins & 127
         rd = (ins >> 7) & 31
         f3 = (ins >> 12) & 7
@@ -207,7 +216,7 @@ def execute(code, max_steps=100000):
         next_pc = pc + 4
         error = 0
         immediate = signed(ins >> 20, 12)
-        if ins == 0x00100073:
+        if ins == EBREAK:
             break
         if op == 0x37:
             v = ins & 0xFFFFF000
