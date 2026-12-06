@@ -15,8 +15,8 @@ texput.log
 
 # Pandoc writes the .tex next to the PDF it came from; the Markdown is the source.
 report-final/*.tex
-# The arxiv style is regenerated on demand; only the submitted PDF is tracked.
-report-final/REPORT-FINAL-VI-ARXIV.pdf
+# Only the submitted PDF is tracked; the alternate style is regenerated on demand.
+report-final/REPORT-FINAL-VI-APA.pdf
 # Figure renders for a quick look; the PDFs are the deliverable.
 figures/current/*.png
 

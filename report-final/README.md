@@ -6,12 +6,14 @@ so edit the script, not the generated file, when a number or paragraph must chan
 
 ```powershell
 powershell -NoProfile -File report-final\build_report.ps1
-powershell -NoProfile -File report-final\build_report.ps1 -Style arxiv
+powershell -NoProfile -File report-final\build_report.ps1 -Style apa
 ```
 
-`-Style apa` (the default) writes `REPORT-FINAL-VI.pdf` at 12 pt, 1.5 line spacing, 1 inch margins
-(A4), black links. That is the submission. `-Style arxiv` writes `REPORT-FINAL-VI-ARXIV.pdf` at
-11 pt, single spacing, coloured links, for reading on screen.
+The default is the **arXiv format**, and it writes the submission `REPORT-FINAL-VI.pdf`: 11 pt,
+single spacing, coloured links, 1 inch margins (A4). `-Style apa` writes the alternate
+`REPORT-FINAL-VI-APA.pdf` at 12 pt with 1.5 line spacing and black links, for a course that
+asks for APA page format. The plain name always holds the submitted style, so the two never
+overwrite each other.
 
 ## What the script does
 
@@ -42,8 +44,9 @@ Exit code 0 means every check above held.
 ## Current output
 
 Both styles build with no LaTeX error, no undefined reference, no missing glyph and no overfull
-line above 3 pt. The APA build is 8 pages, which is short because it is a product report, not the
-archived theory report; that one is preserved in [../archive/v1/report-final/](../archive/v1/report-final/).
+line above 3 pt. The arXiv build is 6 pages and the APA build 8, which is short because this is a
+product report, not the archived theory report; that one is preserved in
+[../archive/v1/report-final/](../archive/v1/report-final/).
 
-Only `REPORT-FINAL-VI.pdf`, this readme and the build script belong in version control. The `.tex`,
-`.aux`, `.log` and `.toc` are ignored; the `-Style arxiv` PDF is regenerated on demand.
+Only `REPORT-FINAL-VI.pdf` (arXiv), this readme and the build script belong in version control. The
+`.tex`, `.aux`, `.log` and `.toc` are ignored, and the APA PDF is regenerated on demand.

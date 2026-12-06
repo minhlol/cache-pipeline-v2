@@ -9,8 +9,8 @@ Sản phẩm và báo cáo được đóng băng tại commit tạo tag `v2.0-fi
 | Fingerprint nguồn | `8c24f78d48a4ba6db5114ac019cdb4595c7bcfaf8126ed2cdeee6263bddf97bb` |
 | Thời điểm kiểm chứng (UTC) | `2026-12-06T16:59:38.213186+00:00` |
 | Kết quả kiểm thử | 64/64 ca (30 cache, 26 CPU, 8 oracle) |
-| Báo cáo nộp | `REPORT-VI.md`, PDF `report-final/REPORT-FINAL-VI.pdf` (8 trang) |
-| Bản đọc màn hình | `report-final/REPORT-FINAL-VI-ARXIV.pdf` (6 trang, sinh bằng `-Style arxiv`) |
+| Báo cáo nộp | `REPORT-VI.md`, PDF định dạng arXiv `report-final/REPORT-FINAL-VI.pdf` (6 trang) |
+| Bản APA (thay thế) | `report-final/REPORT-FINAL-VI-APA.pdf` (8 trang, sinh bằng `-Style apa`) |
 | Môi trường đã chạy | Linux: Python 3.12.16, Icarus 13.0 · Windows: Python 3.14.0, Icarus 14.0 |
 
 ## Xác minh lại bản đóng băng

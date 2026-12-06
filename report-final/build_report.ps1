@@ -1,21 +1,24 @@
 # Build the submitted PDF from ../REPORT-VI.md.
 #   powershell -NoProfile -File report-final\build_report.ps1
-#   powershell -NoProfile -File report-final\build_report.ps1 -Style arxiv
+#   powershell -NoProfile -File report-final\build_report.ps1 -Style apa
 # Exit code 0 means every gate passed and the PDF exists.
 #
-# apa:   12 pt, 1.5 line spacing, 2.5 cm margins, black links. The submission.
-# arxiv: 11 pt, single spacing, coloured links, for on-screen reading.
+# arxiv: 11 pt, single spacing, coloured links. The submitted format.
+# apa:   12 pt, 1.5 line spacing, black links. The alternate, for a course that asks
+#        for APA page format.
 
 param(
     [ValidateSet('arxiv', 'apa')]
-    [string]$Style = 'apa'
+    [string]$Style = 'arxiv'
 )
 
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $root 'REPORT-VI.md'
-$job = if ($Style -eq 'arxiv') { 'REPORT-FINAL-VI-ARXIV' } else { 'REPORT-FINAL-VI' }
+# The submitted PDF keeps the plain name, whichever style builds it. The non-default
+# style carries its own suffix so the two never overwrite each other.
+$job = if ($Style -eq 'apa') { 'REPORT-FINAL-VI-APA' } else { 'REPORT-FINAL-VI' }
 $tex = Join-Path $PSScriptRoot ($job + '.tex')
 $log = Join-Path $PSScriptRoot ($job + '.log')
 $pdf = Join-Path $PSScriptRoot ($job + '.pdf')
@@ -74,11 +77,11 @@ try {
         '-V', 'monofontoptions=Scale=0.78',
         '-V', 'lang=vi'
     )
-    if ($Style -eq 'arxiv') {
-        $styleArgs += @('-V', 'fontsize=11pt', '-V', 'linestretch=1', '-V', 'colorlinks=true')
+    if ($Style -eq 'apa') {
+        $styleArgs += @('-V', 'fontsize=12pt', '-V', 'linestretch=1.5')
     }
     else {
-        $styleArgs += @('-V', 'fontsize=12pt', '-V', 'linestretch=1.5')
+        $styleArgs += @('-V', 'fontsize=11pt', '-V', 'linestretch=1', '-V', 'colorlinks=true')
     }
 
     # Tables carry eight numeric columns; at 12 pt they overrun the measure, so set them a
