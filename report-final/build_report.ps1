@@ -89,7 +89,7 @@ try {
         '-V', 'lang=vi'
     )
     if ($Style -eq 'apa') {
-        $styleArgs += @('-V', 'fontsize=12pt', '-V', 'linestretch=1.5')
+        $styleArgs += @('-V', 'fontsize=12pt', '-V', 'linestretch=2')
     }
     else {
         $styleArgs += @('-V', 'fontsize=11pt', '-V', 'linestretch=1', '-V', 'colorlinks=true')

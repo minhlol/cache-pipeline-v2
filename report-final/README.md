@@ -11,7 +11,7 @@ powershell -NoProfile -File report-final\build_report.ps1 -Style apa
 
 The default is the **arXiv format**, and it writes the submission `REPORT-FINAL-VI.pdf`: 11 pt,
 single spacing, coloured links, 1 inch margins (A4). `-Style apa` writes the alternate
-`REPORT-FINAL-VI-APA.pdf` at 12 pt with 1.5 line spacing and black links, for a course that
+`REPORT-FINAL-VI-APA.pdf` at 12 pt with double line spacing and black links, for a course that
 asks for APA page format. The plain name always holds the submitted style, so the two never
 overwrite each other.
 
@@ -44,7 +44,7 @@ Exit code 0 means every check above held.
 ## Current output
 
 Both styles build with no LaTeX error, no undefined reference, no missing glyph and no overfull
-line above 3 pt. The arXiv build is 6 pages and the APA build 8, which is short because this is a
+line above 3 pt. The arXiv build is 9 pages and the APA build 16, which is short because this is a
 product report, not the archived theory report; that one is preserved in
 [../archive/v1/report-final/](../archive/v1/report-final/).
 
