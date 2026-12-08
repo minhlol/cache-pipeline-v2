@@ -4178,7 +4178,7 @@ Found and reported 0 problems.
         1   $paramod\bank_arbiter\BANKS=s32'00000000000000000000000000000100
 
 Warnings: 31 unique messages, 62 total
-End of script. Logfile hash: 9fdbc7ebf6, time: 1.98s, user: 1.98s, system: 0.00s
+End of script. Logfile hash: 9fdbc7ebf6, time: <elapsed>
 Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
-Time spent: 16% 1x proc_mux (0 sec), 16% 4x opt_expr (0 sec), ...
+Time spent: <elapsed>
 

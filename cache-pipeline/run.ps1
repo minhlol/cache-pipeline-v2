@@ -270,6 +270,12 @@ function Step-Yosys {
     $log = (& $runner.Command @arguments 2>&1 | Out-String)
     $code = $LASTEXITCODE
     $ErrorActionPreference = $previous
+
+    # Yosys reports its own wall-clock time in the trailer. Dropping it keeps the log as
+    # evidence while letting a rerun produce the same file, so a rebuild is not a diff.
+    $log = [regex]::Replace($log, 'time: [0-9.]+s, user: [0-9.]+s, system: [0-9.]+s',
+                            'time: <elapsed>')
+    $log = [regex]::Replace($log, '(?m)^Time spent:.*$', 'Time spent: <elapsed>')
     Set-Content -Path $logPath -Value $log -Encoding UTF8
 
     $version = 'unknown'
