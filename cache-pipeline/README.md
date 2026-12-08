@@ -34,6 +34,7 @@ The large geometry is selected with `-DLARGE_GEOM` at compile time. Both sides m
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 lint
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 sim pipeline
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 yosys
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 model
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 demo
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 traces
@@ -42,11 +43,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 numbers
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 all
 ```
 
+The deck is rebuilt from those artifacts with one command, which reruns the suites,
+regenerates every figure and table, and runs XeLaTeX twice.
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build_slides.ps1
+```
+
 Exit codes. 0 means every stage ran and passed. 2 means a stage is not implemented. 3 means a stage is blocked by a missing input or missing tool. Anything else is a test failure, and the failing case name is on the last line of the log.
 
 ## Toolchain
 
-This machine has no Verilator, no Yosys binary and no make. The package uses what is present.
+This machine has no Verilator, no native Yosys binary and no make. Yosys is available as `yowasp-yosys`, which `run.ps1 yosys` resolves from PATH, then from the Python 3.14 user scripts directory, then as `python -m yowasp_yosys`. The package uses what is present.
 
 | Report appendix | Here | Why |
 | --- | --- | --- |

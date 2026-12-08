@@ -53,6 +53,7 @@ module cache_pipeline #(
     // bank arbitration, lookup reads the data array only on lk_grant
     input  logic              lk_grant,
     output logic [7:0]        lk_bank_o,
+    output logic              lk_want,
 
     // dirty victim leaves through here before its way is reused
     output logic                  wb_valid,
@@ -178,16 +179,10 @@ module cache_pipeline #(
     always_comb begin
         rset        = 0;
         rway        = -1;
-        rword       = 0;
-        rword_found = 1'b0;
+        rword       = rf_word;
+        rword_found = rf_valid;
         if (rf_valid) begin
             rset = set_of(rf_line);
-            for (int i = 0; i < LINE_WORDS; i++) begin
-                if (!rword_found && rf_word[i]) begin
-                    rword       = i;
-                    rword_found = 1'b1;
-                end
-            end
             for (int w = 0; w < WAYS; w++) begin
                 if (rway < 0 && wb_pending && (rset*WAYS+w) == cur_way && cur_line == rf_line)
                     rway = rset*WAYS+w;
@@ -220,6 +215,9 @@ module cache_pipeline #(
 
     assign bank_sel  = s1_valid ? (s1_word % BANKS) : (aword % BANKS);
     assign lk_bank_o = bank_sel;
+    // The request stands until the bank is granted. Feeding lk_grant back into the
+    // request would close a combinational loop through the arbiter.
+    assign lk_want   = s1_valid && s1_hit;
 
     assign s1_done   = s1_valid && (!s1_hit || lk_grant) && (!res_valid || res_ready);
     assign lk_ready  = rst_n && (!s1_valid || s1_done);
@@ -373,7 +371,7 @@ module cache_pipeline #(
                     res_rdata   <= '0;
                     miss_valid  <= 1'b1;
                     miss_line   <= s1_line;
-                    miss_word   <= ONE << s1_word;
+                    miss_word   <= s1_word;
                 end
                 res_valid <= 1'b1;
                 res_id    <= s1_id;

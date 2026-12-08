@@ -1,0 +1,41 @@
+{
+  "suites": [
+    {
+      "suite": "tb_pipeline",
+      "what": "cache_pipeline: lookup, per-word valid, byte write, refill reservation",
+      "cases": 8,
+      "passed": true
+    },
+    {
+      "suite": "tb_mshr",
+      "what": "mshr_controller: alloc, merge, waiter words, last-beat release",
+      "cases": 6,
+      "passed": true
+    },
+    {
+      "suite": "tb_arbiter",
+      "what": "bank_arbiter: one grant per bank, no starvation",
+      "cases": 4,
+      "passed": true
+    },
+    {
+      "suite": "tb_replay",
+      "what": "replay_queue: full, simultaneous push and pop, wrap",
+      "cases": 4,
+      "passed": true
+    },
+    {
+      "suite": "tb_storebuf",
+      "what": "store_buffer: byte forwarding, drain, squash",
+      "cases": 6,
+      "passed": true
+    },
+    {
+      "suite": "tb_top",
+      "what": "cache_top end to end against a reference memory",
+      "cases": 10,
+      "passed": true
+    }
+  ],
+  "cases": 38
+}

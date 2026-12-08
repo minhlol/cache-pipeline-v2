@@ -40,6 +40,7 @@ module store_buffer #(
     output logic [ADDR_W-1:0] drain_addr,
     output logic [DATA_W-1:0] drain_data,
     output logic [3:0]        drain_mask,
+    output logic [ID_W-1:0]   drain_id,
 
     output logic [7:0]        count_o
 );
@@ -70,6 +71,7 @@ module store_buffer #(
     assign drain_addr  = addr_q[0];
     assign drain_data  = data_q[0];
     assign drain_mask  = mask_q[0];
+    assign drain_id    = id_q[0];
     assign drain_fire  = drain_valid && drain_ready;
 
     // A drain this cycle frees a slot, so a push into a full buffer still lands.
@@ -80,7 +82,7 @@ module store_buffer #(
     function automatic logic age_younger(input logic [AGE_W-1:0] a, input logic [AGE_W-1:0] b);
         logic [AGE_W-1:0] delta;
         delta = a - b;
-        return $signed(delta) > 0;
+        age_younger = ((delta >> (AGE_W - 1)) == {AGE_W{1'b0}}) && (delta != {AGE_W{1'b0}});
     endfunction
 
     // The drained entry leaves before the squash looks at it, so one edge never
@@ -120,6 +122,8 @@ module store_buffer #(
         probe_cover = 1'b0;
         probe_rdata = '0;
         covered     = '0;
+        found       = 1'b0;
+        best_age    = '0;
 
         for (int e = 0; e < DEPTH; e++) begin
             word_hit[e] = (e < int'(count_q))

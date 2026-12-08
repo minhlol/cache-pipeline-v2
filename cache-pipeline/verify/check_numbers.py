@@ -20,8 +20,9 @@ Exit codes: 0 every check ran and passed, 1 a check failed, 3 an input artifact
 is missing, which blocks the stage rather than passing it.
 
 ``--self-test`` builds throwaway results directories under ``build/`` and
-proves the checker rejects a stale artifact, rejects a broken identity, and
-still accepts a clean set. It needs no real model output.
+proves the checker rejects a stale artifact, rejects a broken identity, rejects
+an RTL row whose responses do not match its requests, and still accepts a clean
+set. It needs no real model output.
 """
 
 import argparse
@@ -69,6 +70,8 @@ KEY_ALIASES = {
     'responses': ('responses', 'response', 'rsp', 'rsps', 'n_responses', 'responses_total', 'rsp_count'),
     'memory_requests': ('memory_requests', 'mem_requests', 'mem_req', 'memory_request', 'mem_reqs',
                         'n_mem_requests', 'memory_requests_total'),
+    'mem_reads': ('mem_reads', 'memory_reads', 'mem_read'),
+    'mem_writes': ('mem_writes', 'memory_writes', 'mem_write'),
     'duplicate': ('duplicate', 'duplicates', 'dup', 'dups', 'duplicate_responses', 'dup_count'),
     'lost': ('lost', 'lost_responses', 'missing', 'missing_responses', 'lost_count'),
     'cycles': ('cycles', 'total_cycles', 'n_cycles', 'cycle_count'),
@@ -227,10 +230,17 @@ def load_csv(root, path):
         raise CheckFailure('{0}: no data lines'.format(rel_path(root, path)))
     header = next(csv.reader([lines[0]]))
     known = canon_keys(header)
-    for needed in ('requests', 'responses', 'memory_requests', 'duplicate', 'lost'):
+    # A trace CSV may report reads and writes separately; their sum is the number of
+    # memory transactions, which is what the hot-word invariant is stated against.
+    derive_mem = ('memory_requests' not in known and 'mem_reads' in known
+                  and 'mem_writes' in known)
+    for needed in ('requests', 'responses', 'duplicate', 'lost'):
         if needed not in known:
             raise CheckFailure('{0}: missing column {1} (header: {2})'.format(
                 rel_path(root, path), needed, ', '.join(header)))
+    if not derive_mem and 'memory_requests' not in known:
+        raise CheckFailure('{0}: missing column memory_requests (header: {1})'.format(
+            rel_path(root, path), ', '.join(header)))
     label_column = None
     for raw in header:
         if norm(raw) in ('trace', 'name', 'case', 'test'):
@@ -244,7 +254,18 @@ def load_csv(root, path):
         label = rel_path(root, path)
         if label_column and record.get(label_column, '').strip():
             label = '{0}:{1}'.format(label, record[label_column].strip())
-        entries.append((label, canon(record)))
+        values = canon(record)
+        if derive_mem:
+            reads = number(values.get('mem_reads')) or 0
+            writes = number(values.get('mem_writes')) or 0
+            values['memory_requests'] = reads + writes
+        # A blank or non-numeric cell would otherwise slip past the per-trace
+        # checks by reading as None, so the row is refused here instead.
+        blank = [key for key in ('requests', 'responses', 'memory_requests', 'duplicate', 'lost')
+                 if number(values.get(key)) is None]
+        if blank:
+            raise CheckFailure('{0}: {1} is missing or not a number'.format(label, ', '.join(blank)))
+        entries.append((label, values))
     if not entries:
         raise CheckFailure('{0}: no data rows'.format(rel_path(root, path)))
     return entries
@@ -540,7 +561,7 @@ def _fixture_trace(requests, cycles, memory_requests, hits, misses, wait, servic
     }
 
 
-def _build_fixture(root, broken_identity=False):
+def _build_fixture(root, broken_identity=False, broken_rtl=False):
     """Write a small but complete artifact set under root."""
     root = Path(root)
     for sub in ('model', 'rtl', 'demo', 'tests', 'results/model', 'results/rtl'):
@@ -584,6 +605,11 @@ def _build_fixture(root, broken_identity=False):
         'hot-word,256,256,1,0,0,1024,4.0,255,1,{0},{1},{2}'.format(wait, service, good),
         'sequential,256,256,16,0,0,4096,16.0,240,16,{0},{1},{2}'.format(wait, service, good),
     ]
+    if broken_rtl:
+        # The RTL row keeps a whole number of requests but drops one response,
+        # which is a lost response the model trace does not show.
+        rows[1] = 'sequential,256,255,16,0,0,4096,16.0,240,16,{0},{1},{2}'.format(
+            wait, service, good)
     (root / 'results' / 'rtl' / 'hot-word.csv').write_text(
         header + '\n' + rows[0] + '\n', encoding='utf-8')
     (root / 'results' / 'rtl' / 'sequential.csv').write_text(
@@ -610,12 +636,15 @@ def self_test():
         ('clean', {}, 0, None),
         ('stale', {'stale': True}, 1, 'STALE'),
         ('broken-identity', {'broken_identity': True}, 1, 'response-identity'),
+        ('broken-rtl', {'broken_rtl': True}, 1, 'sequential.csv'),
     )
     failures = []
     for name, options, expected_code, marker in cases:
         folder = Path(tempfile.mkdtemp(prefix='check_numbers_' + name + '_', dir=str(build)))
         try:
-            _build_fixture(folder, broken_identity=options.get('broken_identity', False))
+            _build_fixture(folder,
+                           broken_identity=options.get('broken_identity', False),
+                           broken_rtl=options.get('broken_rtl', False))
             _stamp(folder, stale=options.get('stale', False))
             print('--- self-test {0}: {1}'.format(name, rel_path(package, folder)), flush=True)
             code, report = check(folder, folder / 'results')

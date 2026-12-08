@@ -61,7 +61,7 @@ module replay_queue #(
     assign q_id    = m_id[head];
 
     function automatic logic [PTR_W-1:0] next_ptr(input logic [PTR_W-1:0] p);
-        return (p == (DEPTH - 1)) ? '0 : p + 1'b1;
+        next_ptr = (p == (DEPTH - 1)) ? {PTR_W{1'b0}} : p + 1'b1;
     endfunction
 
     always_ff @(posedge clk) begin

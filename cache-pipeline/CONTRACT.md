@@ -198,6 +198,15 @@ CPU and memory ports as declared in `rtl/cache_top.sv`. Memory reads return one 
 
 Counters are cumulative from reset. `stat_cycles` counts cycles with `rst_n` high. `stat_mshr_occupied` sums `$countones(mshr_busy)` each cycle.
 
+## Word fields carry an index
+
+`miss_word`, `alloc_word`, `fill_word`, `wtr_word` and `rf_word` carry a word index in `[0, LINE_WORDS-1]`, not a one-hot bitmap. Two modules disagreeing on this is how word 0 of every line turns into the only writable word, so the tests assert it directly.
+
+## Memory request carries write data
+
+`mem_req` also carries `mem_req_wdata[DATA_W-1:0]` and `mem_req_wmask[3:0]`. A dirty victim leaves through the same port, one word per cycle, with the mask set to all ones. Without those two fields the cache could not write back at all.
+
+
 ## Trace file format
 
 One request per line, four hex fields, whitespace separated. `#` starts a comment.

@@ -122,7 +122,7 @@ module tb_pipeline;
         @(negedge clk);
         rf_valid = 1'b1;
         rf_line  = line;
-        rf_word  = ONE << idx;
+        rf_word  = idx[LINE_WORDS-1:0];
         rf_data  = data;
         rf_last  = last;
         rf_grant = 1'b1;
@@ -131,6 +131,21 @@ module tb_pipeline;
         rf_valid = 1'b0;
         rf_grant = 1'b0;
         rf_last  = 1'b0;
+        rf_word  = '0;
+    endtask
+
+    task automatic do_refill_nogrant(input logic [ADDR_W-1:0] line, input int idx,
+                                     input logic [DATA_W-1:0] data);
+        @(negedge clk);
+        rf_valid = 1'b1;
+        rf_line  = line;
+        rf_word  = idx[LINE_WORDS-1:0];
+        rf_data  = data;
+        rf_last  = 1'b0;
+        rf_grant = 1'b0;              // the arbiter denied this beat its bank
+        @(posedge clk);
+        @(negedge clk);
+        rf_valid = 1'b0;
         rf_word  = '0;
     endtask
 
@@ -244,6 +259,45 @@ module tb_pipeline;
         end
         @(posedge clk);
         exp_hits = exp_hits + 2;
+
+        // a hit only completes once its bank grant arrives
+        @(negedge clk);
+        lk_grant = 1'b0;
+        lk_valid = 1'b1;
+        lk_addr  = la + 4;
+        lk_we    = 1'b0;
+        lk_id    = 4'd3;
+        if (!lk_ready) begin
+            $display("FAIL hit-after-refill lk_ready low while accepting the grant-delayed lookup");
+            $fatal(1, "case 1");
+        end
+        @(posedge clk);                       // accepted, but the bank is not granted
+        @(negedge clk);
+        lk_valid = 1'b0;
+        lk_id    = '0;
+        if (lk_bank_o !== 8'd1) begin
+            $display("FAIL hit-after-refill lk_bank_o=%0d want 1", lk_bank_o);
+            $fatal(1, "case 1");
+        end
+        for (i = 0; i < 4; i = i + 1) begin
+            if (res_valid) begin
+                $display("FAIL hit-after-refill lookup completed without its bank grant");
+                $fatal(1, "case 1");
+            end
+            if (lk_ready) begin
+                $display("FAIL hit-after-refill lk_ready high while the lookup still waits for its bank");
+                $fatal(1, "case 1");
+            end
+            @(negedge clk);
+        end
+        lk_grant = 1'b1;
+        wait_res(hit, data, rid);
+        if (hit !== 1'b1 || data !== wpat(8'hA5, 1)) begin
+            $display("FAIL hit-after-refill granted lookup hit=%b data=%h want %h",
+                     hit, data, wpat(8'hA5, 1));
+            $fatal(1, "case 1");
+        end
+        exp_hits = exp_hits + 1;
         $display("PASS hit-after-refill-ii1");
 
         // ---------------------------------------------------------------- case 2
@@ -267,7 +321,7 @@ module tb_pipeline;
             if (miss_valid) begin
                 miss_seen = miss_seen + 1;
                 if (miss_line !== lb) miss_ok = 1'b0;
-                if (miss_word !== (ONE << 2)) miss_ok = 1'b0;
+                if (miss_word != 2) miss_ok = 1'b0;
             end
             if (res_valid) hit = res_hit;
             @(negedge clk);
@@ -348,6 +402,13 @@ module tb_pipeline;
         end
         exp_hits = exp_hits + 1;
         do_alloc(q2);                                 // must evict q1's way, never the reserved one
+        do_lookup(q0, 1'b0, '0, '0, 4'd0, hit, data);
+        if (hit !== 1'b1 || data !== wpat(8'h51, 0)) begin
+            $display("FAIL reservation-way-taken refilled word of the reserved line hit=%b data=%h want %h",
+                     hit, data, wpat(8'h51, 0));
+            $fatal(1, "case 5");
+        end
+        exp_hits = exp_hits + 1;
         for (i = 0; i < LINE_WORDS; i = i + 1)
             do_refill(q2, i, wpat(8'h53, i), (i == LINE_WORDS - 1));
         do_lookup(q2, 1'b0, '0, '0, 4'd0, hit, data);
@@ -356,6 +417,14 @@ module tb_pipeline;
             $fatal(1, "case 5");
         end
         exp_hits = exp_hits + 1;
+        // a beat presented without a grant must not touch the array
+        do_refill_nogrant(q0, 1, 32'hBAD0BAD1);
+        do_lookup(q0 + 4, 1'b0, '0, '0, 4'd0, hit, data);
+        if (hit !== 1'b0) begin
+            $display("FAIL refill-without-grant a denied beat was written, hit=%b data=%h", hit, data);
+            $fatal(1, "case 5");
+        end
+        exp_misses = exp_misses + 1;
         for (i = 1; i < LINE_WORDS; i = i + 1)
             do_refill(q0, i, wpat(8'h51, i), (i == LINE_WORDS - 1));
         do_lookup(q0 + (LINE_WORDS - 1) * 4, 1'b0, '0, '0, 4'd0, hit, data);

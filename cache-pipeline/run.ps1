@@ -135,7 +135,13 @@ function Step-Demo {
     $log = (& vvp $out @plusargs 2>&1 | Out-String)
     $code = $LASTEXITCODE
     $ErrorActionPreference = $previous
-    if ($log) { Write-Host $log.TrimEnd() }
+    if ($log) {
+        Write-Host $log.TrimEnd()
+        $logPath = Join-Path $root 'results/demo.log'
+        $logDir = Split-Path -Parent $logPath
+        if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir | Out-Null }
+        Set-Content -Path $logPath -Value $log.TrimEnd() -Encoding UTF8
+    }
 
     if (-not $BreakData) {
         if ($code -ne 0) {
@@ -200,6 +206,11 @@ function Step-Numbers {
     }
     $code = Invoke-Python @('verify/check_numbers.py')
     if ($code -eq 0) {
+        $map = Invoke-Python @('verify/numbers_map.py')
+        if ($map -ne 0) {
+            Write-Host "numbers map failed with exit $map"
+            return 'FAIL'
+        }
         Write-Host 'numbers ok'
         return 'PASS'
     }
@@ -209,27 +220,31 @@ function Step-Numbers {
 }
 
 function Get-YosysRunner {
-    # The module is only usable when `python -m yowasp_yosys` really runs, so
-    # probe it with -V instead of trusting the import. Some releases install
-    # only the console script, and pip puts that script in the user scripts
-    # directory, which is often not on PATH.
-    $previous = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    & python -m yowasp_yosys -V 2>&1 | Out-Null
-    $moduleWorks = ($LASTEXITCODE -eq 0)
-    $ErrorActionPreference = $previous
-    if ($moduleWorks) { return @{ Kind = 'module'; Command = 'python'; Arguments = @('-m', 'yowasp_yosys') } }
-
+    # Resolution order is fixed. PATH first, then the per-user pip script
+    # directory for Python 3.14, then `python -m yowasp_yosys`. Some releases
+    # ship only the console script, and pip drops it in a directory that is
+    # often not on PATH. The module form is probed with -V because a release
+    # can install the package without a runnable __main__, and the probe is the
+    # only way to know whether the form really works.
     $exe = Get-Command yowasp-yosys -ErrorAction SilentlyContinue
-    if ($exe) { return @{ Kind = 'exe'; Command = $exe.Source; Arguments = @() } }
+    if ($exe) { return @{ Kind = 'PATH'; Command = $exe.Source; Arguments = @() } }
 
-    $previous = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    $scriptDir = (& python -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))" 2>&1 | Out-String).Trim()
-    $ErrorActionPreference = $previous
-    if ($scriptDir) {
-        $candidate = Join-Path $scriptDir 'yowasp-yosys.exe'
-        if (Test-Path $candidate) { return @{ Kind = 'exe'; Command = $candidate; Arguments = @() } }
+    if ($env:APPDATA) {
+        $candidate = Join-Path $env:APPDATA 'Python\Python314\Scripts\yowasp-yosys.exe'
+        if (Test-Path $candidate) {
+            return @{ Kind = 'pip-scripts'; Command = $candidate; Arguments = @() }
+        }
+    }
+
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        $previous = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        & python -m yowasp_yosys -V 2>&1 | Out-Null
+        $moduleWorks = ($LASTEXITCODE -eq 0)
+        $ErrorActionPreference = $previous
+        if ($moduleWorks) {
+            return @{ Kind = 'module'; Command = 'python'; Arguments = @('-m', 'yowasp_yosys') }
+        }
     }
     return $null
 }
@@ -238,14 +253,6 @@ function Step-Yosys {
     $tcl = 'verify/yosys_check.tcl'
     if (-not (Test-Inputs 'yosys' @($tcl))) { return 'BLOCKED' }
     $runner = Get-YosysRunner
-    if ($null -eq $runner) {
-        Write-Host 'yosys: yowasp-yosys not found, trying python -m pip install yowasp-yosys'
-        $previous = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-        & python -m pip install --quiet yowasp-yosys 2>&1 | Out-Host
-        $ErrorActionPreference = $previous
-        $runner = Get-YosysRunner
-    }
     if ($null -eq $runner) {
         Write-Host 'BLOCKED yosys: not installed'
         return 'BLOCKED'
@@ -256,25 +263,35 @@ function Step-Yosys {
     # yosys -p takes a command string, not a script path, so the file goes in
     # through yosys's own `script` command.
     $arguments = $runner.Arguments + @('-p', ('script {0}' -f $tcl))
+    Write-Host ("yosys runner: {0} ({1})" -f $runner.Kind, $runner.Command)
+
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $log = (& $runner.Command @arguments 2>&1 | Out-String)
     $code = $LASTEXITCODE
     $ErrorActionPreference = $previous
     Set-Content -Path $logPath -Value $log -Encoding UTF8
+
+    $version = 'unknown'
+    foreach ($line in ($log -split "`r?`n")) {
+        if ($line -match '^\s*Yosys\s+[0-9]') { $version = $line.Trim(); break }
+    }
+    Write-Host ("yosys version: {0}" -f $version)
     Write-Host 'yosys log: results/yosys.log'
+
     if ($code -ne 0) {
         ($log -split "`r?`n" | Select-Object -Last 20) | ForEach-Object { Write-Host $_ }
-        Write-Host "yosys failed with exit $code"
+        Write-Host ("yosys check FAILED (exit {0})" -f $code)
         return 'FAIL'
     }
-    Write-Host 'yosys ok'
+    Write-Host 'yosys check PASS'
     return 'PASS'
 }
 
 function Step-All {
     $stages = @(
         @{ Name = 'lint'; Body = { Step-Lint } },
+        @{ Name = 'yosys'; Body = { Step-Yosys } },
         @{ Name = 'model'; Body = { Step-Model } },
         @{ Name = 'demo'; Body = { Step-Demo } },
         @{ Name = 'traces'; Body = { Step-Traces } },

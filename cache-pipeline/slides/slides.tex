@@ -1,0 +1,287 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\input{figures/tables.tex}
+
+\title{Cache pipeline và phòng ngừa xung đột\\trong vi xử lý hiện đại}
+\subtitle{Bộ điều khiển cache không chặn, kiểm chứng bằng mô hình và RTL}
+\author{Nhóm 5 -- Kiến trúc máy tính}
+\institute{Đại học Bách khoa Hà Nội -- Khoa Toán -- Tin}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Nội dung trình bày}
+  \tableofcontents
+\end{frame}
+
+\section{Bối cảnh và chủ đề}
+
+\begin{frame}{Vì sao quan tâm đến cache pipeline}
+  \begin{itemize}
+    \item Pipeline CPU cho nhiều lệnh cùng tiến, nhưng hiệu quả phụ thuộc dữ liệu
+          có sẵn ở tầng truy cập bộ nhớ.
+    \item Một load chưa có dữ liệu làm lệnh phụ thuộc phải chờ.
+    \item Nếu bộ điều khiển cache ngừng nhận mọi yêu cầu trong lúc miss, các truy cập
+          độc lập cũng bị trì hoãn.
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{block}{Hai khái niệm phải tách}
+    \textbf{Pipeline CPU} xử lý lệnh và phụ thuộc kiến trúc.
+    \textbf{Pipeline cache} xử lý yêu cầu bộ nhớ và trạng thái cache line.
+    Đạt một yêu cầu cache mỗi chu kỳ \emph{không} đồng nghĩa đạt một lệnh mỗi chu kỳ.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Ba nguồn cản trở}
+  \begin{enumerate}
+    \item \textbf{Tranh chấp cổng đọc/ghi và bank}: lookup và refill cùng cần một bank.
+    \item \textbf{Phụ thuộc giữa các truy cập}: store--load, load--load cùng line.
+    \item \textbf{Giới hạn tài nguyên theo dõi miss}: hết MSHR hoặc hết waiter thì
+          phải ngừng nhận.
+  \end{enumerate}
+  \vspace{0.4em}
+  \begin{alertblock}{Điều kiện tiên quyết}
+    Mỗi yêu cầu đã được nhận phải được theo dõi tới khi có phản hồi hợp lệ.
+    Tăng thông lượng chỉ có ý nghĩa sau khi điều này đúng.
+  \end{alertblock}
+\end{frame}
+
+\section{Bài toán và giải pháp}
+
+\begin{frame}{Yêu cầu và tiêu chí kiểm tra}
+  \begin{tabular}{lll}
+    \toprule
+    Mã & Yêu cầu & Cách kiểm \\
+    \midrule
+    R1 & Nhận và trả theo valid/ready & cả hai tín hiệu tại cạnh clock \\
+    R2 & Hit có pipeline & initiation interval sau warm-up \\
+    R3 & Nhiều primary miss & không vượt số MSHR, không trùng line \\
+    R4 & Gộp secondary miss & một lần nạp, giữ offset từng waiter \\
+    R5 & Replay và backpressure & không mất, không lặp yêu cầu \\
+    R6 & Phân xử bank & không vượt số cổng của bank \\
+    R7 & Đọc ghi phụ thuộc & đúng từng byte từ store gần nhất \\
+    R8 & Refill nhiều beat & đúng offset, chỉ xong khi beat cuối \\
+    R9 & Thay line & bảo toàn dirty, giữ way đang nạp \\
+    R10 & Phản hồi dưới backpressure & payload ổn định khi chưa ready \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Kiến trúc: sáu khối}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners, align=center, font=\scriptsize,
+                  minimum width=2.5cm, minimum height=0.9cm},
+      arr/.style={-{Latex[length=1.6mm]}, thick}]
+    \node[box] (cpu) {CPU\\yêu cầu / phản hồi};
+    \node[box, right=0.7cm of cpu] (sb) {store\_buffer\\forward, drain};
+    \node[box, right=0.7cm of sb] (pipe) {cache\_pipeline\\tag, data, valid theo từ};
+    \node[box, below=1.0cm of pipe] (mshr) {mshr\_controller\\gộp miss, waiter};
+    \node[box, left=0.7cm of mshr] (arb) {bank\_arbiter\\một grant / bank / chu kỳ};
+    \node[box, left=0.7cm of arb] (rep) {replay\_queue\\giữ yêu cầu chưa phát};
+    \draw[arr] (cpu) -- (sb);
+    \draw[arr] (sb) -- (pipe);
+    \draw[arr, <->] (pipe) -- (mshr);
+    \draw[arr, <->] (mshr) -- (arb);
+    \draw[arr, <->] (arb) -- (rep);
+    \draw[arr] (mshr.south) -- ++(0,-0.5) node[below, font=\scriptsize] {bộ nhớ: refill theo beat, write-back victim};
+  \end{tikzpicture}
+  \vspace{0.6em}
+  \begin{itemize}\small
+    \item \texttt{cache\_top} ghép sáu khối, sở hữu hàng đợi yêu cầu và hàng đợi phản hồi.
+    \item Không khối nào tự quyết định thay khối khác: quyền sở hữu giao dịch chuyển
+          đúng một lần khi enqueue hoặc dequeue thành công.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Một yêu cầu đi qua những đâu}
+  \begin{description}
+    \item[Hit] nhận ở tầng đầu, tra tag và bitmap valid theo từ, trả dữ liệu vào
+               hàng đợi phản hồi. Store hit ghi theo byte mask và bật dirty.
+    \item[Primary miss] chỉ rời pipeline khi MSHR đã nhận trách nhiệm và yêu cầu bộ nhớ
+               đã có chỗ lưu. Way đích được giữ suốt burst.
+    \item[Secondary miss] giữ offset và ID riêng; refill tới thì từng waiter được phục vụ
+               theo khả năng của cổng phản hồi.
+    \item[Store] vào store buffer, được trả lời sớm; chỉ rời buffer khi lookup xác nhận
+               đã ghi, nên không mất dữ liệu khi miss.
+  \end{description}
+  \begin{block}{Bất biến}
+    Không hai MSHR cùng line; không đọc từ chưa valid; không thay way đang giữ;
+    không ghi đè payload chưa được tiêu thụ.
+  \end{block}
+\end{frame}
+
+\section{Lý do triển khai toàn bộ hoặc một phần}
+
+\begin{frame}{Đã làm gì, cắt gì, vì sao}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Đã triển khai}
+      \begin{itemize}\small
+        \item Sáu module SystemVerilog: pipeline, MSHR, arbiter, replay, store buffer, top.
+        \item Refill nhiều beat, valid theo từ, write-back cho line dirty.
+        \item Mô hình thời gian Python với 8 trace và 8 cấu hình C0--C7.
+        \item \numChecks{} kiểm tra trong \numSuites{} bộ, kiểm thử âm và kiểm tra cấu trúc.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Cắt, và lý do}
+      \begin{itemize}\small
+        \item Coherence đa lõi, prefetch, TLB: ngoài phạm vi một bộ điều khiển L1.
+        \item Ngoại lệ chính xác và commit: cần lõi CPU đầy đủ, không có trong đồ án.
+        \item Tổng hợp theo công nghệ: không có đích, nên không tuyên bố Fmax hay area.
+        \item Một nguồn yêu cầu duy nhất: giữ ID để ghép phản hồi, chưa mở nhiều nguồn.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \begin{alertblock}{Nguyên tắc}
+    Không tuyên bố điều chưa đo. Mọi con số trên slide này lấy từ \texttt{results/}.
+  \end{alertblock}
+\end{frame}
+
+\section{Kiểm chứng}
+
+\begin{frame}{Bằng chứng chức năng}
+  \begin{itemize}
+    \item \numChecks{} trường hợp trong \numSuites{} bộ kiểm thử, mỗi bộ chạy bằng
+          \texttt{run.ps1 sim <bộ>}: pipeline, MSHR, arbiter, replay, store buffer, và
+          một bài end-to-end với bộ nhớ tham chiếu độc lập.
+    \item Bảy demo A--G: miss rồi hit lại, bốn miss độc lập, bốn từ cùng line,
+          store--load, sáu miss với bốn MSHR, ghi byte, ghi vào line chưa có.
+    \item Kiểm thử âm: lật một bit dữ liệu, bộ kiểm dữ liệu phải báo lỗi.
+    \item Kiểm thử đột biến: bốn lỗi cố ý (forward store cũ, waiter nhận sai từ,
+          giải phóng MSHR ở beat giữa, bỏ byte mask) đều bị bắt.
+    \item Kiểm tra cấu trúc Yosys 0.71: \texttt{hierarchy -check}, \texttt{proc},
+          \texttt{opt -fast}, \texttt{check -assert}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Demo A--G: kết quả thật}
+  \begin{block}{Log một lần chạy}
+    \ttfamily\scriptsize
+    \demoLog
+  \end{block}
+  \begin{itemize}\small
+    \item Bộ kiểm đếm riêng: mỗi ID được nhận phải có đúng một phản hồi, không lặp,
+          không mất, dữ liệu so với bộ nhớ tham chiếu của testbench.
+    \item Địa chỉ kỳ vọng không lấy từ RTL, nên lỗi địa chỉ và lỗi dữ liệu không thể
+          triệt tiêu nhau.
+  \end{itemize}
+\end{frame}
+
+\section{Kết quả đo}
+
+\begin{frame}{Mô hình: chu kỳ trên mỗi yêu cầu}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\linewidth]{figures/ladder.pdf}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \tabConfig
+      \vspace{0.6em}
+      \scriptsize
+      C1: pipeline ba tầng, một MSHR. C5: thêm merge, replay, bốn bank và store buffer.
+    \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  \small
+  Pipeline rút ngắn trace tái sử dụng một từ. Với trace nhiều miss, số MSHR và gộp miss
+  mới là yếu tố quyết định.
+\end{frame}
+
+\begin{frame}{Quét số MSHR}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\linewidth]{figures/mshr.pdf}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering\scriptsize
+      \tabMshr
+    \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  \small
+  Tăng MSHR chỉ có lợi khi có primary miss độc lập để phát và có băng thông để trả.
+  Khi refill đã bão hòa, entry bổ sung chủ yếu giữ thêm yêu cầu chờ.
+\end{frame}
+
+\begin{frame}{Quét số bank}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\linewidth]{figures/bank.pdf}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \small
+      Với trace same-bank, tăng bank chỉ giúp khi hàm ánh xạ không còn alias.
+      Với trace sequential, tranh chấp giảm nhưng tổng thời gian không đổi, vì nút cổ
+      chai nằm ở chỗ khác.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{RTL: tám trace trên hình học lớn 128x4x16}
+  \begin{center}\small
+    \tabRtl
+  \end{center}
+
+  \vspace{0.2em}
+  \small
+  Mỗi trace chạy trên cùng một bản RTL: yêu cầu bằng phản hồi, không lặp, không mất.
+\end{frame}
+
+\section{Kết luận}
+
+\begin{frame}{Kết luận}
+  \begin{itemize}
+    \item Pipeline cache và pipeline CPU là hai bài toán khác nhau; tách phép đo là
+          điều kiện để kết luận đúng.
+    \item Trong các trace đã đo: pipeline giúp trace tái sử dụng, nhiều MSHR giúp trace
+          nhiều miss, gộp miss giúp truy cập cùng line.
+    \item Replay không luôn giảm tổng chu kỳ; banking phụ thuộc ánh xạ địa chỉ.
+    \item Điều kiện tiên quyết vẫn là bảo toàn yêu cầu và dữ liệu qua refill, store,
+          eviction và backpressure.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Hạn chế và hướng tiếp theo}
+  \begin{itemize}
+    \item Số chu kỳ ở đây do bản cài đặt này sinh ra. Báo cáo gốc dùng một bản khác
+          đã không còn trong kho, nên hai bộ số không so trực tiếp từng ô.
+    \item Chưa tổng hợp theo công nghệ: không có Fmax, area hay timing vật lý.
+    \item Chưa có coherence, prefetch, TLB, hay nhiều nguồn yêu cầu.
+    \item Chưa chạy bộ kiểm RV32I của bên thứ ba.
+    \item Hướng tiếp theo: đo thời gian giữ MSHR và băng thông refill riêng, thêm
+          backpressure ngẫu nhiên và burst xen kẽ, rồi tổng hợp trên một đích cụ thể.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Huge Cảm ơn\\[0.4em]
+  \normalsize Câu hỏi?
+\end{frame}
+
+\end{document}

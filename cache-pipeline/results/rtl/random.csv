@@ -1,0 +1,2 @@
+trace,requests,responses,mem_reads,mem_writes,duplicate,lost,errors,cycles
+random,256,256,251,0,0,0,0,5516

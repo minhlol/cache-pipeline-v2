@@ -1,0 +1,2 @@
+trace,requests,responses,mem_reads,mem_writes,duplicate,lost,errors,cycles
+mshr-sat,256,256,256,0,0,0,0,5624

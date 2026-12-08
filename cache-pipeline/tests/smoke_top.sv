@@ -31,6 +31,8 @@ module smoke_top;
     logic              mem_req_ready = 1'b1;
     logic [ADDR_W-1:0] mem_req_addr;
     logic              mem_req_we;
+    logic [DATA_W-1:0] mem_req_wdata;
+    logic [3:0]        mem_req_wmask;
     logic [ID_W-1:0]   mem_req_id;
 
     logic              mem_rsp_valid = 1'b0;
@@ -57,7 +59,9 @@ module smoke_top;
         .cpu_rsp_rdata(cpu_rsp_rdata), .cpu_rsp_id(cpu_rsp_id),
         .cpu_rsp_error(cpu_rsp_error),
         .mem_req_valid(mem_req_valid), .mem_req_ready(mem_req_ready),
-        .mem_req_addr(mem_req_addr), .mem_req_we(mem_req_we), .mem_req_id(mem_req_id),
+        .mem_req_addr(mem_req_addr), .mem_req_we(mem_req_we),
+        .mem_req_wdata(mem_req_wdata), .mem_req_wmask(mem_req_wmask),
+        .mem_req_id(mem_req_id),
         .mem_rsp_valid(mem_rsp_valid), .mem_rsp_ready(mem_rsp_ready),
         .mem_rsp_data(mem_rsp_data), .mem_rsp_beat(mem_rsp_beat),
         .mem_rsp_last(mem_rsp_last), .mem_rsp_id(mem_rsp_id),
