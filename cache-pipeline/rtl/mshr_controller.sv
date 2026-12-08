@@ -69,6 +69,7 @@ module mshr_controller #(
     logic                  last_now     [MSHRS];
     logic                  will_complete[MSHRS];
     logic                  full_c, alloc_ok_c;
+    logic [31:0]           alloc_idx_c;
 
     assign wtr_valid = (sel_e >= 0);
     assign wtr_id    = sel_id;
@@ -78,8 +79,7 @@ module mshr_controller #(
     assign full        = full_c;
     assign alloc_ok    = alloc_valid && alloc_ok_c;
     assign alloc_merge = alloc_valid && alloc_ok_c && (match_e >= 0);
-    assign alloc_idx   = (match_e >= 0) ? match_e[31:0]
-                       : (free_e  >= 0) ? free_e[31:0] : 32'd0;
+    assign alloc_idx   = alloc_idx_c;
 
     // Waiter egress picks the first entry holding a waiter whose word data has landed.
     // A completion candidate is excluded from allocation for one cycle so the entry
@@ -123,8 +123,14 @@ module mshr_controller #(
             end
         end
 
-        full_c     = (match_e >= 0) ? (wcount[match_e] >= WAITERS) : (free_e < 0);
-        alloc_ok_c = (match_e >= 0) || (free_e >= 0);
+        if (match_e >= 0) begin
+            alloc_ok_c  = (wcount[match_e] < WAITERS);
+            alloc_idx_c = match_e[31:0];
+        end else begin
+            alloc_ok_c  = (free_e >= 0);
+            alloc_idx_c = (free_e >= 0) ? free_e[31:0] : 32'd0;
+        end
+        full_c = !alloc_ok_c;
 
         occ_now = 0;
         for (ci = 0; ci < MSHRS; ci = ci + 1) begin

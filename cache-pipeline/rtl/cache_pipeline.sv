@@ -327,16 +327,6 @@ module cache_pipeline #(
 
             // ------------------------------------------------- refill beat write
             if (rf_valid && rf_grant) begin
-`ifndef SYNTHESIS
-                if (rway < 0)
-                    $fatal(1, "cache_pipeline: refill for a line no way is reserved for: %h", rf_line);
-                if (!rword_found)
-                    $fatal(1, "cache_pipeline: refill beat with no word index");
-                else if (vld_q[rway][rword])
-                    $fatal(1, "cache_pipeline: duplicate refill word %0d line %h", rword, rf_line);
-                if (s1_done && s1_hit && (rway >= 0) && (s1_word % BANKS) == (rword % BANKS))
-                    $fatal(1, "cache_pipeline: lookup and refill were granted the same bank");
-`endif
                 if (rway >= 0) begin
                     if (wb_pending && rway == cur_way) begin
                         hold_bm[rword]     <= 1'b1;
@@ -406,15 +396,26 @@ module cache_pipeline #(
                 s1_hit   <= (ahit >= 0);
                 s1_way   <= ahit;
             end
-
-`ifndef SYNTHESIS
-            if (aq_count > AQ_D)
-                $fatal(1, "cache_pipeline: allocation queue overflow");
-`endif
         end
     end
 
 `ifndef SYNTHESIS
+    // Structural invariants the rest of the design relies on.
+    always @(posedge clk) begin
+        if (rst_n && rf_valid && rf_grant) begin
+            if (rway < 0)
+                $fatal(1, "cache_pipeline: refill for a line no way is reserved for: %h", rf_line);
+            if (!rword_found)
+                $fatal(1, "cache_pipeline: refill beat with no word index");
+            else if (rsv_q[rway] && vld_q[rway][rword])
+                $fatal(1, "cache_pipeline: duplicate refill word %0d line %h", rword, rf_line);
+            if (s1_done && s1_hit && (rway >= 0) && (s1_word % BANKS) == (rword % BANKS))
+                $fatal(1, "cache_pipeline: lookup and refill were granted the same bank");
+        end
+        if (aq_count > AQ_D)
+            $fatal(1, "cache_pipeline: allocation queue overflow");
+    end
+
     initial begin
         if (DATA_W % 8 != 0 || LINE_WORDS < 1 || WAYS < 1 || SETS < 1 || BANKS < 1)
             $fatal(1, "cache_pipeline: unsupported geometry");

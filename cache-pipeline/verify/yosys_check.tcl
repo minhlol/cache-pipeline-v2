@@ -1,11 +1,14 @@
 # Structural check for the cache package. Run it from the package root:
 #
-#   python -m yowasp_yosys -p verify/yosys_check.tcl
-#   yowasp-yosys -p verify/yosys_check.tcl
+#   yowasp-yosys -p "script verify/yosys_check.tcl"
+#   yowasp-yosys -s verify/yosys_check.tcl
+#   python -m yowasp_yosys -p "script verify/yosys_check.tcl"
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 yosys
 #
-# The last form also writes the full log to results/yosys.log and exits 3 when
-# neither yowasp-yosys form resolves.
+# `-p` takes a yosys command string rather than a file path, which is why the
+# file is handed to yosys's own `script` command. The last form picks a runner,
+# writes the full log to results/yosys.log and exits 3 when neither yowasp
+# form resolves.
 #
 # Nothing is synthesised and no timing is claimed. The check proves that the
 # six rtl files parse together, that cache_top and its five submodules

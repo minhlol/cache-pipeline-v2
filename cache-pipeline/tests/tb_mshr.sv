@@ -218,6 +218,11 @@ module tb_mshr;
             end
             if (int'(stat_merges) - mbase != 3)
                 fail("merge-one-line", "stat_merges did not count three appends");
+            // Waiter list is now full (WAITERS == 4): one more request for the same line
+            // must backpressure, not corrupt the ring.
+            do_alloc(LINE_A, '0, pid(0));
+            if (!a_full) fail("merge-one-line", "a full waiter list did not report full");
+            if (a_ok)    fail("merge-one-line", "a full waiter list still reported alloc_ok");
             @(negedge clk); #1;
             if ($countones(busy) != 1)
                 fail("merge-one-line", "more than one entry is busy for a single line");

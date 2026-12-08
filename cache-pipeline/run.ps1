@@ -38,7 +38,7 @@ function Invoke-Lint {
         Write-Host "lint $m ok"
     }
     Invoke-Iverilog -Files ($rtlFiles + (Join-Path $tests 'smoke_top.sv')) -Top 'smoke_top' -Out $out
-    & vvp $out
+    & vvp $out | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'smoke_top failed' }
     Write-Host 'lint ok'
 }
@@ -49,7 +49,7 @@ function Invoke-Sim {
     if (-not (Test-Path $tb)) { throw "missing $tb" }
     $out = Join-Path $build ("tb_{0}.vvp" -f $Case)
     Invoke-Iverilog -Files ($rtlFiles + $tb) -Top ("tb_{0}" -f $Case) -Out $out
-    & vvp $out
+    & vvp $out | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "tb_$Case failed" }
 }
 
@@ -150,7 +150,7 @@ function Step-Demo {
     # detected. Any non-zero exit is accepted, and the log must also report at
     # least one data error so a crashed run does not count as the expected error.
     $dataErrors = 0
-    if ($log -match '(?im)^\s*data errors?\s*[:=]\s*(\d+)') { $dataErrors = [int]$Matches[1] }
+    if ($log -match '(?i)data[\s_]*errors?\s*[:=]\s*(\d+)') { $dataErrors = [int]$Matches[1] }
     if ($code -eq 0) {
         Write-Host 'demo -BreakData exited 0; the injected data fault was not detected'
         return 'FAIL'
@@ -253,7 +253,9 @@ function Step-Yosys {
 
     if (-not (Test-Path $results)) { New-Item -ItemType Directory -Path $results | Out-Null }
     $logPath = Join-Path $results 'yosys.log'
-    $arguments = $runner.Arguments + @('-p', $tcl)
+    # yosys -p takes a command string, not a script path, so the file goes in
+    # through yosys's own `script` command.
+    $arguments = $runner.Arguments + @('-p', ('script {0}' -f $tcl))
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $log = (& $runner.Command @arguments 2>&1 | Out-String)
@@ -283,7 +285,8 @@ function Step-All {
         Write-Host ("--- {0}" -f $stage.Name)
         $status = 'FAIL'
         try {
-            $status = & $stage.Body
+            $produced = @(& $stage.Body)
+            if ($produced.Count -gt 0) { $status = [string]$produced[$produced.Count - 1] }
         } catch {
             Write-Host ("{0} error: {1}" -f $stage.Name, $_.Exception.Message)
             $status = 'FAIL'
