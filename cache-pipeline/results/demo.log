@@ -1,0 +1,10 @@
+﻿PASS A
+PASS B
+PASS C
+PASS D
+PASS E
+PASS F
+PASS G
+DEMO A..G accepted=23 completed=23 mem_reads=15 mem_writes=0 duplicate=0 lost=0 errors=0 exit=0
+data errors: 0
+D:\cache-pipeline-v2\cache-pipeline\demo\tb_cache_top.sv:583: $finish called at 2070000 (1ps)

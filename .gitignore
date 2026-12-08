@@ -20,5 +20,9 @@ __pycache__/
 *.synctex.gz
 texput.log
 
+# Evidence logs are artifacts, not intermediates, so they stay tracked.
+!cache-pipeline/results/demo.log
+!cache-pipeline/results/yosys.log
+
 # Editor scratch.
 .playwright-mcp/
