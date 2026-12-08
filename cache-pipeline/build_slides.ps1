@@ -1,5 +1,8 @@
 # Build the slide deck from the artifacts. Figures and tables are generated, never typed.
 $ErrorActionPreference = 'Stop'
+# Reproducible PDF: a fixed timestamp keeps the deck byte-identical between rebuilds, so a
+# rebuild does not show up as a change in git.
+$env:SOURCE_DATE_EPOCH = '1767225600'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Push-Location $root
 try {

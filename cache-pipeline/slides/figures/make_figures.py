@@ -1,4 +1,4 @@
-"""Build every figure and every number table the slide deck uses.
+﻿"""Build every figure and every number table the slide deck uses.
 
 Reads only artifacts under results/, so a figure cannot show a number that no run
 produced. Run from the package root:
@@ -57,13 +57,13 @@ def fig_config_ladder(model: dict) -> None:
         if all(y is None for y in ys):
             continue
         ax.plot(cfgs, ys, marker="o", label=SHORT[trace])
-    ax.set_xlabel("cấu hình")
-    ax.set_ylabel("chu kỳ / yêu cầu")
+    ax.set_xlabel("cáº¥u hÃ¬nh")
+    ax.set_ylabel("chu ká»³ / yÃªu cáº§u")
     ax.set_yscale("log")
     ax.grid(True, which="both", alpha=0.3)
     ax.legend(ncol=4, fontsize=7, frameon=False)
     fig.tight_layout()
-    fig.savefig(OUT / "ladder.pdf")
+    fig.savefig(OUT / "ladder.pdf", metadata={"CreationDate": None, "ModDate": None, "Producer": None, "Creator": None})
     plt.close(fig)
 
 
@@ -75,17 +75,17 @@ def fig_mshr_sweep(model: dict) -> None:
     cyc = [r["cycles"] for r in rows]
     mlp = [r["mlp"] for r in rows]
     fig, ax = plt.subplots(figsize=(6.4, 3.0))
-    ax.plot(xs, cyc, marker="o", label="tổng chu kỳ")
-    ax.set_xlabel("số MSHR")
-    ax.set_ylabel("tổng chu kỳ")
+    ax.plot(xs, cyc, marker="o", label="tá»•ng chu ká»³")
+    ax.set_xlabel("sá»‘ MSHR")
+    ax.set_ylabel("tá»•ng chu ká»³")
     ax.set_xscale("log", base=2)
     ax2 = ax.twinx()
     ax2.plot(xs, mlp, marker="s", linestyle="--", label="MLP")
     ax2.set_ylabel("MLP")
     ax.grid(True, alpha=0.3)
-    ax.set_title("Quét MSHR trên trace mshr-sat", fontsize=9)
+    ax.set_title("QuÃ©t MSHR trÃªn trace mshr-sat", fontsize=9)
     fig.tight_layout()
-    fig.savefig(OUT / "mshr.pdf")
+    fig.savefig(OUT / "mshr.pdf", metadata={"CreationDate": None, "ModDate": None, "Producer": None, "Creator": None})
     plt.close(fig)
 
 
@@ -97,16 +97,16 @@ def fig_bank_sweep(model: dict) -> None:
     for trace in sorted({r["trace"] for r in rows}):
         sel = [r for r in rows if r["trace"] == trace]
         ax.plot([r["banks"] for r in sel], [r["conflicts"] for r in sel],
-                marker="o", label=f"{SHORT.get(trace, trace)}: tranh chấp")
+                marker="o", label=f"{SHORT.get(trace, trace)}: tranh cháº¥p")
         ax.plot([r["banks"] for r in sel], [r["cycles"] for r in sel],
-                marker="s", linestyle="--", label=f"{SHORT.get(trace, trace)}: chu kỳ")
-    ax.set_xlabel("số bank")
+                marker="s", linestyle="--", label=f"{SHORT.get(trace, trace)}: chu ká»³")
+    ax.set_xlabel("sá»‘ bank")
     ax.set_xscale("log", base=2)
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=6, ncol=2, frameon=False)
-    ax.set_title("Quét số bank", fontsize=9)
+    ax.set_title("QuÃ©t sá»‘ bank", fontsize=9)
     fig.tight_layout()
-    fig.savefig(OUT / "bank.pdf")
+    fig.savefig(OUT / "bank.pdf", metadata={"CreationDate": None, "ModDate": None, "Producer": None, "Creator": None})
     plt.close(fig)
 
 
@@ -135,11 +135,11 @@ def fig_rtl(rows: list[dict]) -> None:
     ax.bar(range(len(names)), cpr, color="#3a6ea5")
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels([SHORT.get(n, n) for n in names], rotation=30, ha="right", fontsize=8)
-    ax.set_ylabel("chu kỳ / yêu cầu")
-    ax.set_title("RTL, hình học lớn 128x4x16", fontsize=9)
+    ax.set_ylabel("chu ká»³ / yÃªu cáº§u")
+    ax.set_title("RTL, hÃ¬nh há»c lá»›n 128x4x16", fontsize=9)
     ax.grid(True, axis="y", alpha=0.3)
     fig.tight_layout()
-    fig.savefig(OUT / "rtl.pdf")
+    fig.savefig(OUT / "rtl.pdf", metadata={"CreationDate": None, "ModDate": None, "Producer": None, "Creator": None})
     plt.close(fig)
 
 
@@ -159,7 +159,7 @@ def table_config(model: dict) -> str:
 def table_mshr(model: dict) -> str:
     rows = model["sweeps"].get("mshr", [])
     lines = [r"\begin{tabular}{rrrr}", r"\toprule",
-             r"MSHR & chu kỳ & chu kỳ/yêu cầu & MLP \\", r"\midrule"]
+             r"MSHR & chu ká»³ & chu ká»³/yÃªu cáº§u & MLP \\", r"\midrule"]
     for r in rows:
         lines.append(f"{r['mshr']} & {r['cycles']} & {r['cycles_per_request']:.2f} & {r['mlp']:.2f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -168,9 +168,9 @@ def table_mshr(model: dict) -> str:
 
 def table_rtl(rows: list[dict]) -> str:
     if not rows:
-        return r"\emph{(chưa có kết quả RTL)}"
+        return r"\emph{(chÆ°a cÃ³ káº¿t quáº£ RTL)}"
     lines = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
-             r"trace & yêu cầu & phản hồi & đọc & ghi & lặp & mất \\", r"\midrule"]
+             r"trace & yÃªu cáº§u & pháº£n há»“i & Ä‘á»c & ghi & láº·p & máº¥t \\", r"\midrule"]
     for r in rows:
         lines.append(
             f"{SHORT.get(r['trace'], r['trace'])} & {r['requests']} & {r['responses']} & "
@@ -218,7 +218,7 @@ def main() -> int:
         suite = json.loads(suite_path.read_text(encoding="utf-8"))
 
     demo = read_demo_log()
-    demo_tex = r"\\".join(latex_escape(ln) for ln in demo) if demo else r"\emph{(chưa có log)}"
+    demo_tex = r"\\".join(latex_escape(ln) for ln in demo) if demo else r"\emph{(chÆ°a cÃ³ log)}"
 
     tables = [
         "% Generated by slides/figures/make_figures.py. Do not edit by hand.",
