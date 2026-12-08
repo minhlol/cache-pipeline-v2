@@ -1,8 +1,0 @@
-{"pc":0,"instruction":4293918867,"rd":1,"write":1,"data":4294967295,"cycle":4}
-{"pc":4,"instruction":1048851,"rd":2,"write":1,"data":1,"cycle":5}
-{"pc":8,"instruction":2147427,"rd":8,"write":0,"data":0,"cycle":6}
-{"pc":16,"instruction":1135715,"rd":8,"write":0,"data":0,"cycle":9}
-{"pc":24,"instruction":1139811,"rd":8,"write":0,"data":0,"cycle":12}
-{"pc":32,"instruction":2159715,"rd":8,"write":0,"data":0,"cycle":15}
-{"pc":40,"instruction":2131043,"rd":8,"write":0,"data":0,"cycle":18}
-{"pc":44,"instruction":2135139,"rd":8,"write":0,"data":0,"cycle":19}

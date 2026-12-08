@@ -1,1 +1,0 @@
-{"passed":true,"requests":16,"responses":16,"response_cycles":76,"drain_cycles":78,"memory_reads":3,"memory_writes":0,"hits":9,"merges":4,"retries":0,"bank_stalls":5,"max_mshr":2,"mshr_occupied_cycles":78}

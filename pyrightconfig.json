@@ -1,5 +1,0 @@
-{
-  "include": ["model", "scripts", "tests"],
-  "typeCheckingMode": "standard",
-  "extraPaths": ["model", "scripts"]
-}

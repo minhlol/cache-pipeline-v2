@@ -1,10 +1,9 @@
 {
-  // XeLaTeX is this project's engine: archive/v1/report-final/build_report.ps1 requires it, the sources
-  // contain Unicode minus, lambda and <=, and \graphicspath needs the xetex driver.
-  // LaTeX Workshop's default recipe is latexmk, which runs pdfLaTeX on Windows. That produces
-  // "Unicode character ...", "pdftex.def: File ... not found" and unresolved \ref warnings,
-  // none of which reflect the real build. Pinning the recipe here keeps the Problems panel
-  // honest and stops it from re-reporting them on every save.
+  // XeLaTeX is the engine for the slide deck: cache-pipeline/slides/slides.tex loads fontspec
+  // with Times New Roman and Arial for Vietnamese text, which pdfLaTeX cannot do.
+  // LaTeX Workshop's default recipe is latexmk, which runs pdfLaTeX on Windows and fails on
+  // those font lookups. Pinning the recipe here keeps the Problems panel honest and stops it
+  // from re-reporting the same errors on every save.
   "latex-workshop.latex.tools": [
     {
       "name": "xelatex",
@@ -20,11 +19,10 @@
   ],
   "latex-workshop.latex.recipes": [
     {
-      // Three passes: longtable records its column widths in the .aux and complains until a
-      // later pass agrees with them, and forward \ref values need a second pass too.
-      "name": "xelatex × 3",
+      // Two passes over a Beamer deck are enough here: the table of contents fits on one page
+      // and every forward reference is a frame number the second pass settles.
+      "name": "xelatex x 2",
       "tools": [
-        "xelatex",
         "xelatex",
         "xelatex"
       ]

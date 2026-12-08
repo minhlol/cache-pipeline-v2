@@ -1,6 +1,0 @@
-{"request_id":0,"address":0,"write":1,"write_data":287454020,"byte_enable":15,"response_data":0,"error":0,"arrival":0,"accept_cycle":1,"complete_cycle":35,"status":1}
-{"request_id":1,"address":0,"write":1,"write_data":2864434397,"byte_enable":5,"response_data":0,"error":0,"arrival":1,"accept_cycle":2,"complete_cycle":41,"status":0}
-{"request_id":2,"address":0,"write":0,"write_data":0,"byte_enable":15,"response_data":297481181,"error":0,"arrival":2,"accept_cycle":3,"complete_cycle":45,"status":0}
-{"request_id":3,"address":128,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096421,"error":0,"arrival":3,"accept_cycle":4,"complete_cycle":68,"status":1}
-{"request_id":4,"address":256,"write":0,"write_data":0,"byte_enable":15,"response_data":2779096293,"error":0,"arrival":4,"accept_cycle":5,"complete_cycle":70,"status":1}
-{"request_id":5,"address":0,"write":0,"write_data":0,"byte_enable":15,"response_data":297481181,"error":0,"arrival":5,"accept_cycle":6,"complete_cycle":99,"status":3}
