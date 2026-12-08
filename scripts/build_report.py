@@ -48,7 +48,7 @@ Lõi CPU in-order năm tầng giải quyết bài toán thứ nhất. Nguồn tr
 
 ## 2. Thiết kế đã hiện thực
 
-- CPU IF–ID–EX–MEM–WB, forwarding EX/MEM và MEM/WB, WB→ID bypass, interlock load-use, stall bộ nhớ và flush khi đổi hướng tại EX.
+- CPU năm tầng IF, ID, EX, MEM, WB; forwarding EX/MEM và MEM/WB; bypass từ WB về ID; interlock load-use; stall bộ nhớ; flush khi đổi hướng tại EX.
 - Tập lệnh số nguyên RV32I được mô tả trong tài liệu kiến trúc: ALU, immediate, load/store byte/halfword/word, nhánh và jump. Tập con này theo đặc tả RV32I [1]. EBREAK là kết thúc demo; chưa có hệ thống đặc quyền/CSR/ngắt.
 - Cache có queue giữ đầy đủ request, tầng chọn và lookup, vùng giữ response đến handshake. Response trả đúng thứ tự nhận.
 - Nhiều read miss dùng MSHR, gộp cùng line, khóa victim trong khi refill, bitmap word-valid và early restart.
@@ -57,7 +57,7 @@ Lõi CPU in-order năm tầng giải quyết bài toán thứ nhất. Nguồn tr
 
 Các cơ chế trên là biến thể đơn giản của những hướng đã đọc: MSHR và lock-up [2], tranh chấp bank và chi phí đa cổng [3]. Queue load/store của một lõi out-of-order [4] chỉ dùng để đặt ranh giới phạm vi, vì sản phẩm chưa có LSQ.
 
-Đường đi của một yêu cầu có bốn chặng. Yêu cầu vào queue và giữ nguyên we, wdata, byte enable, địa chỉ và id trong suốt vòng đời, nên một lần retry không phải dựng lại trường nào. Tầng S1 chọn yêu cầu ở đầu queue khi tài nguyên cho phép. Tầng S2 so tag và quyết định hit, miss hay gộp. Khi có kết quả, yêu cầu được đánh dấu DONE và nằm trong vùng giữ phản hồi cho tới khi phía nhận nhận. Chỉ đầu queue được trả, nên thứ tự phản hồi trùng thứ tự nhận. Cái giá của tính chất đó là head-of-line blocking: một yêu cầu chậm ở đầu queue chặn các yêu cầu sau, và đây là giới hạn đã nêu ở Mục 7.
+Đường đi của một yêu cầu có bốn bước. Yêu cầu vào queue và giữ nguyên we, wdata, byte enable, địa chỉ và id trong suốt vòng đời. Một lần retry không phải dựng lại trường nào. Tầng S1 chọn yêu cầu ở đầu queue khi tài nguyên cho phép. Tầng S2 so tag và quyết định hit, miss hay gộp. Khi có kết quả, yêu cầu được đánh dấu DONE và nằm trong vùng giữ phản hồi cho tới khi phía nhận nhận. Chỉ đầu queue được trả, nên thứ tự phản hồi trùng thứ tự nhận. Cái giá của tính chất đó là head-of-line blocking: một yêu cầu chậm ở đầu queue chặn các yêu cầu sau, và đây là giới hạn đã nêu ở Mục 7.
 
 Một miss đi qua MSHR. S2 cấp một entry, ghi line và địa chỉ, rồi khoá way đích để yêu cầu khác không cấp lại way đó trong lúc refill. Yêu cầu tới sau cùng line được gộp vào entry và chờ chung một lần refill. Dữ liệu về theo từng word, mỗi word bật một bit trong bitmap word-valid. Khi early restart bật, yêu cầu cần đúng word vừa về được trả ngay. MSHR chỉ được giải phóng ở beat cuối, khi line đủ. Nếu hết MSHR hoặc way đích còn bị khoá, yêu cầu quay lại trạng thái chờ với payload nguyên vẹn và bộ đếm retry tăng.
 
@@ -65,7 +65,7 @@ Trọng tài bank quyết định mỗi chu kỳ ai được dùng mảng. Thi�
 
 Nhánh store bị xử lý tuần tự có chủ ý. Yêu cầu store chỉ được chọn khi nó đứng đầu queue, và yêu cầu trẻ hơn không được vượt qua nó. Chế độ write-through bảo đảm mọi line có thể bị đuổi đều sạch, nên không cần đường write-back và không có dirty eviction. Cái giá là store chặn các load phía sau cho tới khi xong, nên trong khoảng thời gian có store, cache hành xử như cache chặn. Báo cáo nêu rõ điều này thay vì gọi sản phẩm là non-blocking cho mọi đường.
 
-Hai hình học phục vụ hai mục đích khác nhau. Cache trong demo CPU nhỏ, 256 B dữ liệu với line 16 B và 2 way, để timeline từng chu kỳ còn đọc được bằng mắt và để chương trình ngắn vẫn tạo được cả hit, miss và gộp. Cache của benchmark lớn hơn, 32 KiB với line 64 B, 4 way, 4 MSHR, queue 32 và 4 bank, để 128 load độc lập thật sự tạo ra nhiều miss đồng thời, đúng điều kiện mà MSHR và bank cần để bộc lộ khác biệt.
+Hai hình học phục vụ hai mục đích khác nhau. Cache trong demo CPU nhỏ, 256 B dữ liệu với line 16 B và 2 way, để timeline từng chu kỳ còn đọc được bằng mắt và để chương trình ngắn vẫn tạo được cả hit, miss và gộp. Cache của benchmark lớn hơn, 32 KiB với line 64 B, 4 way, 4 MSHR, queue 32 và 4 bank, để 128 load độc lập tạo ra nhiều miss đồng thời, đúng điều kiện mà MSHR và bank cần để bộc lộ khác biệt.
 
 Cache của demo CPU có 256 B dữ liệu, line 16 B, 2 way, 4 MSHR. Cache benchmark có 32 KiB, line 64 B, 4 way. Bộ nhớ demo trễ 20 chu kỳ trước khi được phép phát refill. Các số đo không phải thời gian ns hoặc Fmax.
 
@@ -81,13 +81,13 @@ CPU được đối chiếu từng commit với bộ thực thi tuần tự Pyth
 
 Bộ kiểm tra cũng được thử bằng dữ liệu cố ý sai: mất response, lặp response, đổi thứ tự, sai dữ liệu và timing bất khả thi phải bị từ chối. Kết quả PASS được gắn hash các nguồn RTL/test/oracle/script/program/trace. Toàn bộ mô phỏng chạy trên Icarus Verilog [5].
 
-Bộ kiểm chứng mở rộng nằm ngoài 64 ca mặc định. Các trace kế thừa, workload sinh mới và bốn cấu hình hình học của cache chạy cùng một bộ đối chiếu byte-memory. Mười một cấu hình benchmark một yếu tố thay lần lượt số MSHR, số bank, early restart và cách phát request, cố định mọi tham số còn lại. Mười hai chương trình CPU sinh ngẫu nhiên gồm phép số học, immediate và load/store word, mỗi chương trình 80 lệnh, ở cả hai chế độ forwarding, đều khớp từng commit với oracle. Mọi con số trong mục này tái lập được bằng `python run.py all` và được gắn fingerprint nguồn. Đây là bằng chứng độ mạnh của bộ kiểm tra, không phải chứng nhận coverage đầy đủ.
+Bộ kiểm chứng mở rộng nằm ngoài 64 ca mặc định. Các trace kế thừa, workload sinh mới và bốn cấu hình hình học của cache chạy cùng một bộ đối chiếu byte-memory. Mười một cấu hình benchmark một yếu tố thay lần lượt số MSHR, số bank, early restart và cách phát request, cố định mọi tham số còn lại. Mười hai chương trình CPU sinh ngẫu nhiên gồm phép số học, immediate và load/store word, mỗi chương trình 80 lệnh, ở cả hai chế độ forwarding, đều khớp từng commit với oracle. Mọi con số trong mục này tái lập được bằng `python run.py all` và được gắn fingerprint nguồn. Những lượt này cho thấy bộ kiểm tra chạy được nhiều cấu hình và trace, không phải chứng nhận coverage đầy đủ.
 
 Bộ đối chiếu cache là một byte-memory tuần tự viết độc lập, không dùng lại mã RTL. Với mỗi giao dịch nó kiểm số request và số response, tính duy nhất của id, thứ tự trả, địa chỉ, thao tác, byte enable, dữ liệu, cờ lỗi và nội dung backing memory sau khi chạy xong. Testbench còn kiểm hai tính chất chỉ đúng khi giao thức đúng: payload không đổi trong lúc valid đang chờ ready, và mô phỏng không được kết thúc khi còn refill hoặc còn request chưa trả.
 
 Bộ đối chiếu CPU chạy song song với RTL và so từng commit. Với mỗi lệnh retired nó so PC, mã máy, thanh ghi đích và giá trị. Sau khi dừng nó so toàn bộ 32 thanh ghi, mọi word bộ nhớ bị thay đổi, số lệnh retired và nguyên nhân dừng. Oracle không mô phỏng thời gian, nên nó kiểm kiến trúc chứ không kiểm pipeline; phần thời gian do CPU RTL tự đo bằng bộ đếm trong testbench.
 
-Giá trị của bộ kiểm chứng nằm ở chỗ nó từ chối được dữ liệu sai. Các ca phủ định gieo mất response, lặp response, đảo thứ tự, sửa dữ liệu và dựng timing bất khả thi, và tất cả phải bị bắt. Một bộ kiểm tra không bao giờ báo sai thì không chứng minh được gì, nên đây là điều kiện cần cho mọi kết luận ở Mục 4 và Mục 5.
+Giá trị của bộ kiểm chứng nằm ở chỗ nó từ chối được dữ liệu sai. Các ca phủ định gieo mất response, lặp response, đảo thứ tự, sửa dữ liệu và dựng timing bất khả thi, và tất cả phải bị bắt. Một bộ kiểm tra không bao giờ báo sai thì không chứng minh được gì. Đây là điều kiện cần cho mọi kết luận ở Mục 4 và Mục 5.
 
 Mỗi lần chạy còn sinh fingerprint SHA-256 trên rtl, tests, model, programs, trace và bốn script đo. Builder từ chối ghép báo cáo hoặc demo với kết quả có hash khác, nên không thể trình bày số của một bản nguồn khác với bản đã kiểm.
 
@@ -127,7 +127,7 @@ for r in cpu["tests"]:
         total = 4 + r["data_stalls"] + r["memory_stalls"] + 2 * r["flushes"]
         s += f"| {name} (fwd={f}) | {r['retired']} | 4 | {r['data_stalls']} | {r['memory_stalls']} | {2 * r['flushes']} | {r['retired'] + total} | {r['measurement_cycles']} |\n"
 s += """
-Đẳng thức này dùng để đọc bảng CPI. CPI cao ở đây không đến từ pipeline mà từ hai nguồn chờ: stall dữ liệu do nguy hiểm dữ liệu, và stall bộ nhớ do mỗi truy cập phải chờ mô hình bộ nhớ 20 chu kỳ cộng thời gian phục vụ của cache. Nó cũng giải thích vì sao bật forwarding không cắt đúng số bubble. Ở chuỗi hazard, forwarding chạy 5 lần, stall dữ liệu giảm từ 10 xuống 1, nhưng stall bộ nhớ tăng từ 45 lên 46 vì lịch phát request dịch đi, nên chu kỳ giảm 8 chứ không giảm 9. Ở tổng mảng, 25 lần chuyển tiếp cắt stall dữ liệu từ 50 xuống 8 và chu kỳ giảm 40. Đó là lý do báo cáo không suy toàn bộ chênh lệch tổng bằng số bubble đã bỏ.
+Đẳng thức này dùng để đọc bảng CPI. CPI cao ở đây đến từ hai nguồn chờ. Một là stall dữ liệu do nguy hiểm dữ liệu. Hai là stall bộ nhớ, do mỗi truy cập phải chờ mô hình bộ nhớ 20 chu kỳ cộng thời gian phục vụ của cache. Đẳng thức cũng giải thích vì sao bật forwarding không cắt đúng số bubble. Ở chuỗi hazard, forwarding chạy 5 lần, stall dữ liệu giảm từ 10 xuống 1, nhưng stall bộ nhớ tăng từ 45 lên 46 vì lịch phát request dịch đi, nên chu kỳ giảm 8 chứ không giảm 9. Ở tổng mảng, 25 lần chuyển tiếp cắt stall dữ liệu từ 50 xuống 8 và chu kỳ giảm 40. Đó là lý do báo cáo không suy toàn bộ chênh lệch tổng bằng số bubble đã bỏ.
 
 Chuỗi hazard cho kết quả x1=7, x3=12, x5=0, nhánh lấy và x11=42. Lệnh ghi ở đường sai không tác động bộ nhớ. Tổng mảng 1..8 cho x5=36; chương trình byte/halfword cho word cuối `0xffee8044`.
 
@@ -154,9 +154,9 @@ Tăng từ 1 lên 2 bank giảm chu kỳ trong cùng trace; tăng lên 4 không 
 Cả mười một cấu hình benchmark đều chỉ phát load; bảng này không đo ca trộn store, nên phần đúng chức năng khi có store dựa vào các ca mixed, saturation và byte-order chứ không dựa vào bảng. Hai lượt early restart và source_serial chỉ có một request, nên chúng đo độ trễ nhận kết quả của một lần truy cập; việc giữ MSHR đến khi đủ line là hành vi của `rtl/cache_top.sv`, không phải đại lượng mà hai lượt này đo.
 """
 s += f"""
-Mô hình chi phí đọc trực tiếp từ hình học. Mỗi line có {_m4['parameters']['LINE_WORDS']} word, nên {_m4['requests']} line cần {_refill_beats} beat refill, và bộ nhớ trả tối đa một word mỗi chu kỳ. Ở 4 MSHR, thời gian đo là {_m4['response_cycles']} chu kỳ, chỉ hơn {_refill_beats} beat đúng {_bw_slack} chu kỳ. Nghĩa là lúc này cache bị chặn bởi băng thông refill chứ không bởi độ trễ của từng miss, và thêm MSHR không thể rút ngắn tổng thời gian.
+Mô hình chi phí đọc trực tiếp từ hình học. Mỗi line có {_m4['parameters']['LINE_WORDS']} word và bộ nhớ trả tối đa một word mỗi chu kỳ, nên {_m4['requests']} line cần {_refill_beats} beat refill. Ở 4 MSHR, thời gian đo là {_m4['response_cycles']} chu kỳ, chỉ hơn {_refill_beats} beat đúng {_bw_slack} chu kỳ. Lúc này cache bị chặn bởi băng thông refill, không phải bởi độ trễ của từng miss. Thêm MSHR không rút ngắn tổng thời gian.
 
-Ở 1 MSHR, mỗi line phải xong trước khi line sau bắt đầu, nên mỗi line trả giá đầy đủ {_m4['parameters']['MEM_LAT']} chu kỳ độ trễ cộng {_m4['parameters']['LINE_WORDS']} beat, tức khoảng {fmt(_per_line_1mshr, 1)} chu kỳ, và {_m1['requests']} line cho {_m1['response_cycles']} chu kỳ. Tỷ số từ 1 lên 4 MSHR là {fmt(_m1['response_cycles'] / _m4['response_cycles'], 3)} lần, và nó đo đúng việc trả độ trễ {_m1['requests']} lần so với gần một lần. Ở 8 MSHR thời gian vẫn là {_m8['response_cycles']} chu kỳ nhưng mshr_occupied_cycles tăng từ {_m4['mshr_occupied_cycles']} lên {_m8['mshr_occupied_cycles']}: entry bị giữ lâu gấp đôi mà thời gian không đổi, đúng dấu hiệu các miss đang xếp hàng trên cùng một dòng refill.
+Ở 1 MSHR, mỗi line phải xong trước khi line sau bắt đầu, nên mỗi line trả giá đầy đủ {_m4['parameters']['MEM_LAT']} chu kỳ độ trễ cộng {_m4['parameters']['LINE_WORDS']} beat, tức khoảng {fmt(_per_line_1mshr, 1)} chu kỳ, và {_m1['requests']} line cho {_m1['response_cycles']} chu kỳ. Tỷ số từ 1 lên 4 MSHR là {fmt(_m1['response_cycles'] / _m4['response_cycles'], 3)} lần, và nó đo đúng việc trả độ trễ {_m1['requests']} lần so với gần một lần. Ở 8 MSHR thời gian vẫn là {_m8['response_cycles']} chu kỳ, nhưng mshr_occupied_cycles tăng từ {_m4['mshr_occupied_cycles']} lên {_m8['mshr_occupied_cycles']}. Entry bị giữ lâu gấp đôi mà thời gian không đổi. Các miss chờ chung một dòng refill.
 
 Với bank, 1 bank buộc lookup và refill tranh nhau, thêm {_bank_cost} chu kỳ so với 4 bank, tức {_bank_pct:.0f} phần trăm. Hai bank đã đủ tách hai đường, và 4 bank không thêm gì. Số retry đi cùng chiều, {_b1['retries']} lượt ở 1 bank so với {_b4['retries']} ở 4 bank, vì yêu cầu không được chọn khi bank còn bận thì quay lại queue và thử lại.
 
