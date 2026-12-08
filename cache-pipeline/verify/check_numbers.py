@@ -19,9 +19,9 @@ What it does:
 Exit codes: 0 every check ran and passed, 1 a check failed, 3 an input artifact
 is missing, which blocks the stage rather than passing it.
 
-``--self-test`` builds throwaway results directories under ``build/`` and
-proves the checker rejects a stale artifact, rejects a broken identity, rejects
-an RTL row whose responses do not match its requests, and still accepts a clean
+``--self-test`` builds throwaway packages in the system temp directory, outside any git
+checkout, and proves the checker rejects a stale artifact, rejects a broken identity,
+rejects an RTL row whose responses do not match its requests, and still accepts a clean
 set. It needs no real model output.
 """
 
@@ -286,23 +286,30 @@ def walk_objects(node, label='model.json'):
                 stack.append(('{0}[{1}]'.format(current_label, index), value))
 
 
-def git_dirty(root):
-    """True when the checkout has uncommitted changes, None when git cannot answer.
+def git_changed_paths(root):
+    """Paths with uncommitted changes relative to HEAD, or None when git cannot answer.
 
-    File times only order work inside one checkout. In a clean clone every file gets the
+    File times only order work inside one checkout. In a fresh clone every file gets the
     checkout time, so a committed artifact can look older than a committed source that
-    was written after it. There, commit identity is the guarantee, not mtime.
+    was written after it. The commit, not mtime, is the guarantee there.
     """
     try:
         inside = subprocess.run(['git', '-C', str(root), 'rev-parse', '--is-inside-work-tree'],
                                 capture_output=True, text=True)
         if inside.returncode != 0 or inside.stdout.strip() != 'true':
             return None
-        status = subprocess.run(['git', '-C', str(root), 'status', '--porcelain'],
+        status = subprocess.run(['git', '-C', str(root), 'status', '--porcelain',
+                                 '--untracked-files=all', '--', '.'],
                                 capture_output=True, text=True)
         if status.returncode != 0:
             return None
-        return bool(status.stdout.strip())
+        changed = set()
+        for line in status.stdout.splitlines():
+            path = line[3:].strip()
+            if ' -> ' in path:
+                path = path.split(' -> ', 1)[1]
+            changed.add(path.strip('"'))
+        return changed
     except OSError:
         return None
 
@@ -316,18 +323,22 @@ def check_staleness(root, results, report):
     if not artifacts:
         report.failed_check('staleness', 'no artifacts under results/')
         return
-    dirty = git_dirty(root)
-    if dirty is False:
-        report.passed('staleness', 'clean checkout: {0} artifacts and {1} sources come from '
-                                   'the same commit'.format(len(artifacts), len(sources)))
-        return
+
+    changed = git_changed_paths(root)
+    if changed is not None:
+        touched = [path for path in sources if rel_path(root, path) in changed]
+        if not touched:
+            report.passed('staleness', 'no source changed since the commit: {0} artifacts and '
+                                       '{1} sources belong together'.format(len(artifacts), len(sources)))
+            return
+
     newest = max(sources, key=lambda path: path.stat().st_mtime)
     oldest = min(artifacts, key=lambda path: path.stat().st_mtime)
     if newest.stat().st_mtime > oldest.stat().st_mtime + 1e-6:
         report.failed_check('staleness', 'STALE {0} older than {1}'.format(
             rel_path(root, oldest), rel_path(root, newest)))
         return
-    reason = 'working tree has changes' if dirty else 'no git repository'
+    reason = 'edited sources' if changed is not None else 'no git repository'
     report.passed('staleness', '{0} artifacts newer than {1} sources ({2})'.format(
         len(artifacts), len(sources), reason))
 
@@ -668,7 +679,7 @@ def self_test():
     )
     failures = []
     for name, options, expected_code, marker in cases:
-        folder = Path(tempfile.mkdtemp(prefix='check_numbers_' + name + '_', dir=str(build)))
+        folder = Path(tempfile.mkdtemp(prefix='check_numbers_' + name + '_'))
         try:
             _build_fixture(folder,
                            broken_identity=options.get('broken_identity', False),
