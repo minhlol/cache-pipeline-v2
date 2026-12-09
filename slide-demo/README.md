@@ -9,6 +9,69 @@ independent lines), Q3 (early restart and source overlap), or the 64-case suite 
 11 benchmark configurations claimed on slide 41. This folder restores that
 experiment tree from git history and adds one command that runs all of it.
 
+## One-command setup
+
+Install anything missing, verify the toolchain and run every experiment:
+
+```powershell
+cd slide-demo
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Install -Run
+```
+
+- `-Install` installs Python 3.14 with `winget` when Python is missing, and
+  downloads/runs the official Icarus Verilog 14.0 installer when `iverilog` or
+  `vvp` is missing. Windows may ask for administrator approval for Icarus.
+- `-Run` runs `run.py all` after the check and writes
+  `results/slide_report.md`.
+- Without `-Install`, the script only checks and exits 3 when a tool is missing.
+- Without `-Run`, it stops after the readiness check.
+- Exit codes: 0 ready, 1 install/check/demo failure, 3 missing prerequisite.
+
+If you already have both tools, the shorter command is:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+## Requirements
+
+| Requirement | Minimum | Tested here | Check |
+| --- | --- | --- | --- |
+| Python | 3.10 | 3.14.0 | `python --version` |
+| Icarus Verilog | 13.0 | 14.0 | `iverilog -V` |
+| Icarus runtime | same install | 14.0 | `vvp -V` |
+| PowerShell | 5.1 | 5.1 | `$PSVersionTable.PSVersion` |
+| External Python packages | none | none | the suite is stdlib only |
+
+Both `iverilog` and `vvp` must be usable. The suite never imports a third-party
+package, so there is no `pip install` step and no virtual environment to create.
+
+On Windows, the Icarus installer normally places both tools in `C:\iverilog\bin`.
+Add that directory to `PATH`, then reopen the terminal:
+
+```powershell
+$env:Path -split ';' | Select-String 'iverilog'
+iverilog -V
+vvp -V
+```
+
+`scripts/verify.py` also falls back to `C:/iverilog/bin/iverilog.exe` when the
+tools are installed in the default location but not on `PATH`. Run the readiness
+check before the full demo:
+
+```powershell
+python -X utf8 run.py doctor
+```
+
+It prints the Python version, the resolved simulator version and the exact
+`iverilog` / `vvp` paths. If it prints `Simulator:`, the toolchain is ready.
+
+If Python is missing, install it from
+[python.org](https://www.python.org/downloads/) and enable **Add python.exe to
+PATH**. If Icarus is missing, install it from
+[bleyer.org/icarus](https://bleyer.org/icarus/), add `C:\iverilog\bin` to
+`PATH`, and reopen the terminal.
+
 ## Run
 
 ```powershell
@@ -78,7 +141,10 @@ values. On this machine the values are:
 | Q3 early restart final response | 170 -> 155 |
 | Q3 serial / overlapped final response | 674 / 155 (4.35x) |
 
-## Toolchain
+## Tested toolchain
 
-Python 3.14 and Icarus Verilog 14.0 (`iverilog`, `vvp` on PATH). The original
-report also used Icarus 13.0; the RTL and testbenches are unchanged.
+The numbers in this README were produced with Python 3.14.0 and Icarus Verilog
+14.0 on Windows. The original report also used Icarus 13.0; the RTL and
+testbenches are unchanged, so any Icarus 13.0+ install should reproduce the same
+relations, and normally the same cycle counts. `python -X utf8 run.py doctor`
+prints the tool versions and paths actually used by your run.

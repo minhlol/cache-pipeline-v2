@@ -13,8 +13,18 @@ configurations, forwarding ON/OFF on three CPU programs, the MSHR and bank sweep
 
 ```
 cd slide-demo
-powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Install -Run
 ```
+
+`setup.ps1 -Install -Run` installs any missing prerequisite (Python via
+`winget`, Icarus Verilog from bleyer.org), verifies the toolchain, runs the
+64-case suite and all 11 benchmark configurations, and prints the slide tables.
+Use `run.ps1` for later runs once the tools are installed.
+
+Requirements: Python 3.10+ and Icarus Verilog 13.0+ (`iverilog` and `vvp` on
+`PATH`); no third-party Python packages. Check with `python -X utf8 run.py
+doctor` from `slide-demo`. See [slide-demo/README.md](slide-demo/README.md) for
+install steps and the full requirements table.
 
 It prints a table for each research question, checks every slide conclusion, and
 writes `slide-demo/results/slide_report.md` and `slide_report.json`. Read
